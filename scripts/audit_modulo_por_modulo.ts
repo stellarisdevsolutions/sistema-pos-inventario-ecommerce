@@ -19,6 +19,17 @@ import { summarizePurchaseReturnAmounts, sumPurchaseReturnPenalties } from "@/li
 import { csvCell, escapeHtml } from "@/lib/sanitize";
 import { refundSaleSchema, saleFormSchema } from "@/lib/validations/sale";
 import { userUpdateSchema } from "@/lib/validations/user";
+import { purchaseFormSchema } from "@/lib/validations/purchase";
+
+test("compras conserva centavos y limita el total a la precisión de PostgreSQL", () => {
+  const accepts = (quantity: number, unitCost: number) => purchaseFormSchema.safeParse({
+    supplierId: 1, items: [{ productId: 1, quantity, unitCost }],
+  }).success;
+  assert.equal(accepts(3, 19.99), true);
+  assert.equal(accepts(3, 19.995), false);
+  assert.equal(accepts(100, 99_999_999.99), true);
+  assert.equal(accepts(101, 99_999_999.99), false);
+});
 import { receivePurchaseAction, returnPurchaseAction } from "@/app/admin/actions/purchases";
 import {
   closeShiftAction,

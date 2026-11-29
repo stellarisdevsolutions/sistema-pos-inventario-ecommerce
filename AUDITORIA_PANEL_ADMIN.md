@@ -1,6 +1,28 @@
 # Auditoría del panel de administración
 
-## Hallazgos y correcciones
+## Revisión funcional ERP del 26 de noviembre de 2026
+
+El sistema cubre el ciclo comercial de una tienda. El esquema actual conserva documentos de venta, compras, devoluciones, movimientos de inventario y turnos. Para llevar contabilidad integral queda por desarrollar el libro mayor, el plan de cuentas y la conciliación de cuentas por pagar y cobrar.
+
+| Módulo | Resultado de la revisión |
+| --- | --- |
+| Panel general | Consolida operaciones mensuales según el día comercial de Bolivia. La carga con un volumen real de tickets queda por medir. |
+| Ventas POS | Ticket, existencias y caja se actualizan juntos. Hay pruebas de reintento del mismo cobro y devolución desde otro turno. |
+| Cajas | Hay unicidad de turnos abiertos, conteo ciego, reconteo y cierre supervisado con justificación de diferencias. |
+| Inventario | Las pruebas cubren apertura por variante, baja con acta y conservación del historial al archivar. El stock se lleva por producto; el modelo carece de saldos por almacén. |
+| Compras | La pantalla de alta registra compras recibidas y pagadas. Se corrigió la validación de cantidad y precisión del costo antes del envío, y del importe máximo en el servidor. El circuito de compra a crédito o por entregas parciales requiere ampliar el flujo. |
+| Proveedores | La fecha de recepción coincide con el Kárdex. Las devoluciones distinguen costo de salida, importe reconocido y penalidad. |
+| Informe de compras | Agrupa recepciones por proveedor y devoluciones por período. Las mutaciones de compras ahora invalidan esta ruta explícitamente. |
+| Reporte Z y analítica | Hay pruebas de corte comercial y de devolución en un mes posterior a la venta. Ventas y compras ahora invalidan la ruta de analítica. |
+| Usuarios y acceso | Las pruebas cubren permisos por rol, revocación de sesión y modo demo explícito. Se corrigió la guía de despliegue de demostración. |
+| Ajustes | El ciclo de cajas físicas protege las cajas con turno abierto y conserva las que tienen historial. |
+| Tienda | El catálogo comparte los productos del negocio. El carrito deriva la solicitud a WhatsApp cuando está configurado. Queda abierto el seguimiento del pedido web hasta la entrega. |
+
+Referencias funcionales de ERPNext: [recepción de compras](https://docs.frappe.io/erpnext/purchase-receipt), [libro de inventario](https://docs.frappe.io/erpnext/stock-ledger), [turnos POS](https://docs.frappe.io/erpnext/pos-workflows) y [asientos contables](https://docs.frappe.io/erpnext/accounting-entries).
+
+## Auditoría anterior (registro histórico)
+
+Los hallazgos, instrucciones de despliegue y resultados que siguen corresponden a la revisión anterior. La tabla de arriba refleja los cambios posteriores.
 
 | Módulo | Corrección aplicada | Riesgo pendiente |
 | --- | --- | --- |

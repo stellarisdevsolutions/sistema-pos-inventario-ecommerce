@@ -42,6 +42,7 @@ function revalidateSalesPaths() {
     "/admin",
     "/admin/cajas",
     "/admin/reportes",
+    "/admin/analitica",
     "/catalogo",
     "/",
   ]) {

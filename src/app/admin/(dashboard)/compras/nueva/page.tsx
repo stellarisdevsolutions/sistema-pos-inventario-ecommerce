@@ -1,6 +1,7 @@
 "use client";
 
 import { ProductThumbnail } from "@/components/admin/product-thumbnail";
+import { purchaseItemSchema } from "@/lib/validations/purchase";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
@@ -177,7 +178,7 @@ export default function NuevaCompraPage() {
       prev.map((it) => {
         if (it.tempId !== tempId) return it;
         if (field === "quantity") {
-          const parsed = Number.parseInt(rawValue, 10);
+          const parsed = Number(rawValue);
           return {
             ...it,
             quantityInput: rawValue,
@@ -255,12 +256,13 @@ export default function NuevaCompraPage() {
     }
 
     for (const it of items) {
-      if (it.quantity <= 0) {
-        toast.error(`La cantidad de "${it.productName}" debe ser mayor a 0`);
-        return;
-      }
-      if (it.unitCost < 0) {
-        toast.error(`El costo unitario de "${it.productName}" no puede ser negativo`);
+      const result = purchaseItemSchema.safeParse({
+        productId: it.productId,
+        quantity: Number(it.quantityInput),
+        unitCost: it.unitCostInput.trim() ? Number(it.unitCostInput) : NaN,
+      });
+      if (!result.success) {
+        toast.error(`${it.productName}: ${result.error.issues[0].message}`);
         return;
       }
     }
@@ -275,8 +277,8 @@ export default function NuevaCompraPage() {
         notes: notes.trim() || null,
         items: items.map((it) => ({
           productId: it.productId,
-          quantity: it.quantity,
-          unitCost: Number(it.unitCost.toFixed(2)),
+          quantity: Number(it.quantityInput),
+          unitCost: Number(it.unitCostInput),
         })),
       };
 

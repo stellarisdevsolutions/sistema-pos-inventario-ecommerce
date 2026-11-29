@@ -20,7 +20,7 @@ El acceso de demostración acepta los registros originales de la semilla en este
 ## Despliegue de pruebas de `main` en Vercel
 
 1. Configura `DATABASE_URL` con la conexión a la base de pruebas y `SESSION_SECRET` en el entorno **Production** de Vercel. Para la clave de sesión, genera un valor con `openssl rand -hex 32`.
-2. Publica `main` y abre `/portal`. El selector **Cuentas de prueba** aparece automáticamente en el despliegue de producción de esa rama. Elige un rol y pulsa **Entrar al panel**.
+2. En el entorno de demostración configura `ENABLE_DEMO_LOGIN=1`, publica y abre `/portal`. El selector **Cuentas de prueba** depende de esa variable. Elige un rol y pulsa **Entrar al panel**.
 3. Si cambias la configuración de Vercel, vuelve a desplegar. Si falla el inicio de sesión, comprueba que la conexión apunta a la base de pruebas con el esquema y las cuentas cargadas.
 
 ## Instalación de producción
