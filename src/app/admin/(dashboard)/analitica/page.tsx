@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/currency";
 import { csvCell } from "@/lib/sanitize";
-import { STORE_NAME } from "@/lib/store-config";
+import { useStoreSettings } from "@/context/store-settings-context";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import AnaliticaLoading from "./loading";
 import {
@@ -49,6 +49,7 @@ const MONTH_SHORT_LABELS = [
 ] as const;
 
 export default function AnaliticaPage() {
+  const { settings } = useStoreSettings();
   const [preset, setPreset] = useState<PresetType>("month");
 
   // Rango de fechas por defecto: Mes en curso
@@ -206,7 +207,7 @@ export default function AnaliticaPage() {
     if (!data) return;
     try {
       let csv = "\uFEFF"; // UTF-8 BOM
-      csv += `${csvCell(`VENTAS Y GANANCIAS - ${STORE_NAME.toUpperCase()} (${data.startDate} al ${data.endDate})`)}\n\n`;
+      csv += `${csvCell(`VENTAS Y GANANCIAS - ${settings.storeName.toUpperCase()} (${data.startDate} al ${data.endDate})`)}\n\n`;
 
       csv += `RESUMEN EJECUTIVO\n`;
       csv += `Ventas Brutas;${csvCell(`${data.summary.grossSales.toFixed(2)} Bs`)}\n`;
@@ -221,11 +222,14 @@ export default function AnaliticaPage() {
 
       csv += `MEDIOS DE PAGO\n`;
       csv += `Efectivo en Gaveta;${csvCell(`${data.payments.cashAmount.toFixed(2)} Bs (${data.payments.cashCount} tickets)`)}\n`;
-      if (data.payments.cardAmount !== 0 || data.payments.cardCount > 0) {
+      if (settings.enableCardPayment || data.payments.cardAmount !== 0 || data.payments.cardCount > 0) {
         csv += `Tarjeta;${csvCell(`${data.payments.cardAmount.toFixed(2)} Bs (${data.payments.cardCount} tickets)`)}\n`;
       }
       csv += `QR Simple / Bancario;${csvCell(`${data.payments.transferAmount.toFixed(2)} Bs (${data.payments.transferCount} tickets)`)}\n`;
-      csv += `Otros Medios;${csvCell(`${data.payments.otherAmount.toFixed(2)} Bs (${data.payments.otherCount} tickets)`)}\n\n`;
+      if (settings.enableOtherPayment || data.payments.otherAmount !== 0 || data.payments.otherCount > 0) {
+        csv += `Otros Medios;${csvCell(`${data.payments.otherAmount.toFixed(2)} Bs (${data.payments.otherCount} tickets)`)}\n`;
+      }
+      csv += `\n`;
 
       csv += `EVOLUCION DIARIA\n`;
       csv += `Fecha;Dia;Venta Neta;Costo;Ganancia;Tickets\n`;
@@ -360,7 +364,13 @@ export default function AnaliticaPage() {
   const operatingDeductions =
     (data?.summary.inventoryLosses ?? 0) + (data?.summary.supplierPenalties ?? 0);
   const hasCardPayments =
-    (data?.payments.cardAmount ?? 0) !== 0 || (data?.payments.cardCount ?? 0) > 0;
+    settings.enableCardPayment ||
+    (data?.payments.cardAmount ?? 0) !== 0 ||
+    (data?.payments.cardCount ?? 0) > 0;
+  const hasOtherPayments =
+    settings.enableOtherPayment ||
+    (data?.payments.otherAmount ?? 0) !== 0 ||
+    (data?.payments.otherCount ?? 0) > 0;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
@@ -617,7 +627,7 @@ export default function AnaliticaPage() {
                 {formatCurrency(data?.payments.transferAmount || 0)}
               </span>
             </div>
-            {(data?.payments.otherAmount || 0) > 0 && (
+            {hasOtherPayments && (
               <div className="flex justify-between">
                 <span className="text-admin-muted">Otros ({data?.payments.otherCount || 0}):</span>
                 <span className="font-semibold text-admin-text">
@@ -977,7 +987,9 @@ export default function AnaliticaPage() {
                     <option value="card">Tarjeta</option>
                   )}
                   <option value="transfer">QR / Transferencia</option>
-                  <option value="other">Otro</option>
+                  {(hasOtherPayments || salesFilterMethod === "other") && (
+                    <option value="other">Otro</option>
+                  )}
                 </select>
               </div>
             </div>

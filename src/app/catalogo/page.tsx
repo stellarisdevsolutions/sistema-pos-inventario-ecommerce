@@ -1,10 +1,17 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getStoreProducts, getStoreCategories } from "@/app/actions/store";
+import { getStoreSettings } from "@/lib/store-settings-server";
+import { StorefrontDisabled } from "@/components/store/storefront-disabled";
 import { CatalogoClient } from "./catalogo-client";
 
 async function CatalogoDataLoader() {
   await connection();
+  const settings = await getStoreSettings();
+  if (!settings.enableStorefront) {
+    return <StorefrontDisabled settings={settings} />;
+  }
+
   const [products, categories] = await Promise.all([
     getStoreProducts(),
     getStoreCategories(),

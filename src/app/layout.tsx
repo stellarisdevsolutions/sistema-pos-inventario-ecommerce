@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart-context";
+import { StoreSettingsProvider } from "@/context/store-settings-context";
 import { STORE_NAME, STORE_TAGLINE } from "@/lib/store-config";
 import "./globals.css";
 import "./admin-theme.css";
@@ -38,9 +39,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${plusJakartaSans.variable} h-full antialiased font-sans`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <CartProvider>
-          {children}
-        </CartProvider>
+        <StoreSettingsProvider>
+          <CartProvider>
+            {children}
+          </CartProvider>
+        </StoreSettingsProvider>
         <Toaster
           position="bottom-right"
           expand={false}

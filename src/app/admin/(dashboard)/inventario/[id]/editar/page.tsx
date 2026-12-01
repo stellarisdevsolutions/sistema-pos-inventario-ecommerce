@@ -7,11 +7,13 @@ import { ProductFormSkeleton } from "@/components/admin/product-form-skeleton";
 import { getProductById, getInventoryFormData } from "@/app/admin/actions/products";
 import { ModelSiblings } from "@/components/admin/model-siblings";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useStoreSettings } from "@/context/store-settings-context";
 import Link from "next/link";
 
 type LoadedProduct = NonNullable<Awaited<ReturnType<typeof getProductById>>>;
 
 function EditarProductoContent() {
+  const { isLoaded: isSettingsLoaded } = useStoreSettings();
   const params = useParams();
   const router = useRouter();
   const idStr = params?.id as string;
@@ -55,7 +57,7 @@ function EditarProductoContent() {
     return () => clearTimeout(id);
   }, [loadProduct]);
 
-  if (loading) {
+  if (loading || !isSettingsLoaded) {
     return <ProductFormSkeleton isEdit={true} />;
   }
 

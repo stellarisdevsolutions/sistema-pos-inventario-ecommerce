@@ -434,6 +434,28 @@ export const inventoryMovements = pgTable("inventory_movements", {
 });
 
 /* =========================================================================
+   7B. CONFIGURACIÓN GLOBAL DE LA TIENDA (SINGLETON store_settings)
+   ========================================================================= */
+
+export const storeSettings = pgTable("store_settings", {
+  id: integer("id").primaryKey().default(1),
+  storeName: text("store_name").notNull().default("Aura Store"),
+  storeTagline: text("store_tagline").notNull().default("Catálogo en línea"),
+  storePhone: text("store_phone").notNull().default(""),
+  storeWhatsapp: text("store_whatsapp").notNull().default(""),
+  storeEmail: text("store_email").notNull().default(""),
+  storeAddress: text("store_address").notNull().default(""),
+  ticketFooter: text("ticket_footer").notNull().default("¡GRACIAS POR SU COMPRA!\nConserve este ticket para cualquier reclamo o garantía."),
+  enableVariants: boolean("enable_variants").notNull().default(true),
+  enableCardPayment: boolean("enable_card_payment").notNull().default(false),
+  enableOtherPayment: boolean("enable_other_payment").notNull().default(false),
+  enableStorefront: boolean("enable_storefront").notNull().default(true),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => [
+  check("store_settings_singleton_id", sql`${t.id} = 1`),
+]);
+
+/* =========================================================================
    8. RELACIONES ENTRE TABLAS (DRIZZLE ORM RELATIONS)
    ========================================================================= */
 

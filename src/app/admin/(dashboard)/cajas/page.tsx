@@ -35,8 +35,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CURRENCY_SYMBOL, formatCurrency } from "@/lib/currency";
-import { SHOW_CARD_PAYMENT } from "@/lib/payment-methods";
 import { useAuth } from "@/context/auth-context";
+import { useStoreSettings } from "@/context/store-settings-context";
 import {
   getCashRegistersAndShiftsAction,
   getClosedShiftsHistoryAction,
@@ -155,6 +155,8 @@ function ReconciliationAmountField({
 
 export default function CajasPage() {
   const { user, isLoading: isAuthLoading } = useAuth();
+  const { settings } = useStoreSettings();
+  const showCardPayment = settings.enableCardPayment;
   const canReview = Boolean(user && user.role !== "cashier");
   const [activeTab, setActiveTab] = useState<"registers" | "history">("registers");
 
@@ -245,7 +247,7 @@ export default function CajasPage() {
     ? activeTotals.cardSales
     : 0;
   const showCardAudit =
-    isSupervisorAudit && (SHOW_CARD_PAYMENT || Math.abs(auditExpectedCard) >= 0.01);
+    isSupervisorAudit && (showCardPayment || Math.abs(auditExpectedCard) >= 0.01);
   const parsedCard = parseMoneyInput(actualCardCounted);
   const cardDifferenceCents =
     showCardAudit && parsedCard !== null
@@ -672,9 +674,9 @@ export default function CajasPage() {
             tone={kpis.todayCashSales < 0 ? "warning" : "success"}
           />
           <MetricCard
-            label={SHOW_CARD_PAYMENT ? "Cobros electrónicos hoy" : "Ventas por QR hoy"}
+            label={showCardPayment ? "Cobros electrónicos hoy" : "Ventas por QR hoy"}
             value={formatCurrency(kpis.todayCardTransferSales)}
-            detail={SHOW_CARD_PAYMENT ? "Tarjeta, QR y otros en turnos" : "Neto por QR en turnos de hoy"}
+            detail={showCardPayment ? "Tarjeta, QR y otros en turnos" : "Neto por QR en turnos de hoy"}
             icon={CreditCard}
           />
           <MetricCard
@@ -808,7 +810,7 @@ export default function CajasPage() {
 
                       {active.totals && (() => {
                         const showElectronicGroup =
-                          SHOW_CARD_PAYMENT || active.totals.cardSales !== 0 || active.totals.otherSales !== 0;
+                          showCardPayment || active.totals.cardSales !== 0 || active.totals.otherSales !== 0;
                         return (
                           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                             <div>
@@ -1386,13 +1388,13 @@ export default function CajasPage() {
                 </div>
                 <div>
                   <dt className="text-[11px] text-slate-500">
-                    {SHOW_CARD_PAYMENT || activeTotals.cardSales !== 0 || activeTotals.otherSales !== 0
+                    {showCardPayment || activeTotals.cardSales !== 0 || activeTotals.otherSales !== 0
                       ? "Tarjeta / QR"
                       : "Ventas QR"}
                   </dt>
                   <dd className="font-mono text-xs font-semibold text-admin-text">
                     {formatCurrency(
-                      SHOW_CARD_PAYMENT || activeTotals.cardSales !== 0 || activeTotals.otherSales !== 0
+                      showCardPayment || activeTotals.cardSales !== 0 || activeTotals.otherSales !== 0
                         ? activeTotals.electronicSales
                         : activeTotals.transferSales
                     )}
@@ -1717,7 +1719,7 @@ export default function CajasPage() {
                     {formatCurrency(selectedClosedShift.transferSales)}
                   </span>
                 </div>
-                {(SHOW_CARD_PAYMENT || selectedClosedShift.cardSales !== 0 || (selectedClosedShift.cardDifference ?? 0) !== 0) && (
+                {(showCardPayment || selectedClosedShift.cardSales !== 0 || (selectedClosedShift.cardDifference ?? 0) !== 0) && (
                   <div className="flex justify-between">
                     <span className="text-slate-500">Ventas con Tarjeta:</span>
                     <span className="font-mono font-bold text-admin-brand-text">
@@ -1784,7 +1786,7 @@ export default function CajasPage() {
                   </div>
                 )}
 
-                {(SHOW_CARD_PAYMENT || selectedClosedShift.cardSales !== 0 || (selectedClosedShift.cardDifference ?? 0) !== 0) &&
+                {(showCardPayment || selectedClosedShift.cardSales !== 0 || (selectedClosedShift.cardDifference ?? 0) !== 0) &&
                   selectedClosedShift.actualCard !== null &&
                   selectedClosedShift.cardDifference !== null && (
                   <div className="pt-2 border-t border-admin-card-border space-y-1.5">
@@ -1932,7 +1934,7 @@ export default function CajasPage() {
                 <div className="flex justify-between items-center">
                   <span className="text-slate-500 flex items-center gap-1.5 font-medium">
                     <CreditCard className="h-3.5 w-3.5 text-admin-brand-text" />
-                    {SHOW_CARD_PAYMENT ? "Tarjeta / QR / Otros:" : "QR neto:"}
+                    {showCardPayment ? "Tarjeta / QR / Otros:" : "QR neto:"}
                   </span>
                   <span className="font-bold text-admin-text">
                     {formatCurrency(shiftSalesData.electronicSalesTotal)}

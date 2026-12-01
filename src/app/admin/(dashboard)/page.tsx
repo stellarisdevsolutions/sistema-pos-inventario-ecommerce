@@ -22,7 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { CURRENCY_SYMBOL } from "@/lib/currency";
 import { escapeHtml } from "@/lib/sanitize";
-import { STORE_NAME } from "@/lib/store-config";
+import { useStoreSettings } from "@/context/store-settings-context";
 import DashboardLoading from "./loading";
 import {
   getDashboardSummaryAction,
@@ -38,6 +38,7 @@ function formatMetric(value: number) {
 }
 
 export default function AdminDashboardPage() {
+  const { settings } = useStoreSettings();
   const [data, setData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -163,7 +164,18 @@ export default function AdminDashboardPage() {
       )
       .join("");
 
-    const safeStoreName = escapeHtml(STORE_NAME.toUpperCase());
+    const safeStoreName = escapeHtml(settings.storeName.toUpperCase());
+    const safeStoreAddress = settings.storeAddress.trim()
+      ? `<p style="margin:2px 0; font-size:10px;">${escapeHtml(settings.storeAddress.trim())}</p>`
+      : "";
+    const safeStorePhone = settings.storePhone.trim()
+      ? `<p style="margin:2px 0; font-size:10px;">Tel: ${escapeHtml(settings.storePhone.trim())}</p>`
+      : "";
+    const footerLines = (settings.ticketFooter.trim() || "¡GRACIAS POR SU COMPRA!")
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((line, i) => `<p style="margin:2px 0;${i === 0 ? "" : " font-size:8px;"}">${escapeHtml(line)}</p>`)
+      .join("");
     const safeSaleNumber = escapeHtml(sale.saleNumber);
     const safeTime = escapeHtml(sale.time);
     const safeCashier = escapeHtml(sale.cashier);
@@ -187,8 +199,8 @@ export default function AdminDashboardPage() {
         <body>
           <div class="text-center">
             <h2 style="margin:0; font-size:16px;">${safeStoreName}</h2>
-            <p style="margin:2px 0; font-size:10px;">TIENDA &amp; POS OFICIAL</p>
-            <p style="margin:2px 0; font-size:10px;">La Paz, Bolivia</p>
+            ${safeStoreAddress}
+            ${safeStorePhone}
           </div>
           <div class="divider"></div>
           <div>
@@ -213,8 +225,7 @@ export default function AdminDashboardPage() {
           }
           <div class="divider"></div>
           <div class="text-center" style="margin-top:12px; font-size:10px;">
-            <p style="margin:2px 0;">¡GRACIAS POR SU COMPRA!</p>
-            <p style="margin:2px 0; font-size:8px;">Comprobante de Control Interno</p>
+            ${footerLines}
           </div>
           <script>
             window.onload = function() {

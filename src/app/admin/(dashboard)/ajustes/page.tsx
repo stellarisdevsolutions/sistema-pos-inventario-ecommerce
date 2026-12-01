@@ -6,16 +6,25 @@ import { toast } from "sonner";
 import {
   Archive,
   ArchiveRestore,
+  Building2,
   Check,
+  CreditCard,
   Edit2,
+  Globe,
+  Info,
+  Layers,
   MoreHorizontal,
   Plus,
+  Receipt,
   RefreshCw,
+  Save,
+  SlidersHorizontal,
   Store,
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -32,7 +41,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import AjustesLoading from "./loading";
+import { useAuth } from "@/context/auth-context";
+import { useStoreSettings } from "@/context/store-settings-context";
+import {
+  DEFAULT_STORE_SETTINGS,
+  type StoreSettings,
+} from "@/lib/store-settings";
+import {
+  getAdminStoreSettingsAction,
+  updateStoreSettingsAction,
+} from "@/app/admin/actions/store-settings";
 import {
   getCashRegistersManagementAction,
   createCashRegisterAction,
@@ -41,10 +59,23 @@ import {
   deleteCashRegisterAction,
   type CashRegisterManagementItem,
 } from "@/app/admin/actions/cash-shifts";
+import AjustesLoading from "./loading";
 
 type RegisterFilter = "active" | "archived" | "all";
+type SettingsTab = "modules" | "business" | "registers";
 
 export default function AjustesPage() {
+  const { user } = useAuth();
+  const { settings: liveSettings, setSettings: setContextSettings } = useStoreSettings();
+  const isAdmin = user?.role === "admin";
+
+  const [activeTab, setActiveTab] = useState<SettingsTab>("modules");
+
+  const [draftSettings, setDraftSettings] = useState<StoreSettings>(liveSettings);
+  const [savedSnapshot, setSavedSnapshot] = useState<StoreSettings>(liveSettings);
+  const [activeVariantProductsCount, setActiveVariantProductsCount] = useState(0);
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
+
   const [registers, setRegisters] = useState<CashRegisterManagementItem[]>([]);
   const [summary, setSummary] = useState({
     totalCount: 0,
@@ -75,12 +106,25 @@ export default function AjustesPage() {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const res = await getCashRegistersManagementAction();
-      if (res.success) {
-        setRegisters(res.registers);
-        setSummary(res.summary);
+      const [regRes, settingsRes] = await Promise.all([
+        getCashRegistersManagementAction(),
+        getAdminStoreSettingsAction(),
+      ]);
+
+      if (regRes.success) {
+        setRegisters(regRes.registers);
+        setSummary(regRes.summary);
       } else {
-        toast.error(res.error || "No se pudo cargar la configuración de cajas.");
+        toast.error(regRes.error || "No se pudo cargar la configuración de cajas.");
+      }
+
+      if (settingsRes.success && settingsRes.settings) {
+        setDraftSettings(settingsRes.settings);
+        setSavedSnapshot(settingsRes.settings);
+        setContextSettings(settingsRes.settings);
+        setActiveVariantProductsCount(settingsRes.activeVariantProductsCount ?? 0);
+      } else if (!settingsRes.success) {
+        toast.error(settingsRes.error || "No se pudo cargar la configuración del negocio.");
       }
     } catch {
       toast.error("Error de conexión al cargar Ajustes.");
@@ -94,13 +138,26 @@ export default function AjustesPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await getCashRegistersManagementAction();
+        const [regRes, settingsRes] = await Promise.all([
+          getCashRegistersManagementAction(),
+          getAdminStoreSettingsAction(),
+        ]);
         if (cancelled) return;
-        if (res.success) {
-          setRegisters(res.registers);
-          setSummary(res.summary);
+
+        if (regRes.success) {
+          setRegisters(regRes.registers);
+          setSummary(regRes.summary);
         } else {
-          toast.error(res.error || "No se pudo cargar la configuración de cajas.");
+          toast.error(regRes.error || "No se pudo cargar la configuración de cajas.");
+        }
+
+        if (settingsRes.success && settingsRes.settings) {
+          setDraftSettings(settingsRes.settings);
+          setSavedSnapshot(settingsRes.settings);
+          setContextSettings(settingsRes.settings);
+          setActiveVariantProductsCount(settingsRes.activeVariantProductsCount ?? 0);
+        } else if (!settingsRes.success) {
+          toast.error(settingsRes.error || "No se pudo cargar la configuración del negocio.");
         }
       } catch {
         if (!cancelled) {
@@ -116,13 +173,47 @@ export default function AjustesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [setContextSettings]);
+
+  const hasDirtySettings = useMemo(
+    () => JSON.stringify(draftSettings) !== JSON.stringify(savedSnapshot),
+    [draftSettings, savedSnapshot]
+  );
 
   const filteredRegisters = useMemo(() => {
     if (filter === "active") return registers.filter((r) => r.isActive);
     if (filter === "archived") return registers.filter((r) => !r.isActive);
     return registers;
   }, [registers, filter]);
+
+  const handleSaveSettings = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!isAdmin || isSavingSettings) return;
+    if (!draftSettings.storeName.trim()) {
+      toast.error("El nombre del negocio es obligatorio.");
+      setActiveTab("business");
+      return;
+    }
+
+    setIsSavingSettings(true);
+    try {
+      const res = await updateStoreSettingsAction(draftSettings);
+      if (res.success && res.settings) {
+        setDraftSettings(res.settings);
+        setSavedSnapshot(res.settings);
+        setContextSettings(res.settings);
+        toast.success("Configuración guardada", {
+          description: "Los ajustes ya están aplicados en todo el panel y la tienda.",
+        });
+      } else {
+        toast.error(res.error || "No se pudo guardar la configuración.");
+      }
+    } catch {
+      toast.error("Error de conexión al guardar la configuración.");
+    } finally {
+      setIsSavingSettings(false);
+    }
+  };
 
   const suggestNextCode = () => {
     const used = new Set(registers.map((r) => r.code.toUpperCase()));
@@ -254,7 +345,7 @@ export default function AjustesPage() {
         <div>
           <h1 className="admin-page-title">Ajustes</h1>
           <p className="admin-page-description">
-            Configuración operativa del negocio y administración de terminales.
+            Configuración operativa del negocio, módulos activos y terminales físicas.
           </p>
         </div>
 
@@ -274,203 +365,605 @@ export default function AjustesPage() {
           >
             <RefreshCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
           </Button>
+          {activeTab !== "registers" && isAdmin && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void handleSaveSettings()}
+              disabled={isSavingSettings || !hasDirtySettings}
+              className="h-10 px-4 rounded-xl bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid text-xs font-bold gap-1.5 cursor-pointer"
+            >
+              {isSavingSettings ? (
+                <>
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  <span>Guardando...</span>
+                </>
+              ) : (
+                <>
+                  <Save className="h-3.5 w-3.5" />
+                  <span>{hasDirtySettings ? "Guardar cambios" : "Guardado"}</span>
+                </>
+              )}
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Sección: Cajas físicas */}
-      <section className="admin-panel p-5 sm:p-6 space-y-5" aria-label="Cajas físicas">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-admin-text flex items-center gap-2">
-              <Store className="h-4 w-4 text-admin-brand-text" />
-              Cajas físicas y terminales POS
-            </h2>
-            <p className="text-xs text-admin-muted mt-0.5">
-              {summary.activeCount} {summary.activeCount === 1 ? "activa" : "activas"} ·{" "}
-              {summary.archivedCount} {summary.archivedCount === 1 ? "archivada" : "archivadas"} ·{" "}
-              {summary.openShiftsCount} {summary.openShiftsCount === 1 ? "turno abierto" : "turnos abiertos"}
-            </p>
+      {/* Pestañas de Ajustes */}
+      <div className="admin-segments">
+        <button
+          type="button"
+          onClick={() => setActiveTab("modules")}
+          aria-pressed={activeTab === "modules"}
+          className="admin-segment"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          <span>Módulos y Pagos</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("business")}
+          aria-pressed={activeTab === "business"}
+          className="admin-segment"
+        >
+          <Building2 className="h-3.5 w-3.5" />
+          <span>Negocio y Tickets</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("registers")}
+          aria-pressed={activeTab === "registers"}
+          className="admin-segment"
+        >
+          <Store className="h-3.5 w-3.5" />
+          <span>Cajas Físicas ({summary.activeCount})</span>
+        </button>
+      </div>
+
+      {activeTab !== "registers" && !isAdmin && (
+        <div className="admin-panel p-3.5 flex items-center gap-2.5 text-xs text-admin-muted">
+          <Info className="h-4 w-4 text-admin-brand-text shrink-0" />
+          <span>
+            Estás en modo solo lectura. Solo un usuario con rol Administrador puede modificar los
+            ajustes globales del sistema.
+          </span>
+        </div>
+      )}
+
+      {/* TAB 1: MÓDULOS Y PAGOS */}
+      {activeTab === "modules" && (
+        <div className="space-y-4">
+          {/* Catálogo e Inventario */}
+          <section className="admin-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
+              <Layers className="h-4 w-4 text-admin-brand-text" />
+              <h2 className="text-base font-semibold text-admin-text">Catálogo e Inventario</h2>
+            </div>
+
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor="switch-enable-variants"
+                  className="text-sm font-semibold text-admin-text cursor-pointer"
+                >
+                  Variantes de producto (talla, color u opciones)
+                </label>
+                <p className="text-xs text-admin-muted leading-relaxed max-w-2xl">
+                  Cuando está activado, al crear o editar un producto se muestra la sección para
+                  manejar modelos y múltiples variantes. Si lo desactivas, los formularios se
+                  simplifican a artículos únicos.
+                </p>
+              </div>
+              <Switch
+                id="switch-enable-variants"
+                checked={draftSettings.enableVariants}
+                disabled={!isAdmin || isSavingSettings}
+                aria-label="Activar variantes de producto"
+                onCheckedChange={(checked) =>
+                  setDraftSettings((prev) => ({ ...prev, enableVariants: checked }))
+                }
+              />
+            </div>
+
+            {!draftSettings.enableVariants && activeVariantProductsCount > 0 && (
+              <div className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+                Actualmente tienes{" "}
+                <strong>
+                  {activeVariantProductsCount}{" "}
+                  {activeVariantProductsCount === 1
+                    ? "producto activo con variante"
+                    : "productos activos con variantes"}
+                </strong>
+                . No perderás ningún dato: podrás seguir vendiéndolos y editando los existentes,
+                solo se ocultarán las variantes al crear o editar productos simples.
+              </div>
+            )}
+          </section>
+
+          {/* Tienda Online */}
+          <section className="admin-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
+              <Globe className="h-4 w-4 text-admin-brand-text" />
+              <h2 className="text-base font-semibold text-admin-text">Tienda Online</h2>
+            </div>
+
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor="switch-enable-storefront"
+                  className="text-sm font-semibold text-admin-text cursor-pointer"
+                >
+                  Tienda online activa
+                </label>
+                <p className="text-xs text-admin-muted leading-relaxed max-w-2xl">
+                  Habilita el catálogo web público (`/`, `/catalogo`, `/carrito`). Si la desactivas,
+                  el sitio público mostrará una pantalla de tienda pausada con tus datos de contacto y
+                  acceso al panel interno.
+                </p>
+              </div>
+              <Switch
+                id="switch-enable-storefront"
+                checked={draftSettings.enableStorefront}
+                disabled={!isAdmin || isSavingSettings}
+                aria-label="Activar tienda online"
+                onCheckedChange={(checked) =>
+                  setDraftSettings((prev) => ({ ...prev, enableStorefront: checked }))
+                }
+              />
+            </div>
+          </section>
+
+          {/* Medios de Pago */}
+          <section className="admin-panel p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-card-border pb-3">
+              <div className="flex items-center gap-2">
+                <CreditCard className="h-4 w-4 text-admin-brand-text" />
+                <h2 className="text-base font-semibold text-admin-text">
+                  Medios de Pago en POS y Cajas
+                </h2>
+              </div>
+              <div className="flex items-center gap-2 text-[11px]">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-900">
+                  Efectivo · Siempre activo
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-900">
+                  QR · Siempre activo
+                </span>
+              </div>
+            </div>
+
+            <div className="divide-y divide-admin-card-border">
+              <div className="flex items-start justify-between gap-4 pb-4">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="switch-enable-card"
+                    className="text-sm font-semibold text-admin-text cursor-pointer"
+                  >
+                    Pago con Tarjeta (POS físico)
+                  </label>
+                  <p className="text-xs text-admin-muted leading-relaxed max-w-2xl">
+                    Muestra la opción de cobro y reintegro con Tarjeta en el Punto de Venta, la
+                    conciliación de Cajas y los reportes del día.
+                  </p>
+                </div>
+                <Switch
+                  id="switch-enable-card"
+                  checked={draftSettings.enableCardPayment}
+                  disabled={!isAdmin || isSavingSettings}
+                  aria-label="Activar pago con tarjeta"
+                  onCheckedChange={(checked) =>
+                    setDraftSettings((prev) => ({ ...prev, enableCardPayment: checked }))
+                  }
+                />
+              </div>
+
+              <div className="flex items-start justify-between gap-4 pt-4">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="switch-enable-other-payment"
+                    className="text-sm font-semibold text-admin-text cursor-pointer"
+                  >
+                    Otros Medios de Pago
+                  </label>
+                  <p className="text-xs text-admin-muted leading-relaxed max-w-2xl">
+                    Habilita el botón «Otro medio» al cobrar ventas (vales, transferencias directas
+                    u otros) en POS y su columna correspondiente en los reportes.
+                  </p>
+                </div>
+                <Switch
+                  id="switch-enable-other-payment"
+                  checked={draftSettings.enableOtherPayment}
+                  disabled={!isAdmin || isSavingSettings}
+                  aria-label="Activar otros medios de pago"
+                  onCheckedChange={(checked) =>
+                    setDraftSettings((prev) => ({ ...prev, enableOtherPayment: checked }))
+                  }
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 2: DATOS DEL NEGOCIO Y TICKETS */}
+      {activeTab === "business" && (
+        <form onSubmit={handleSaveSettings} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <section className="admin-panel p-5 sm:p-6 space-y-4 lg:col-span-2">
+            <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
+              <Building2 className="h-4 w-4 text-admin-brand-text" />
+              <h2 className="text-base font-semibold text-admin-text">
+                Identidad y Contacto del Negocio
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="space-y-1.5">
+                <label htmlFor="store-name" className="font-bold text-admin-secondary">
+                  Nombre comercial *
+                </label>
+                <Input
+                  id="store-name"
+                  value={draftSettings.storeName}
+                  disabled={!isAdmin || isSavingSettings}
+                  onChange={(e) =>
+                    setDraftSettings((prev) => ({ ...prev, storeName: e.target.value }))
+                  }
+                  placeholder={DEFAULT_STORE_SETTINGS.storeName}
+                  maxLength={80}
+                  className="h-10 text-xs rounded-xl border-admin-card-border"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="store-tagline" className="font-bold text-admin-secondary">
+                  Eslogan o subtítulo
+                </label>
+                <Input
+                  id="store-tagline"
+                  value={draftSettings.storeTagline}
+                  disabled={!isAdmin || isSavingSettings}
+                  onChange={(e) =>
+                    setDraftSettings((prev) => ({ ...prev, storeTagline: e.target.value }))
+                  }
+                  placeholder="Catálogo en línea"
+                  maxLength={120}
+                  className="h-10 text-xs rounded-xl border-admin-card-border"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="store-phone" className="font-bold text-admin-secondary">
+                  Teléfono visible
+                </label>
+                <Input
+                  id="store-phone"
+                  value={draftSettings.storePhone}
+                  disabled={!isAdmin || isSavingSettings}
+                  onChange={(e) =>
+                    setDraftSettings((prev) => ({ ...prev, storePhone: e.target.value }))
+                  }
+                  placeholder="+591 70000000"
+                  maxLength={40}
+                  className="h-10 text-xs rounded-xl border-admin-card-border"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="store-whatsapp" className="font-bold text-admin-secondary">
+                  WhatsApp para pedidos (solo dígitos)
+                </label>
+                <Input
+                  id="store-whatsapp"
+                  value={draftSettings.storeWhatsapp}
+                  disabled={!isAdmin || isSavingSettings}
+                  onChange={(e) =>
+                    setDraftSettings((prev) => ({
+                      ...prev,
+                      storeWhatsapp: e.target.value.replace(/\D/g, ""),
+                    }))
+                  }
+                  placeholder="59170000000"
+                  maxLength={20}
+                  className="h-10 text-xs font-mono rounded-xl border-admin-card-border"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="store-email" className="font-bold text-admin-secondary">
+                  Correo electrónico
+                </label>
+                <Input
+                  id="store-email"
+                  type="email"
+                  value={draftSettings.storeEmail}
+                  disabled={!isAdmin || isSavingSettings}
+                  onChange={(e) =>
+                    setDraftSettings((prev) => ({ ...prev, storeEmail: e.target.value }))
+                  }
+                  placeholder="ventas@mitienda.com"
+                  maxLength={120}
+                  className="h-10 text-xs rounded-xl border-admin-card-border"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="store-address" className="font-bold text-admin-secondary">
+                  Dirección física
+                </label>
+                <Input
+                  id="store-address"
+                  value={draftSettings.storeAddress}
+                  disabled={!isAdmin || isSavingSettings}
+                  onChange={(e) =>
+                    setDraftSettings((prev) => ({ ...prev, storeAddress: e.target.value }))
+                  }
+                  placeholder="Av. Principal #123"
+                  maxLength={200}
+                  className="h-10 text-xs rounded-xl border-admin-card-border"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5 pt-2 border-t border-admin-card-border text-xs">
+              <label htmlFor="store-ticket-footer" className="font-bold text-admin-secondary">
+                Mensaje de pie en tickets térmicos (80 mm)
+              </label>
+              <textarea
+                id="store-ticket-footer"
+                rows={3}
+                value={draftSettings.ticketFooter}
+                disabled={!isAdmin || isSavingSettings}
+                onChange={(e) =>
+                  setDraftSettings((prev) => ({ ...prev, ticketFooter: e.target.value }))
+                }
+                maxLength={240}
+                placeholder="¡GRACIAS POR SU COMPRA!&#10;Conserve este ticket para cualquier reclamo o garantía."
+                className="w-full rounded-xl border border-admin-card-border bg-admin-card-bg p-3 text-xs text-admin-text focus:outline-none focus:ring-2 focus:ring-admin-brand/25 disabled:opacity-60"
+              />
+              <p className="text-[11px] text-admin-muted">
+                Cada salto de línea se imprime en una línea centrada al final del ticket de venta.
+              </p>
+            </div>
+          </section>
+
+          {/* Vista previa rápida del ticket 80mm */}
+          <section className="admin-panel p-5 space-y-3 h-fit">
+            <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
+              <Receipt className="h-4 w-4 text-admin-brand-text" />
+              <h2 className="text-sm font-semibold text-admin-text">Vista previa en ticket</h2>
+            </div>
+
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 font-mono text-[11px] text-slate-900 space-y-3">
+              <div className="text-center border-b border-dashed border-slate-300 pb-2">
+                <p className="text-sm font-bold uppercase tracking-tight">
+                  {draftSettings.storeName.trim() || DEFAULT_STORE_SETTINGS.storeName}
+                </p>
+                {draftSettings.storeAddress.trim() && (
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    {draftSettings.storeAddress}
+                  </p>
+                )}
+                {draftSettings.storePhone.trim() && (
+                  <p className="text-[10px] text-slate-500">
+                    Tel: {draftSettings.storePhone}
+                  </p>
+                )}
+              </div>
+
+              <div className="text-center text-slate-400 py-2">· · · detalle de venta · · ·</div>
+
+              <div className="text-center text-[10px] text-slate-600 border-t border-dashed border-slate-300 pt-2 space-y-0.5">
+                {(draftSettings.ticketFooter.trim() || "¡GRACIAS POR SU COMPRA!")
+                  .split(/\r?\n/)
+                  .filter(Boolean)
+                  .map((line, index) => (
+                    <p key={index} className={index === 0 ? "font-bold text-slate-800" : undefined}>
+                      {line}
+                    </p>
+                  ))}
+              </div>
+            </div>
+          </section>
+        </form>
+      )}
+
+      {/* TAB 3: CAJAS FÍSICAS */}
+      {activeTab === "registers" && (
+        <section className="admin-panel p-5 sm:p-6 space-y-5" aria-label="Cajas físicas">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-admin-text flex items-center gap-2">
+                <Store className="h-4 w-4 text-admin-brand-text" />
+                Cajas físicas y terminales POS
+              </h2>
+              <p className="text-xs text-admin-muted mt-0.5">
+                {summary.activeCount} {summary.activeCount === 1 ? "activa" : "activas"} ·{" "}
+                {summary.archivedCount} {summary.archivedCount === 1 ? "archivada" : "archivadas"} ·{" "}
+                {summary.openShiftsCount}{" "}
+                {summary.openShiftsCount === 1 ? "turno abierto" : "turnos abiertos"}
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              onClick={openCreateModal}
+              className="h-10 px-4 rounded-xl bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid text-xs font-bold gap-1.5 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Nueva caja física</span>
+            </Button>
           </div>
 
-          <Button
-            type="button"
-            onClick={openCreateModal}
-            className="h-10 px-4 rounded-xl bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid text-xs font-bold gap-1.5 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Nueva caja física</span>
-          </Button>
-        </div>
+          <div className="admin-segments">
+            <button
+              type="button"
+              onClick={() => setFilter("active")}
+              aria-pressed={filter === "active"}
+              className="admin-segment"
+            >
+              <span>Activas ({summary.activeCount})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("archived")}
+              aria-pressed={filter === "archived"}
+              className="admin-segment"
+            >
+              <span>Archivadas ({summary.archivedCount})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              aria-pressed={filter === "all"}
+              className="admin-segment"
+            >
+              <span>Todas ({summary.totalCount})</span>
+            </button>
+          </div>
 
-        <div className="admin-segments">
-          <button
-            type="button"
-            onClick={() => setFilter("active")}
-            aria-pressed={filter === "active"}
-            className="admin-segment"
-          >
-            <span>Activas ({summary.activeCount})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter("archived")}
-            aria-pressed={filter === "archived"}
-            className="admin-segment"
-          >
-            <span>Archivadas ({summary.archivedCount})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter("all")}
-            aria-pressed={filter === "all"}
-            className="admin-segment"
-          >
-            <span>Todas ({summary.totalCount})</span>
-          </button>
-        </div>
-
-        <div className="rounded-xl border border-admin-card-border overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-admin-card-border bg-admin-raised text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-4">Caja</th>
-                  <th className="py-3 px-4">Estado</th>
-                  <th className="py-3 px-4 text-right">Historial</th>
-                  <th className="py-3 px-4 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-admin-card-border text-admin-secondary">
-                {isLoading ? (
-                  <tr>
-                    <td colSpan={4} className="text-center py-12 text-slate-400">
-                      <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-admin-brand-text" />
-                      Cargando terminales registradas...
-                    </td>
+          <div className="rounded-xl border border-admin-card-border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-admin-card-border bg-admin-raised text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+                    <th className="py-3 px-4">Caja</th>
+                    <th className="py-3 px-4">Estado</th>
+                    <th className="py-3 px-4 text-right">Historial</th>
+                    <th className="py-3 px-4 text-right">Acciones</th>
                   </tr>
-                ) : filteredRegisters.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="text-center py-12 text-slate-400">
-                      {filter === "archived"
-                        ? "No hay cajas archivadas."
-                        : "No hay cajas físicas en esta vista."}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredRegisters.map((reg) => (
-                    <tr key={reg.id} className="hover:bg-admin-raised/60 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-admin-text">{reg.name}</div>
-                        <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
-                          <span className="font-mono font-semibold text-admin-brand-text">
-                            {reg.code}
-                          </span>
-                          <span>·</span>
-                          <span>{reg.location || "Sin ubicación"}</span>
-                        </div>
-                      </td>
-
-                      <td className="py-3.5 px-4">
-                        {reg.hasOpenShift ? (
-                          <div>
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                              Turno abierto
-                            </span>
-                            <p className="text-[11px] text-slate-400 mt-0.5">
-                              {reg.openShiftNumber} · {reg.openShiftCashier}
-                            </p>
-                          </div>
-                        ) : reg.isActive ? (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                            Activa
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
-                            <span className="h-2 w-2 rounded-full bg-amber-500" />
-                            Archivada
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-right font-medium text-admin-text">
-                        {reg.shiftsCount} {reg.shiftsCount === 1 ? "turno" : "turnos"}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            aria-label={`Acciones para ${reg.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-card-border text-admin-secondary hover:bg-admin-raised cursor-pointer"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-56 bg-admin-card-bg text-admin-text border border-admin-card-border"
-                          >
-                            <DropdownMenuItem
-                              onClick={() => openEditModal(reg)}
-                              className="text-xs cursor-pointer"
-                            >
-                              <Edit2 className="h-3.5 w-3.5" />
-                              <span>Editar / Renombrar</span>
-                            </DropdownMenuItem>
-
-                            {reg.isActive ? (
-                              <DropdownMenuItem
-                                disabled={reg.hasOpenShift}
-                                onClick={() => {
-                                  if (!reg.hasOpenShift) setArchiveTarget(reg);
-                                }}
-                                className="text-xs cursor-pointer"
-                              >
-                                <Archive className="h-3.5 w-3.5" />
-                                <span>
-                                  {reg.hasOpenShift ? "Archivar (turno abierto)" : "Archivar caja"}
-                                </span>
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem
-                                onClick={() => void handleRestoreRegister(reg)}
-                                className="text-xs cursor-pointer"
-                              >
-                                <ArchiveRestore className="h-3.5 w-3.5" />
-                                <span>Restaurar caja</span>
-                              </DropdownMenuItem>
-                            )}
-
-                            {reg.canDelete && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  variant="destructive"
-                                  onClick={() => setDeleteTarget(reg)}
-                                  className="text-xs cursor-pointer"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                  <span>Eliminar definitivamente</span>
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                </thead>
+                <tbody className="divide-y divide-admin-card-border text-admin-secondary">
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-12 text-slate-400">
+                        <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-admin-brand-text" />
+                        Cargando terminales registradas...
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                  ) : filteredRegisters.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-12 text-slate-400">
+                        {filter === "archived"
+                          ? "No hay cajas archivadas."
+                          : "No hay cajas físicas en esta vista."}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRegisters.map((reg) => (
+                      <tr key={reg.id} className="hover:bg-admin-raised/60 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-admin-text">{reg.name}</div>
+                          <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span className="font-mono font-semibold text-admin-brand-text">
+                              {reg.code}
+                            </span>
+                            <span>·</span>
+                            <span>{reg.location || "Sin ubicación"}</span>
+                          </div>
+                        </td>
 
-        <p className="text-[11px] text-admin-muted">
-          Puedes renombrar cualquier caja en todo momento. Solo las cajas sin turnos registrados se
-          pueden eliminar; las que ya tienen historial se archivan para conservar intacta la
-          auditoría contable.
-        </p>
-      </section>
+                        <td className="py-3.5 px-4">
+                          {reg.hasOpenShift ? (
+                            <div>
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                                Turno abierto
+                              </span>
+                              <p className="text-[11px] text-slate-400 mt-0.5">
+                                {reg.openShiftNumber} · {reg.openShiftCashier}
+                              </p>
+                            </div>
+                          ) : reg.isActive ? (
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                              Activa
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
+                              <span className="h-2 w-2 rounded-full bg-amber-500" />
+                              Archivada
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right font-medium text-admin-text">
+                          {reg.shiftsCount} {reg.shiftsCount === 1 ? "turno" : "turnos"}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              aria-label={`Acciones para ${reg.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-admin-card-border text-admin-secondary hover:bg-admin-raised cursor-pointer"
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-56 bg-admin-card-bg text-admin-text border border-admin-card-border"
+                            >
+                              <DropdownMenuItem
+                                onClick={() => openEditModal(reg)}
+                                className="text-xs cursor-pointer"
+                              >
+                                <Edit2 className="h-3.5 w-3.5" />
+                                <span>Editar / Renombrar</span>
+                              </DropdownMenuItem>
+
+                              {reg.isActive ? (
+                                <DropdownMenuItem
+                                  disabled={reg.hasOpenShift}
+                                  onClick={() => {
+                                    if (!reg.hasOpenShift) setArchiveTarget(reg);
+                                  }}
+                                  className="text-xs cursor-pointer"
+                                >
+                                  <Archive className="h-3.5 w-3.5" />
+                                  <span>
+                                    {reg.hasOpenShift ? "Archivar (turno abierto)" : "Archivar caja"}
+                                  </span>
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onClick={() => void handleRestoreRegister(reg)}
+                                  className="text-xs cursor-pointer"
+                                >
+                                  <ArchiveRestore className="h-3.5 w-3.5" />
+                                  <span>Restaurar caja</span>
+                                </DropdownMenuItem>
+                              )}
+
+                              {reg.canDelete && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => setDeleteTarget(reg)}
+                                    className="text-xs cursor-pointer"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <span>Eliminar definitivamente</span>
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-admin-muted">
+            Puedes renombrar cualquier caja en todo momento. Solo las cajas sin turnos registrados
+            se pueden eliminar; las que ya tienen historial se archivan para conservar intacta la
+            auditoría contable.
+          </p>
+        </section>
+      )}
 
       {/* Modal Crear / Editar Caja Física */}
       <Dialog

@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { Metadata } from "next";
 import { getStoreCategories, getStoreProductBySlug, getStoreProducts, getStoreVariants } from "@/app/actions/store";
-import { STORE_NAME } from "@/lib/store-config";
+import { getStoreSettings } from "@/lib/store-settings-server";
+import { StorefrontDisabled } from "@/components/store/storefront-disabled";
 import { ProductDetailClient } from "./product-client";
 
 interface PageProps {
@@ -12,17 +13,22 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   await connection();
-  const { slug } = await params;
+  const [{ slug }, settings] = await Promise.all([params, getStoreSettings()]);
+  if (!settings.enableStorefront) {
+    return {
+      title: `${settings.storeName} | Tienda pausada`,
+    };
+  }
   const product = await getStoreProductBySlug(slug);
 
   if (!product) {
     return {
-      title: `Producto no encontrado | ${STORE_NAME}`,
+      title: `Producto no encontrado | ${settings.storeName}`,
     };
   }
 
   return {
-    title: `${product.name} | ${STORE_NAME}`,
+    title: `${product.name} | ${settings.storeName}`,
     description:
       product.description ||
       `Consulta el precio y la disponibilidad de ${product.name}.`,
@@ -31,6 +37,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 async function ProductDataLoader({ params }: PageProps) {
   await connection();
+  const settings = await getStoreSettings();
+  if (!settings.enableStorefront) {
+    return <StorefrontDisabled settings={settings} />;
+  }
+
   const { slug } = await params;
   const product = await getStoreProductBySlug(slug);
 

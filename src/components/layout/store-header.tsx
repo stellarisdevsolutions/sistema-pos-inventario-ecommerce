@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Heart, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/cart-context";
-import { STORE_NAME } from "@/lib/store-config";
+import { useStoreSettings } from "@/context/store-settings-context";
 import type { StoreCategory } from "@/app/actions/store";
 
 export function StoreHeader({
@@ -11,11 +11,12 @@ export function StoreHeader({
   activeCategory,
 }: { categories?: StoreCategory[]; activeCategory?: string } = {}) {
   const { cartCount, favorites } = useCart();
+  const { settings } = useStoreSettings();
   return (
     <header className="border-b border-store-border bg-store-bg">
       <div className="store-width flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
         <Link href="/" className="store-wordmark">
-          {STORE_NAME}
+          {settings.storeName}
         </Link>
         <nav aria-label="Principal" className="hidden lg:flex gap-5 text-sm">
           <Link href="/catalogo">Catálogo</Link>

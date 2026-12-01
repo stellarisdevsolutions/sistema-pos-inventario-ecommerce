@@ -22,7 +22,7 @@ import { PaginationBar } from "@/components/ui/pagination-bar";
 import { addBusinessDays, businessDate } from "@/lib/business-date";
 import { formatCurrency } from "@/lib/currency";
 import { csvCell } from "@/lib/sanitize";
-import { STORE_NAME } from "@/lib/store-config";
+import { useStoreSettings } from "@/context/store-settings-context";
 import { cn } from "@/lib/utils";
 import {
   getPurchaseReportAction,
@@ -57,6 +57,7 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
 };
 
 export default function PurchaseReportPage() {
+  const { settings } = useStoreSettings();
   const [preset, setPreset] = useState<PresetType>("month");
   const [startDate, setStartDate] = useState<string>(() => businessDate().slice(0, 8) + "01");
   const [endDate, setEndDate] = useState<string>(() => businessDate());
@@ -298,7 +299,7 @@ export default function PurchaseReportPage() {
     if (!reportData) return;
     try {
       let csv = "\uFEFF";
-      csv += `${csvCell(`COMPRAS Y DEVOLUCIONES - ${STORE_NAME.toUpperCase()} (${reportData.startDate} al ${reportData.endDate})`)}\n\n`;
+      csv += `${csvCell(`COMPRAS Y DEVOLUCIONES - ${settings.storeName.toUpperCase()} (${reportData.startDate} al ${reportData.endDate})`)}\n\n`;
 
       csv += `RESUMEN DEL PERIODO\n`;
       csv += `Compras recibidas;${csvCell(`${reportData.summary.grossPurchasesAmount.toFixed(2)} Bs`)}\n`;

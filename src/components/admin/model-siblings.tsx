@@ -16,6 +16,7 @@ import { ProductLifecycle } from "./product-lifecycle";
 import { ProductThumbnail } from "./product-thumbnail";
 import { CURRENCY_SYMBOL, formatCurrency } from "@/lib/currency";
 import { modelDimensions } from "@/lib/model-variants";
+import { useStoreSettings } from "@/context/store-settings-context";
 
 export function ModelSiblings({
   product,
@@ -25,6 +26,7 @@ export function ModelSiblings({
   onChanged: () => void;
 }) {
   const router = useRouter();
+  const { settings } = useStoreSettings();
   const [adding, setAdding] = useState(false);
   const [options, setOptions] = useState<ProductOptionDraft[]>([]);
   const [busy, setBusy] = useState(false);
@@ -126,49 +128,58 @@ export function ModelSiblings({
 
       {model && (
         <div className="space-y-3 pt-2 border-t border-admin-card-border">
-          <p className="text-xs text-admin-muted">
-            Para cambiar la estructura de atributos, archiva las variantes cuando su stock llegue a
-            cero y crea otro modelo.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => setAdding(!adding)}
-            className="rounded-xl text-xs font-semibold cursor-pointer"
-          >
-            {adding ? "Cerrar constructor" : "+ Añadir nuevas variantes a este modelo"}
-          </Button>
+          {settings.enableVariants ? (
+            <>
+              <p className="text-xs text-admin-muted">
+                Para cambiar la estructura de atributos, archiva las variantes cuando su stock llegue a
+                cero y crea otro modelo.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setAdding(!adding)}
+                className="rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                {adding ? "Cerrar constructor" : "+ Añadir nuevas variantes a este modelo"}
+              </Button>
 
-          {adding && (
-            <div className="space-y-4 pt-2">
-              <ProductVariantFields
-                options={options}
-                onChange={setOptions}
-                locked
-                modelOptionsHint={modelDimensions(model)}
-                basePrice={product.price}
-                baseCostPrice={product.costPrice}
-                existingVariants={product.siblings.map((p) => p.variant ?? "")}
-              />
-              <div className="flex justify-end">
-                <Button
-                  type="button"
-                  disabled={busy || options.length === 0}
-                  onClick={save}
-                  className="h-10 px-5 rounded-xl bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid text-xs font-semibold cursor-pointer"
-                >
-                  {busy ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                      <span>Guardando...</span>
-                    </>
-                  ) : (
-                    <span>Guardar variantes</span>
-                  )}
-                </Button>
-              </div>
-            </div>
+              {adding && (
+                <div className="space-y-4 pt-2">
+                  <ProductVariantFields
+                    options={options}
+                    onChange={setOptions}
+                    locked
+                    modelOptionsHint={modelDimensions(model)}
+                    basePrice={product.price}
+                    baseCostPrice={product.costPrice}
+                    existingVariants={product.siblings.map((p) => p.variant ?? "")}
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      disabled={busy || options.length === 0}
+                      onClick={save}
+                      className="h-10 px-5 rounded-xl bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid text-xs font-semibold cursor-pointer"
+                    >
+                      {busy ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                          <span>Guardando...</span>
+                        </>
+                      ) : (
+                        <span>Guardar variantes</span>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="text-xs text-admin-muted">
+              La creación de nuevas variantes está desactivada en Ajustes. Las variantes existentes
+              de este modelo siguen operando normalmente.
+            </p>
           )}
         </div>
       )}

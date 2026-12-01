@@ -32,7 +32,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/currency";
 import { csvCell } from "@/lib/sanitize";
-import { STORE_NAME } from "@/lib/store-config";
+import { useStoreSettings } from "@/context/store-settings-context";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import ReportesLoading from "./loading";
 import {
@@ -41,6 +41,7 @@ import {
 } from "@/app/admin/actions/reports";
 
 export default function ReportesPage() {
+  const { settings } = useStoreSettings();
   const [selectedDate, setSelectedDate] = useState<string>(() => {
     return businessDate();
   });
@@ -175,7 +176,7 @@ export default function ReportesPage() {
     if (!reportData) return;
     try {
       let csv = "\uFEFF"; // UTF-8 BOM
-      csv += `${csvCell(`VENTAS DEL DÍA - ${STORE_NAME.toUpperCase()}`)}\n`;
+      csv += `${csvCell(`VENTAS DEL DÍA - ${settings.storeName.toUpperCase()}`)}\n`;
       csv += `Fecha del Reporte:;${csvCell(reportData.reportDate)}\n`;
       csv += `Generado el:;${csvCell(reportData.generatedAt)}\n\n`;
 
@@ -191,7 +192,14 @@ export default function ReportesPage() {
 
       csv += `MEDIOS DE PAGO\n`;
       csv += `Efectivo;${csvCell(`${reportData.payments.cash.toFixed(2)} Bs`)}\n`;
-      csv += `QR;${csvCell(`${reportData.payments.transfer.toFixed(2)} Bs`)}\n\n`;
+      csv += `QR;${csvCell(`${reportData.payments.transfer.toFixed(2)} Bs`)}\n`;
+      if (settings.enableCardPayment || reportData.payments.card !== 0) {
+        csv += `Tarjeta;${csvCell(`${reportData.payments.card.toFixed(2)} Bs`)}\n`;
+      }
+      if (settings.enableOtherPayment || reportData.payments.other !== 0) {
+        csv += `Otros Medios;${csvCell(`${reportData.payments.other.toFixed(2)} Bs`)}\n`;
+      }
+      csv += `\n`;
 
       csv += `ARQUEOS DE CAJA\n`;
       csv += `Turno;Caja;Cajero;Apertura;Cierre;Fondo Inicial;Efectivo Esperado;Conteo Fisico;Diferencia;Estado\n`;
@@ -444,6 +452,22 @@ export default function ReportesPage() {
                 {formatCurrency(reportData?.payments.transfer || 0)}
               </span>
             </div>
+            {(settings.enableCardPayment || (reportData?.payments.card || 0) !== 0) && (
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-admin-muted">Tarjeta:</span>
+                <span className="font-semibold text-admin-text">
+                  {formatCurrency(reportData?.payments.card || 0)}
+                </span>
+              </div>
+            )}
+            {(settings.enableOtherPayment || (reportData?.payments.other || 0) !== 0) && (
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-admin-muted">Otros Medios:</span>
+                <span className="font-semibold text-admin-text">
+                  {formatCurrency(reportData?.payments.other || 0)}
+                </span>
+              </div>
+            )}
           </div>
           <div className="mt-2 pt-2 border-t border-admin-card-border flex items-center justify-between text-[11px] text-admin-muted">
             <span>{reportData?.summary.totalSalesCount || 0} tickets emitidos</span>
@@ -958,7 +982,12 @@ export default function ReportesPage() {
                   <option value="all">Todos los Métodos</option>
                   <option value="cash">Efectivo</option>
                   <option value="transfer">QR</option>
-                  <option value="other">Otro</option>
+                  {(settings.enableCardPayment ||
+                    (reportData?.payments.card || 0) !== 0 ||
+                    salesFilterMethod === "card") && <option value="card">Tarjeta</option>}
+                  {(settings.enableOtherPayment ||
+                    (reportData?.payments.other || 0) !== 0 ||
+                    salesFilterMethod === "other") && <option value="other">Otro</option>}
                 </select>
               </div>
             </div>
@@ -1092,7 +1121,7 @@ export default function ReportesPage() {
             {/* Encabezado */}
             <div className="text-center pb-3 border-b border-dashed border-slate-300">
               <h2 className="text-base font-semibold tracking-tight uppercase">
-                {STORE_NAME}
+                {settings.storeName}
               </h2>
               <p className="text-[10px] text-admin-muted">Punto de Venta Central</p>
               <div className="my-1.5 py-1 px-2 rounded bg-slate-900 text-white font-semibold text-[11px] text-center">
@@ -1146,6 +1175,18 @@ export default function ReportesPage() {
                 <span>QR:</span>
                 <span className="font-bold">{formatCurrency(reportData?.payments.transfer || 0)}</span>
               </div>
+              {(settings.enableCardPayment || (reportData?.payments.card || 0) !== 0) && (
+                <div className="flex justify-between">
+                  <span>Tarjeta:</span>
+                  <span className="font-bold">{formatCurrency(reportData?.payments.card || 0)}</span>
+                </div>
+              )}
+              {(settings.enableOtherPayment || (reportData?.payments.other || 0) !== 0) && (
+                <div className="flex justify-between">
+                  <span>Otros Medios:</span>
+                  <span className="font-bold">{formatCurrency(reportData?.payments.other || 0)}</span>
+                </div>
+              )}
             </div>
 
             {/* Arqueo de Cajas Físicas */}

@@ -6,7 +6,7 @@ import { SearchableCategorySelect } from "@/components/admin/searchable-category
 
 import { saleFormSchema, type SaleFormInput } from "@/lib/validations/sale";
 import { refundUnitAmounts } from "@/lib/refund-amount";
-import { SHOW_CARD_PAYMENT } from "@/lib/payment-methods";
+import { useStoreSettings } from "@/context/store-settings-context";
 
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
@@ -51,7 +51,6 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { CURRENCY_SYMBOL, formatCurrency } from "@/lib/currency";
-import { STORE_NAME } from "@/lib/store-config";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
   getPosCatalogAction,
@@ -160,6 +159,7 @@ function mergeCartWithCatalog(prev: CartItem[], nextCatalog: PosProductItem[]): 
 }
 
 export default function VentasPage() {
+  const { settings } = useStoreSettings();
 
   // Pestaña activa: POS / Historial
   const [activeTab, setActiveTab] = useState<"pos" | "history">("pos");
@@ -219,7 +219,7 @@ export default function VentasPage() {
   }, []);
   const [customerName, setCustomerName] = useState("Público General");
   const [customerTaxId, setCustomerTaxId] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "transfer">("cash");
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "transfer" | "other">("cash");
   const [cashGivenInput, setCashGivenInput] = useState<string>("");
   const [discountInput, setDiscountInput] = useState<string>("0");
   const [notes, setNotes] = useState<string>("");
@@ -284,7 +284,7 @@ export default function VentasPage() {
   const [refundQuantities, setRefundQuantities] = useState<Record<number, number>>({});
   const [refundReason, setRefundReason] = useState("");
   const [supervisorPin, setSupervisorPin] = useState("");
-  const [refundMethod, setRefundMethod] = useState<"cash" | "transfer" | "other">("cash");
+  const [refundMethod, setRefundMethod] = useState<"cash" | "card" | "transfer" | "other">("cash");
   const [refundRequestId, setRefundRequestId] = useState<string | null>(null);
   const [isSubmittingRefund, setIsSubmittingRefund] = useState(false);
 
@@ -754,7 +754,13 @@ export default function VentasPage() {
       toast.error("El descuento no puede superar el subtotal de la venta.");
       return;
     }
-    if (paymentMethod === "cash" && cashGivenInput.trim() !== "") {
+    const effectiveMethod: "cash" | "card" | "transfer" | "other" =
+      (paymentMethod === "card" && !settings.enableCardPayment) ||
+      (paymentMethod === "other" && !settings.enableOtherPayment)
+        ? "cash"
+        : paymentMethod;
+
+    if (effectiveMethod === "cash" && cashGivenInput.trim() !== "") {
       const rawCashGiven = Number(cashGivenInput);
       if (!Number.isFinite(rawCashGiven) || rawCashGiven < 0) {
         toast.error("Ingresa un monto recibido válido.");
@@ -772,9 +778,9 @@ export default function VentasPage() {
         checkoutRequestId: crypto.randomUUID(),
         customerName: customerName.trim() || "Público General",
         customerTaxId: customerTaxId.trim() || null,
-        paymentMethod,
-        cashGiven: paymentMethod === "cash" ? (cashGivenInput.trim() !== "" ? cashGivenCents / 100 : total) : null,
-        changeGiven: paymentMethod === "cash" ? changeAmount : null,
+        paymentMethod: effectiveMethod,
+        cashGiven: effectiveMethod === "cash" ? (cashGivenInput.trim() !== "" ? cashGivenCents / 100 : total) : null,
+        changeGiven: effectiveMethod === "cash" ? changeAmount : null,
         discountAmount,
         notes: notes.trim() || null,
         cashShiftId: isAdministrativeSale ? null : (activeShift?.id || null),
@@ -822,7 +828,7 @@ export default function VentasPage() {
         setCart(attempt.cart);
         setCustomerName(payload.customerName);
         setCustomerTaxId(payload.customerTaxId ?? "");
-        if (payload.paymentMethod !== "other") setPaymentMethod(payload.paymentMethod);
+        setPaymentMethod(payload.paymentMethod);
         setCashGivenInput(payload.cashGiven == null ? "" : String(payload.cashGiven));
         setNotes(payload.notes ?? "");
         setDiscountInput(String(payload.discountAmount));
@@ -887,7 +893,10 @@ export default function VentasPage() {
     setRefundReason("");
     setSupervisorPin("");
     setRefundMethod(
-      sale.paymentMethod === "cash" || sale.paymentMethod === "transfer" || sale.paymentMethod === "other"
+      sale.paymentMethod === "cash" ||
+        sale.paymentMethod === "transfer" ||
+        (sale.paymentMethod === "card" && settings.enableCardPayment) ||
+        (sale.paymentMethod === "other" && settings.enableOtherPayment)
         ? sale.paymentMethod
         : "transfer"
     );
@@ -1454,59 +1463,98 @@ export default function VentasPage() {
                 )}
               </div>
 
-              {/* Selector de Método de Pago (Efectivo y QR para Bolivia) */}
+              {/* Selector de Método de Pago */}
               <div className="space-y-1.5 pt-2 border-t border-admin-card-border">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Método de Pago
                 </label>
-                <div className={cn("grid gap-2", SHOW_CARD_PAYMENT ? "grid-cols-3" : "grid-cols-2")}>
-                  <button
-                    type="button"
-                    aria-pressed={paymentMethod === "cash"}
-                    onClick={() => setPaymentMethod("cash")}
-                    className={cn(
-                      "h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                      paymentMethod === "cash"
-                        ? "bg-admin-brand text-white font-semibold"
-                        : "bg-admin-raised text-admin-secondary border border-admin-card-border hover:bg-slate-100"
-                    )}
-                  >
-                    <Banknote className="h-3.5 w-3.5" />
-                    <span>Efectivo</span>
-                  </button>
-
-                  {SHOW_CARD_PAYMENT && (
-                    <button
-                      type="button"
-                      aria-pressed={paymentMethod === "card"}
-                      onClick={() => setPaymentMethod("card")}
+                {(() => {
+                  const enabledMethodsCount =
+                    2 +
+                    (settings.enableCardPayment ? 1 : 0) +
+                    (settings.enableOtherPayment ? 1 : 0);
+                  const activeMethod =
+                    (paymentMethod === "card" && !settings.enableCardPayment) ||
+                    (paymentMethod === "other" && !settings.enableOtherPayment)
+                      ? "cash"
+                      : paymentMethod;
+                  return (
+                    <div
                       className={cn(
-                        "h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                        paymentMethod === "card"
-                          ? "bg-admin-brand text-white font-semibold"
-                          : "bg-admin-raised text-admin-secondary border border-admin-card-border hover:bg-slate-100"
+                        "grid gap-2",
+                        enabledMethodsCount >= 4
+                          ? "grid-cols-2 sm:grid-cols-4"
+                          : enabledMethodsCount === 3
+                          ? "grid-cols-3"
+                          : "grid-cols-2"
                       )}
                     >
-                      <CreditCard className="h-3.5 w-3.5" />
-                      <span>Tarjeta</span>
-                    </button>
-                  )}
+                      <button
+                        type="button"
+                        aria-pressed={activeMethod === "cash"}
+                        onClick={() => setPaymentMethod("cash")}
+                        className={cn(
+                          "h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                          activeMethod === "cash"
+                            ? "bg-admin-brand text-white font-semibold"
+                            : "bg-admin-raised text-admin-secondary border border-admin-card-border hover:bg-slate-100"
+                        )}
+                      >
+                        <Banknote className="h-3.5 w-3.5" />
+                        <span>Efectivo</span>
+                      </button>
 
-                  <button
-                    type="button"
-                    aria-pressed={paymentMethod === "transfer"}
-                    onClick={() => setPaymentMethod("transfer")}
-                    className={cn(
-                      "h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                      paymentMethod === "transfer"
-                        ? "bg-admin-brand text-white font-semibold"
-                        : "bg-admin-raised text-admin-secondary border border-admin-card-border hover:bg-slate-100"
-                    )}
-                  >
-                    <QrCode className="h-3.5 w-3.5" />
-                    <span>QR</span>
-                  </button>
-                </div>
+                      {settings.enableCardPayment && (
+                        <button
+                          type="button"
+                          aria-pressed={activeMethod === "card"}
+                          onClick={() => setPaymentMethod("card")}
+                          className={cn(
+                            "h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                            activeMethod === "card"
+                              ? "bg-admin-brand text-white font-semibold"
+                              : "bg-admin-raised text-admin-secondary border border-admin-card-border hover:bg-slate-100"
+                          )}
+                        >
+                          <CreditCard className="h-3.5 w-3.5" />
+                          <span>Tarjeta</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        aria-pressed={activeMethod === "transfer"}
+                        onClick={() => setPaymentMethod("transfer")}
+                        className={cn(
+                          "h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                          activeMethod === "transfer"
+                            ? "bg-admin-brand text-white font-semibold"
+                            : "bg-admin-raised text-admin-secondary border border-admin-card-border hover:bg-slate-100"
+                        )}
+                      >
+                        <QrCode className="h-3.5 w-3.5" />
+                        <span>QR</span>
+                      </button>
+
+                      {settings.enableOtherPayment && (
+                        <button
+                          type="button"
+                          aria-pressed={activeMethod === "other"}
+                          onClick={() => setPaymentMethod("other")}
+                          className={cn(
+                            "h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                            activeMethod === "other"
+                              ? "bg-admin-brand text-white font-semibold"
+                              : "bg-admin-raised text-admin-secondary border border-admin-card-border hover:bg-slate-100"
+                          )}
+                        >
+                          <Wallet className="h-3.5 w-3.5" />
+                          <span>Otro</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Panel específico de Efectivo: Cálculo de Cambio y Billetes Rápidos */}
@@ -1732,9 +1780,13 @@ export default function VentasPage() {
               >
                 <option value="all">Todos los Métodos</option>
                 <option value="cash">Efectivo</option>
-                <option value="card">Tarjeta</option>
+                {(settings.enableCardPayment || historyMethodFilter === "card") && (
+                  <option value="card">Tarjeta</option>
+                )}
                 <option value="transfer">QR</option>
-                <option value="other">Otro</option>
+                {(settings.enableOtherPayment || historyMethodFilter === "other") && (
+                  <option value="other">Otro</option>
+                )}
               </select>
 
               {/* Filtro por estado */}
@@ -2211,11 +2263,18 @@ export default function VentasPage() {
             {/* Encabezado del ticket */}
             <div className="text-center pb-3 border-b border-dashed border-slate-300">
               <h2 className="text-base font-semibold tracking-tight uppercase">
-                {STORE_NAME}
+                {settings.storeName}
               </h2>
-              <p className="text-[10px] text-slate-500 mt-0.5">
-                Punto de Venta Central
-              </p>
+              {settings.storeAddress.trim() && (
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  {settings.storeAddress}
+                </p>
+              )}
+              {settings.storePhone.trim() && (
+                <p className="text-[10px] text-slate-500">
+                  Tel: {settings.storePhone}
+                </p>
+              )}
               <div className="mt-2 text-[11px] font-bold text-slate-800">
                 Ticket: <span>#{lastTicket?.saleNumber}</span>
               </div>
@@ -2328,8 +2387,14 @@ export default function VentasPage() {
 
             {/* Pie del ticket */}
             <div className="text-center text-[10px] text-slate-400 pt-3 border-t border-dashed border-slate-300 space-y-1">
-              <p className="font-bold text-slate-700">¡GRACIAS POR SU COMPRA!</p>
-              <p>Conserve este ticket para cualquier reclamo o garantía.</p>
+              {(settings.ticketFooter.trim() || "¡GRACIAS POR SU COMPRA!")
+                .split(/\r?\n/)
+                .filter(Boolean)
+                .map((line, index) => (
+                  <p key={index} className={index === 0 ? "font-bold text-slate-700" : undefined}>
+                    {line}
+                  </p>
+                ))}
             </div>
           </div>
 
@@ -2364,8 +2429,13 @@ export default function VentasPage() {
           <div id={!receiptOpen && reprintModalOpen ? "thermal-receipt" : undefined} className="space-y-3 font-mono text-xs">
             <div className="text-center pb-3 border-b border-dashed border-slate-300">
               <h2 className="text-base font-semibold tracking-tight uppercase">
-                {STORE_NAME}
+                {settings.storeName}
               </h2>
+              {settings.storeAddress.trim() && (
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  {settings.storeAddress}
+                </p>
+              )}
               <div className="mt-1 text-[11px] font-bold text-slate-800">
                 Ticket: <span>#{ticketToReprint?.saleNumber}</span>
               </div>
@@ -2737,13 +2807,18 @@ export default function VentasPage() {
                 <select
                   value={refundMethod}
                   onChange={(e) =>
-                    setRefundMethod(e.target.value as "cash" | "transfer" | "other")
+                    setRefundMethod(e.target.value as "cash" | "card" | "transfer" | "other")
                   }
                   className="w-full h-9 text-xs rounded-xl border border-admin-card-border bg-admin-card-bg px-3 font-medium text-admin-text focus:outline-none focus:ring-2 focus:ring-admin-brand"
                 >
                   <option value="cash">Efectivo (Resta de la Gaveta de Caja)</option>
                   <option value="transfer">QR</option>
-                  <option value="other">Otro método</option>
+                  {(settings.enableCardPayment || refundMethod === "card") && (
+                    <option value="card">Tarjeta</option>
+                  )}
+                  {(settings.enableOtherPayment || refundMethod === "other") && (
+                    <option value="other">Otro método</option>
+                  )}
                 </select>
                 <p className="text-[10px] text-slate-400">
                   {refundMethod === "cash"
@@ -2858,8 +2933,13 @@ export default function VentasPage() {
             {/* Encabezado */}
             <div className="text-center pb-3 border-b border-dashed border-slate-300">
               <h2 className="text-base font-semibold tracking-tight uppercase">
-                {STORE_NAME}
+                {settings.storeName}
               </h2>
+              {settings.storeAddress.trim() && (
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  {settings.storeAddress}
+                </p>
+              )}
               <div className="my-1 py-1 px-2 rounded bg-amber-50 text-amber-800 font-semibold text-[11px] text-center border border-amber-200">
                 *** VALE DE DEVOLUCIÓN ***
               </div>

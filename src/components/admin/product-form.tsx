@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ProductThumbnail } from "@/components/admin/product-thumbnail";
 import { cn } from "@/lib/utils";
+import { useStoreSettings } from "@/context/store-settings-context";
 import {
   createProductAction,
   updateProductAction,
@@ -103,6 +104,9 @@ export function ProductForm({
   models = [],
 }: ProductFormProps) {
   const router = useRouter();
+  const { settings } = useStoreSettings();
+  const hasExistingVariants = isEdit && Boolean(initialData?.modelCode || initialData?.variant);
+  const showVariantsSection = settings.enableVariants || hasExistingVariants;
 
   const [sku, setSku] = useState(initialData?.sku || "");
   const [barcode, setBarcode] = useState(initialData?.barcode || "");
@@ -130,7 +134,8 @@ export function ProductForm({
   );
   const [usesVariants, setUsesVariants] = useState(Boolean(initialData?.variant));
   const [options, setOptions] = useState<ProductOptionDraft[]>([]);
-  const createWithVariants = !isEdit && usesVariants;
+  const effectiveUsesVariants = showVariantsSection ? usesVariants : false;
+  const createWithVariants = !isEdit && effectiveUsesVariants;
   const existingModel = createWithVariants
     ? models.find((model) => model.code === modelCode)
     : undefined;
@@ -233,7 +238,7 @@ export function ProductForm({
         return;
       }
     } else {
-      if (isEdit && usesVariants) {
+      if (isEdit && effectiveUsesVariants) {
         if (originalAttrKeys.length > 0) {
           if (initialColorKey && !editColorName.trim()) {
             toast.error("Selecciona o escribe el color de la variante.");
@@ -284,7 +289,7 @@ export function ProductForm({
           : (activeOptionConfigs ?? []).map((c) => c.name.trim()).filter(Boolean);
 
       const resolvedEditAttributes =
-        isEdit && usesVariants && originalAttrKeys.length > 0
+        isEdit && effectiveUsesVariants && originalAttrKeys.length > 0
           ? Object.fromEntries(
               originalAttrKeys.map((k) => {
                 if (k === initialColorKey) return [k, editColorName.trim()];
@@ -301,7 +306,7 @@ export function ProductForm({
           ? Object.values(resolvedEditAttributes).join(" / ")
           : variant;
 
-      const derivedVariantSelector = usesVariants
+      const derivedVariantSelector = effectiveUsesVariants
         ? resolvedEditAttributes
           ? Object.keys(resolvedEditAttributes).join(" y ")
           : variantSelector || (derivedAttrKeys.length > 0 ? derivedAttrKeys.join(" y ") : "Variante")
@@ -311,14 +316,14 @@ export function ProductForm({
         name: name.trim(),
         sku,
         barcode,
-        modelCode: usesVariants ? modelCode : null,
-        variant: usesVariants && isEdit ? resolvedEditVariant : null,
+        modelCode: effectiveUsesVariants ? modelCode : null,
+        variant: effectiveUsesVariants && isEdit ? resolvedEditVariant : null,
         variantSelector: derivedVariantSelector,
-        variantColor: usesVariants && isEdit ? variantColor : null,
+        variantColor: effectiveUsesVariants && isEdit ? variantColor : null,
         ...(isEdit && resolvedEditAttributes ? { attributes: resolvedEditAttributes } : {}),
         description: description.trim(),
         mainImage: mainImage || null,
-        ...(isEdit && usesVariants ? { variantImage: variantImage || null } : {}),
+        ...(isEdit && effectiveUsesVariants ? { variantImage: variantImage || null } : {}),
         additionalImages,
         price: priceNum,
         costPrice: costNum,
@@ -948,7 +953,14 @@ export function ProductForm({
       {/* =========================================================================
           SECCIÓN 2: VARIANTES DEL PRODUCTO
           ========================================================================= */}
+      {showVariantsSection && (
       <section className="admin-panel p-5 sm:p-6 space-y-5">
+        {!settings.enableVariants && hasExistingVariants && (
+          <div className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200">
+            Las variantes están desactivadas en Ajustes para productos nuevos, pero este producto
+            conserva sus variantes existentes para editarlas sin perder historial.
+          </div>
+        )}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-admin-card-border pb-4">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-xl bg-admin-brand-light flex items-center justify-center text-admin-brand-text shrink-0">
@@ -1206,6 +1218,7 @@ export function ProductForm({
           </p>
         ) : null}
       </section>
+      )}
 
       {/* =========================================================================
           SECCIÓN 3: PRECIOS & RENTABILIDAD (SOLO PRODUCTO SIMPLE O EDICIÓN)

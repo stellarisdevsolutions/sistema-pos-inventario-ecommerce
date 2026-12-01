@@ -11,6 +11,7 @@ Guía práctica y técnica de operación del sistema web desarrollado con **Next
 | [01-productos-eliminar-vs-archivar.md](./01-productos-eliminar-vs-archivar.md) | Alta de productos, **Stock Inicial vs. Compras**, Costo Promedio (CPP), Kárdex, **cuándo se puede eliminar físicamente y cuándo archivar**, impacto en caja/reportes y qué hacer si `stock > 0`. | Administradores, Gerencia y Almacén |
 | [02-variantes-y-migracion.md](./02-variantes-y-migracion.md) | Modos de variante (`Color`, `Texto`, `Combinado`), regla estricta de integridad del modelo, cómo agregar variantes hermanas y **cómo migrar paso a paso de un tipo de variante a otro** (ej. de solo `Color` a `Combinado`) con o sin stock restante. | Administradores, Gerencia y Almacén |
 | [03-operacion-diaria-pos-compras-cajas.md](./03-operacion-diaria-pos-compras-cajas.md) | Operación diaria del **POS** (pistola lectora vs. tarjetas agrupadas por modelo), **Turnos de Caja y Arqueo**, **Compras y Devoluciones**, **Bajas/Mermas**, Excel, Reportes y **Checklist de Producción**. | Cajeros, Almacén, Supervisores y Soporte |
+| [permisos/roles-y-permisos.md](./permisos/roles-y-permisos.md) | Matriz completa de acceso, permisos detallados por rol (`admin`, `manager`, `cashier`, `warehouse`), acciones críticas, doble custodia por PIN y capas de seguridad en servidor. | Administradores, Gerencia y Desarrollo |
 | [ARQUITECTURA_VARIANTES.md](./ARQUITECTURA_VARIANTES.md) | Arquitectura interna de `product_models` + `products` (`jsonb`), constructor de variantes, lifecycle y agrupación en POS. | Desarrollo / Mantenimiento Técnico |
 
 ---
@@ -26,10 +27,11 @@ El acceso a cada ruta del panel administrativo está validado tanto en el proxy 
 | `/admin/cajas` | Apertura de turnos, envío de conteo y arqueos | ✅ | ✅ | ✅ | ❌ |
 | `/admin/inventario` | Catálogo SKU, altas, edición, archivo/borrado, Kárdex, bajas y Excel | ✅ | ✅ | ❌ | ✅ *(Inicio)* |
 | `/admin/compras` | Recepción de compras, anulación y devoluciones a proveedor | ✅ | ✅ | ❌ | ✅ |
-| `/admin/proveedores` | Directorio y gestión de proveedores | ✅ | ✅ | ❌ | ✅ |
+| `/admin/proveedores` | Directorio y gestión de proveedores | ✅ | ✅ | ❌ | ✅ *(Solo lectura)* |
 | `/admin/reportes` | Ventas del día | ✅ | ✅ | ❌ | ❌ |
 | `/admin/analitica` | Ventas y ganancias por período | ✅ | ✅ | ❌ | ❌ |
 | `/admin/informe-compras` | Compras y devoluciones por período | ✅ | ✅ | ❌ | ❌ |
+| `/admin/ajustes` | Configuración global del negocio y gestión de cajas físicas | ✅ | ✅ *(Solo cajas físicas)* | ❌ | ❌ |
 | `/admin/usuarios` | Gestión de operadores, roles y PIN de supervisor | ✅ | ❌ | ❌ | ❌ |
 
 > **Nota para tienda pública:** Las rutas `/`, `/catalogo` y `/producto/[slug]` son públicas y muestran únicamente productos con `isActive = true` y `isVisibleWeb = true`.

@@ -5,9 +5,11 @@ import { ProductForm } from "@/components/admin/product-form";
 import { ProductFormSkeleton } from "@/components/admin/product-form-skeleton";
 import { getInventoryFormData, getProductModelsForForm } from "@/app/admin/actions/products";
 import { Button } from "@/components/ui/button";
+import { useStoreSettings } from "@/context/store-settings-context";
 import Link from "next/link";
 
 function NuevoProductoContent() {
+  const { isLoaded: isSettingsLoaded } = useStoreSettings();
   const [formData, setFormData] = useState<{
     categories: { id: number; name: string }[];
     brands: { id: number; name: string }[];
@@ -39,7 +41,7 @@ function NuevoProductoContent() {
     return () => clearTimeout(id);
   }, [loadForm]);
 
-  if (loading) {
+  if (loading || !isSettingsLoaded) {
     return <ProductFormSkeleton isEdit={false} />;
   }
 

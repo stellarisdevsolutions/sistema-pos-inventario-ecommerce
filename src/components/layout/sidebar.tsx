@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
-import { STORE_NAME } from "@/lib/store-config";
+import { useStoreSettings } from "@/context/store-settings-context";
 import { isModuleActive, navigationItems } from "./nav-items";
 
 const sections = [
@@ -17,15 +17,17 @@ const sections = [
 export function Sidebar({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { settings } = useStoreSettings();
+  const storeName = settings.storeName;
   const allowed = user ? navigationItems.filter((item) => item.allowedRoles.includes(user.role)) : [];
   const store = allowed.find((item) => item.section === "canales");
   const home = allowed[0]?.href ?? "/admin";
 
   return (
     <aside className="admin-rail" data-collapsed={collapsed}>
-      <Link className="admin-rail-brand" href={home} onClick={onNavigate} aria-label={`Inicio de ${STORE_NAME}`}>
+      <Link className="admin-rail-brand" href={home} onClick={onNavigate} aria-label={`Inicio de ${storeName}`}>
         <span className="admin-rail-mark"><Activity size={19} aria-hidden /></span>
-        {!collapsed && <span className="truncate text-[15px] font-semibold tracking-tight">{STORE_NAME}</span>}
+        {!collapsed && <span className="truncate text-[15px] font-semibold tracking-tight">{storeName}</span>}
       </Link>
       <nav aria-label="Módulos del panel">
         {sections.map(({ id, label }) => {
@@ -49,7 +51,17 @@ export function Sidebar({ collapsed = false, onNavigate }: { collapsed?: boolean
         <div className="admin-rail-store">
           <Link href={store.href} target="_blank" rel="noopener noreferrer" className="admin-rail-link" aria-label="Ver tienda en otra pestaña">
             <store.icon size={16} className="shrink-0" aria-hidden />
-            {!collapsed && <><span>Ver tienda</span><ArrowUpRight size={14} className="ml-auto" aria-hidden /></>}
+            {!collapsed && (
+              <>
+                <span>Ver tienda</span>
+                {!settings.enableStorefront && (
+                  <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-medium">
+                    Pausada
+                  </span>
+                )}
+                <ArrowUpRight size={14} className="ml-auto" aria-hidden />
+              </>
+            )}
           </Link>
         </div>
       )}

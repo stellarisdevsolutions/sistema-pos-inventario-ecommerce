@@ -1,12 +1,15 @@
+"use client";
+
 import Link from "next/link";
-import { STORE_NAME } from "@/lib/store-config";
+import { useStoreSettings } from "@/context/store-settings-context";
 
 export function StoreFooter() {
+  const { settings } = useStoreSettings();
   return (
     <footer className="mt-auto border-t border-store-border bg-store-surface">
       <div className="store-width flex flex-wrap items-center justify-between gap-5 py-8">
         <Link href="/" className="store-wordmark">
-          {STORE_NAME}
+          {settings.storeName}
         </Link>
         <nav
           aria-label="Pie de página"

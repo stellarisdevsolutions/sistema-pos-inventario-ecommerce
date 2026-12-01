@@ -9,8 +9,8 @@ import { StoreFooter } from "@/components/layout/store-footer";
 import { StoreCartSheet } from "@/components/layout/store-cart-sheet";
 import { StoreProductCard } from "@/components/store/product-card";
 import { useCart } from "@/context/cart-context";
+import { useStoreSettings } from "@/context/store-settings-context";
 import { formatCurrency } from "@/lib/currency";
-import { STORE_WHATSAPP_NUMBER } from "@/lib/store-config";
 import {
   ChevronLeft,
   ChevronRight,
@@ -40,6 +40,8 @@ export function ProductDetailClient({
   relatedProducts,
   categories = [],
 }: ProductClientProps) {
+  const { settings } = useStoreSettings();
+  const whatsappNumber = settings.storeWhatsapp.replace(/\D/g, "");
   const [variantId, setVariantId] = useState(initialProduct.id);
   const product =
     variants.find((variant) => variant.id === variantId) ?? initialProduct;
@@ -695,9 +697,9 @@ export function ProductDetailClient({
                 </button>
               </div>
 
-              {STORE_WHATSAPP_NUMBER && (
+              {whatsappNumber && (
                 <a
-                  href={`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${whatsappMessage}`}
+                  href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full h-11 rounded-lg border border-store-border hover:border-store-ink text-store-ink text-xs font-semibold flex items-center justify-center gap-2 transition-colors"

@@ -10,12 +10,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { ShoppingBag, X, Plus, Minus, Trash2 } from "lucide-react";
 import { useCart } from "@/context/cart-context";
+import { useStoreSettings } from "@/context/store-settings-context";
 import { formatCurrency } from "@/lib/currency";
-import {
-  STORE_FREE_SHIPPING_MIN_BS,
-  STORE_NAME,
-  STORE_WHATSAPP_NUMBER,
-} from "@/lib/store-config";
+import { STORE_FREE_SHIPPING_MIN_BS } from "@/lib/store-config";
 
 export function StoreCartSheet() {
   const { isCartOpen, setIsCartOpen, cartCount } = useCart();
@@ -59,6 +56,8 @@ export function StoreCartSheet() {
 }
 
 export function CartContents() {
+  const { settings } = useStoreSettings();
+  const whatsappNumber = settings.storeWhatsapp.replace(/\D/g, "");
   const {
     cart,
     cartCount,
@@ -226,10 +225,10 @@ export function CartContents() {
             </div>
           </div>
 
-          {STORE_WHATSAPP_NUMBER ? (
+          {whatsappNumber ? (
             <a
-              href={`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                `¡Hola ${STORE_NAME}! Quisiera consultar este pedido por un total estimado de ${formatCurrency(
+              href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                `¡Hola ${settings.storeName}! Quisiera consultar este pedido por un total estimado de ${formatCurrency(
                   totalPrice,
                 )} con ${cartCount} productos:\n` +
                   cart
