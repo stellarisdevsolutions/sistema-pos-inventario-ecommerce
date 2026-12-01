@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import AjustesLoading from "./loading";
 import {
   getCashRegistersManagementAction,
   createCashRegisterAction,
@@ -52,6 +53,7 @@ export default function AjustesPage() {
     openShiftsCount: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [filter, setFilter] = useState<RegisterFilter>("active");
 
   // Modal Crear / Editar Caja Física
@@ -83,14 +85,16 @@ export default function AjustesPage() {
     } catch {
       toast.error("Error de conexión al cargar Ajustes.");
     } finally {
+      setHasLoaded(true);
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
     let cancelled = false;
-    getCashRegistersManagementAction()
-      .then((res) => {
+    (async () => {
+      try {
+        const res = await getCashRegistersManagementAction();
         if (cancelled) return;
         if (res.success) {
           setRegisters(res.registers);
@@ -98,17 +102,17 @@ export default function AjustesPage() {
         } else {
           toast.error(res.error || "No se pudo cargar la configuración de cajas.");
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           toast.error("Error de conexión al cargar Ajustes.");
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) {
+          setHasLoaded(true);
           setIsLoading(false);
         }
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -239,6 +243,10 @@ export default function AjustesPage() {
       setIsDeleting(false);
     }
   };
+
+  if (!hasLoaded && isLoading) {
+    return <AjustesLoading />;
+  }
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-8">

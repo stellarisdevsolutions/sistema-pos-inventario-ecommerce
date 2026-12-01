@@ -25,12 +25,28 @@ import { formatCurrency } from "@/lib/currency";
 import { csvCell } from "@/lib/sanitize";
 import { STORE_NAME } from "@/lib/store-config";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import AnaliticaLoading from "./loading";
 import {
   getPeriodAnalyticsAction,
   type PeriodAnalyticsData,
 } from "@/app/admin/actions/analytics";
 
 type PresetType = "week" | "month" | "last30" | "year" | "custom";
+
+const MONTH_SHORT_LABELS = [
+  "Ene",
+  "Feb",
+  "Mar",
+  "Abr",
+  "May",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dic",
+] as const;
 
 export default function AnaliticaPage() {
   const [preset, setPreset] = useState<PresetType>("month");
@@ -205,7 +221,9 @@ export default function AnaliticaPage() {
 
       csv += `MEDIOS DE PAGO\n`;
       csv += `Efectivo en Gaveta;${csvCell(`${data.payments.cashAmount.toFixed(2)} Bs (${data.payments.cashCount} tickets)`)}\n`;
-      csv += `Tarjeta;${csvCell(`${data.payments.cardAmount.toFixed(2)} Bs (${data.payments.cardCount} tickets)`)}\n`;
+      if (data.payments.cardAmount !== 0 || data.payments.cardCount > 0) {
+        csv += `Tarjeta;${csvCell(`${data.payments.cardAmount.toFixed(2)} Bs (${data.payments.cardCount} tickets)`)}\n`;
+      }
       csv += `QR Simple / Bancario;${csvCell(`${data.payments.transferAmount.toFixed(2)} Bs (${data.payments.transferCount} tickets)`)}\n`;
       csv += `Otros Medios;${csvCell(`${data.payments.otherAmount.toFixed(2)} Bs (${data.payments.otherCount} tickets)`)}\n\n`;
 
@@ -283,12 +301,66 @@ export default function AnaliticaPage() {
     }
   };
 
-  // Encontrar el día con mayor venta para escalar las barras del histograma
-  const maxDaySales = useMemo(() => {
-    if (!data) return 1;
-    const max = Math.max(...data.dailyTrend.map((d) => d.netSales), 0);
+  const daysInRange = data?.dailyTrend.length ?? 0;
+  const chartMode: "daily" | "monthly" | "hidden" =
+    daysInRange === 0 || daysInRange > 366
+      ? "hidden"
+      : preset === "year" || daysInRange > 60
+      ? "monthly"
+      : "daily";
+
+  // Barras del histograma (por día o agrupadas por mes según el período)
+  const chartBars = useMemo(() => {
+    if (!data || chartMode === "hidden") return [];
+
+    if (chartMode === "daily") {
+      return data.dailyTrend.map((d) => ({
+        key: d.date,
+        label: d.formattedDate,
+        netSales: d.netSales,
+      }));
+    }
+
+    const monthlyMap = new Map<string, number>();
+    for (const d of data.dailyTrend) {
+      const monthKey = d.date.slice(0, 7);
+      monthlyMap.set(monthKey, (monthlyMap.get(monthKey) ?? 0) + d.netSales);
+    }
+
+    if (monthlyMap.size > 12) return [];
+
+    const spansMultipleYears =
+      data.startDate.slice(0, 4) !== data.endDate.slice(0, 4);
+
+    return Array.from(monthlyMap.entries()).map(([monthKey, total]) => {
+      const [yearStr, monthStr] = monthKey.split("-");
+      const monthName = MONTH_SHORT_LABELS[Number(monthStr) - 1] ?? monthStr;
+      return {
+        key: monthKey,
+        label: spansMultipleYears ? `${monthName} ${yearStr.slice(2)}` : monthName,
+        netSales: Number(total.toFixed(2)),
+      };
+    });
+  }, [data, chartMode]);
+
+  const maxChartSales = useMemo(() => {
+    const max = Math.max(...chartBars.map((b) => b.netSales), 0);
     return max > 0 ? max : 1;
-  }, [data]);
+  }, [chartBars]);
+
+  if (isLoading) {
+    return <AnaliticaLoading />;
+  }
+
+  const netOperatingProfit = data?.summary.netOperatingProfit ?? 0;
+  const netOperatingMargin =
+    data && data.summary.netSales > 0
+      ? (netOperatingProfit / data.summary.netSales) * 100
+      : 0;
+  const operatingDeductions =
+    (data?.summary.inventoryLosses ?? 0) + (data?.summary.supplierPenalties ?? 0);
+  const hasCardPayments =
+    (data?.payments.cardAmount ?? 0) !== 0 || (data?.payments.cardCount ?? 0) > 0;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
@@ -407,10 +479,12 @@ export default function AnaliticaPage() {
         </div>
       )}
 
-      {/* =========================================================================
-          2. TARJETAS BENTO KPI DEL PERIODO CONSOLIDADO
-          ========================================================================= */}
-      <div className="admin-kpi-grid">
+      {data && (
+        <>
+          {/* =========================================================================
+              2. TARJETAS BENTO KPI DEL PERIODO CONSOLIDADO
+              ========================================================================= */}
+          <div className="admin-kpi-grid">
         {/* Card 1: Ingresos Netos */}
         <div className="admin-financial-card admin-panel p-4 relative overflow-hidden">
           <div className="flex items-center justify-between">
@@ -434,29 +508,58 @@ export default function AnaliticaPage() {
           </div>
         </div>
 
-        {/* Card 2: Ganancia bruta de ventas */}
+        {/* Card 2: Ganancia Neta Real (después de mermas y penalidades) */}
         <div className="admin-financial-card admin-panel p-4 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-admin-muted uppercase tracking-wider">
-              Ganancia bruta de ventas
+              Ganancia Neta Real
             </span>
             <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <TrendingUp className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
-              {formatCurrency(data?.summary.grossProfit || 0)}
+            <span
+              className={cn(
+                "text-2xl font-semibold",
+                netOperatingProfit >= 0
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-rose-600 dark:text-rose-400"
+              )}
+            >
+              {formatCurrency(netOperatingProfit)}
             </span>
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              ({(data?.summary.profitMargin ?? 0).toFixed(1)}% margen)
+            <span
+              className={cn(
+                "text-xs font-semibold",
+                netOperatingProfit >= 0
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-rose-600 dark:text-rose-400"
+              )}
+            >
+              ({netOperatingMargin.toFixed(1)}% margen)
             </span>
           </div>
-          <div className="mt-2 pt-2 border-t border-admin-card-border flex items-center justify-between text-[11px] text-admin-muted">
-            <span>Costo Total Mercancía:</span>
-            <span className="font-bold">{formatCurrency(data?.summary.totalCost || 0)}</span>
+          <div className="mt-2 pt-2 border-t border-admin-card-border space-y-1 text-[11px] text-admin-muted">
+            <div className="flex items-center justify-between">
+              <span>Ganancia bruta de ventas:</span>
+              <span className="font-bold text-admin-secondary">
+                {formatCurrency(data?.summary.grossProfit || 0)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span>Costo Total Mercancía:</span>
+              <span className="font-bold">{formatCurrency(data?.summary.totalCost || 0)}</span>
+            </div>
+            {operatingDeductions > 0 && (
+              <div className="flex items-center justify-between">
+                <span>Mermas y penalidades:</span>
+                <span className="font-bold text-amber-600">
+                  -{formatCurrency(operatingDeductions)}
+                </span>
+              </div>
+            )}
           </div>
-
         </div>
 
         {/* Card 3: Tickets y Volumen */}
@@ -500,12 +603,14 @@ export default function AnaliticaPage() {
                 {formatCurrency(data?.payments.cashAmount || 0)}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-admin-muted">Tarjeta ({data?.payments.cardCount || 0}):</span>
-              <span className="font-semibold text-admin-text">
-                {formatCurrency(data?.payments.cardAmount || 0)}
-              </span>
-            </div>
+            {hasCardPayments && (
+              <div className="flex justify-between">
+                <span className="text-admin-muted">Tarjeta ({data?.payments.cardCount || 0}):</span>
+                <span className="font-semibold text-admin-text">
+                  {formatCurrency(data?.payments.cardAmount || 0)}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-admin-muted">QR Bancario ({data?.payments.transferCount || 0}):</span>
               <span className="font-semibold text-admin-brand-text">
@@ -531,35 +636,48 @@ export default function AnaliticaPage() {
       </div>
 
       {/* =========================================================================
-          3. HISTOGRAMA / EVOLUCIÓN VISUAL POR DÍA
+          3. HISTOGRAMA / EVOLUCIÓN VISUAL POR DÍA O MES
           ========================================================================= */}
-      {data && data.dailyTrend.length > 0 && data.dailyTrend.length <= 60 && (
+      {data && chartMode !== "hidden" && chartBars.length > 0 && (
         <div className="p-5 admin-panel space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-admin-text flex items-center gap-2">
                 <BarChart2 className="h-4 w-4 text-admin-brand-text" />
-                Tendencia Diaria de Ventas en el Periodo
+                {chartMode === "monthly"
+                  ? "Tendencia Mensual de Ventas en el Periodo"
+                  : "Tendencia Diaria de Ventas en el Periodo"}
               </h3>
               <p className="text-xs text-admin-muted">
-                Picos de facturación día por día en {data.periodLabel}
+                {chartMode === "monthly"
+                  ? `Facturación mes por mes en ${data.periodLabel}`
+                  : `Picos de facturación día por día en ${data.periodLabel}`}
               </p>
             </div>
             <span className="text-xs text-admin-muted font-mono">
-              Pico Máximo: <strong>{formatCurrency(maxDaySales)}</strong>
+              Pico Máximo: <strong>{formatCurrency(maxChartSales)}</strong>
             </span>
           </div>
 
           {/* Gráfico de barras responsivo CSS */}
           <div className="pt-4 flex items-end gap-1.5 sm:gap-2 h-44 overflow-x-auto pb-2">
-            {data.dailyTrend.map((d) => {
-              const heightPercent = Math.max(4, Math.round((d.netSales / maxDaySales) * 100));
+            {chartBars.map((item) => {
+              const heightPercent = Math.max(
+                4,
+                Math.min(100, Math.round((item.netSales / maxChartSales) * 100))
+              );
 
               return (
-                <div key={d.date} className="flex-1 min-w-[28px] max-w-[50px] flex flex-col items-center gap-1 group">
+                <div
+                  key={item.key}
+                  className={cn(
+                    "flex-1 flex flex-col items-center gap-1 group",
+                    chartMode === "monthly" ? "min-w-[44px] max-w-[72px]" : "min-w-[28px] max-w-[50px]"
+                  )}
+                >
                   {/* Tooltip flotante al pasar el mouse */}
                   <div className="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold bg-slate-900 text-white py-0.5 px-1.5 rounded pointer-events-none whitespace-nowrap mb-1">
-                    {formatCurrency(d.netSales)}
+                    {formatCurrency(item.netSales)}
                   </div>
 
                   <div className="w-full bg-admin-raised rounded-t-lg h-28 flex items-end overflow-hidden">
@@ -567,27 +685,18 @@ export default function AnaliticaPage() {
                       style={{ height: `${heightPercent}%` }}
                       className={cn(
                         "w-full rounded-t-md transition-all duration-300 group-hover:brightness-110",
-                        d.netSales > 0 ? "admin-chart-bar" : "bg-transparent"
+                        item.netSales > 0 ? "admin-chart-bar" : "bg-transparent"
                       )}
                     />
                   </div>
 
                   <span className="text-[10px] text-admin-muted font-bold truncate">
-                    {d.formattedDate}
+                    {item.label}
                   </span>
                 </div>
               );
             })}
           </div>
-        </div>
-      )}
-
-      {data && data.dailyTrend.length > 60 && (
-        <div className="p-4 admin-panel flex items-center gap-3 text-xs text-admin-muted">
-          <BarChart2 className="h-4 w-4 text-admin-brand-text shrink-0" />
-          <span>
-            El gráfico de barras se omite para rangos mayores a 60 días ({data.dailyTrend.length} días consultados). El detalle completo permanece disponible en la tabla inferior y en la exportación CSV.
-          </span>
         </div>
       )}
 
@@ -864,7 +973,9 @@ export default function AnaliticaPage() {
                 >
                   <option value="all">Todos los Métodos</option>
                   <option value="cash">Efectivo</option>
-                  <option value="card">Tarjeta</option>
+                  {(hasCardPayments || salesFilterMethod === "card") && (
+                    <option value="card">Tarjeta</option>
+                  )}
                   <option value="transfer">QR / Transferencia</option>
                   <option value="other">Otro</option>
                 </select>
@@ -969,6 +1080,8 @@ export default function AnaliticaPage() {
           </div>
         )}
       </div>
+        </>
+      )}
       {data && (
         <section className="admin-panel p-5" aria-labelledby="period-result-title">
           <h2 id="period-result-title" className="font-semibold text-admin-text">Resultado del período</h2>

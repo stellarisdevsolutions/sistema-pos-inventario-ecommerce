@@ -49,6 +49,7 @@ import {
 import { cn } from "@/lib/utils";
 import { CURRENCY_SYMBOL, CURRENCY_NAME, formatCurrencyLocale } from "@/lib/currency";
 import { useAuth } from "@/context/auth-context";
+import ProveedoresLoading from "./loading";
 import {
   getSuppliersAction,
   createSupplierAction,
@@ -160,6 +161,7 @@ export default function ProveedoresPage() {
 
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   // Estados de Búsqueda y Filtros
   const [searchTerm, setSearchTerm] = useState("");
@@ -202,6 +204,7 @@ export default function ProveedoresPage() {
       console.error(err);
       toast.error("Error de conexión al cargar proveedores");
     } finally {
+      setHasLoaded(true);
       setIsLoading(false);
     }
   }, []);
@@ -224,6 +227,7 @@ export default function ProveedoresPage() {
         }
       } finally {
         if (!cancelled) {
+          setHasLoaded(true);
           setIsLoading(false);
         }
       }
@@ -408,6 +412,10 @@ export default function ProveedoresPage() {
       toast.error("Error al eliminar proveedor");
     }
   };
+
+  if (!hasLoaded && isLoading) {
+    return <ProveedoresLoading />;
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">

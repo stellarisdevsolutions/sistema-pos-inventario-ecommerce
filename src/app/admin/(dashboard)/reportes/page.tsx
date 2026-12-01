@@ -34,6 +34,7 @@ import { formatCurrency } from "@/lib/currency";
 import { csvCell } from "@/lib/sanitize";
 import { STORE_NAME } from "@/lib/store-config";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import ReportesLoading from "./loading";
 import {
   getReporteZAction,
   type ReporteZData,
@@ -189,10 +190,8 @@ export default function ReportesPage() {
       csv += `Ticket Promedio;${csvCell(`${reportData.summary.averageTicket.toFixed(2)} Bs`)}\n\n`;
 
       csv += `MEDIOS DE PAGO\n`;
-      csv += `Efectivo en Gavetas;${csvCell(`${reportData.payments.cash.toFixed(2)} Bs`)}\n`;
-      csv += `Tarjeta;${csvCell(`${reportData.payments.card.toFixed(2)} Bs`)}\n`;
-      csv += `QR Simple / Bancario;${csvCell(`${reportData.payments.transfer.toFixed(2)} Bs`)}\n`;
-      csv += `Otros Medios;${csvCell(`${reportData.payments.other.toFixed(2)} Bs`)}\n\n`;
+      csv += `Efectivo;${csvCell(`${reportData.payments.cash.toFixed(2)} Bs`)}\n`;
+      csv += `QR;${csvCell(`${reportData.payments.transfer.toFixed(2)} Bs`)}\n\n`;
 
       csv += `ARQUEOS DE CAJA\n`;
       csv += `Turno;Caja;Cajero;Apertura;Cierre;Fondo Inicial;Efectivo Esperado;Conteo Fisico;Diferencia;Estado\n`;
@@ -249,6 +248,10 @@ export default function ReportesPage() {
     }
   };
 
+  if (isLoading) {
+    return <ReportesLoading />;
+  }
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
       {/* =========================================================================
@@ -287,7 +290,12 @@ export default function ReportesPage() {
             <button
               type="button"
               onClick={() => setQuickDate("yesterday")}
-              className="px-2.5 py-1 text-xs font-bold rounded-lg text-admin-secondary hover:text-slate-900 transition-all"
+              className={cn(
+                "px-2.5 py-1 text-xs font-bold rounded-lg transition-all",
+                selectedDate === businessDate(addBusinessDays(new Date(), -1))
+                  ? "bg-admin-card-bg text-admin-text"
+                  : "text-admin-secondary hover:text-slate-900"
+              )}
             >
               Ayer
             </button>
@@ -358,10 +366,12 @@ export default function ReportesPage() {
         </div>
       )}
 
-      {/* =========================================================================
-          2. TARJETAS BENTO KPI DEL BALANCE DIARIO
-          ========================================================================= */}
-      <div className="admin-kpi-grid">
+      {reportData && (
+        <>
+          {/* =========================================================================
+              2. TARJETAS BENTO KPI DEL BALANCE DIARIO
+              ========================================================================= */}
+          <div className="admin-kpi-grid">
         {/* Card 1: Ventas Netas Reales */}
         <div className="admin-financial-card admin-panel p-4 relative overflow-hidden">
           <div className="flex items-center justify-between">
@@ -423,31 +433,17 @@ export default function ReportesPage() {
           </div>
           <div className="mt-2 space-y-1">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-admin-muted">Efectivo en Gavetas:</span>
+              <span className="text-admin-muted">Efectivo:</span>
               <span className="font-semibold text-admin-text">
                 {formatCurrency(reportData?.payments.cash || 0)}
               </span>
             </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-admin-muted">Tarjeta:</span>
-              <span className="font-semibold text-admin-text">
-                {formatCurrency(reportData?.payments.card || 0)}
-              </span>
-            </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-admin-muted">QR / Banco:</span>
+              <span className="text-admin-muted">QR:</span>
               <span className="font-semibold text-admin-brand-text">
                 {formatCurrency(reportData?.payments.transfer || 0)}
               </span>
             </div>
-            {(reportData?.payments.other || 0) > 0 && (
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-admin-muted">Otros Medios:</span>
-                <span className="font-semibold text-admin-text">
-                  {formatCurrency(reportData?.payments.other || 0)}
-                </span>
-              </div>
-            )}
           </div>
           <div className="mt-2 pt-2 border-t border-admin-card-border flex items-center justify-between text-[11px] text-admin-muted">
             <span>{reportData?.summary.totalSalesCount || 0} tickets emitidos</span>
@@ -494,7 +490,9 @@ export default function ReportesPage() {
                 : formatCurrency(0)}
             </span>
             <span className="text-[10px] text-admin-muted">
-              {(reportData?.cashDrawerSummary.totalDifference || 0) === 0
+              {(reportData?.cashDrawerSummary.closedShiftsCount || 0) === 0
+                ? "Sin cierres aún"
+                : (reportData?.cashDrawerSummary.totalDifference || 0) === 0
                 ? "Cuadre Exacto"
                 : (reportData?.cashDrawerSummary.totalDifference || 0) < 0
                 ? "Faltante en Gaveta"
@@ -959,8 +957,7 @@ export default function ReportesPage() {
                 >
                   <option value="all">Todos los Métodos</option>
                   <option value="cash">Efectivo</option>
-                  <option value="card">Tarjeta</option>
-                  <option value="transfer">QR / Transferencia</option>
+                  <option value="transfer">QR</option>
                   <option value="other">Otro</option>
                 </select>
               </div>
@@ -1083,6 +1080,8 @@ export default function ReportesPage() {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* =========================================================================
           4. MODAL DE TIRA TÉRMICA 80MM (REPORTE Z FISCAL DE CIERRE)
@@ -1144,19 +1143,9 @@ export default function ReportesPage() {
                 <span className="font-bold">{formatCurrency(reportData?.payments.cash || 0)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Tarjeta:</span>
-                <span className="font-bold">{formatCurrency(reportData?.payments.card || 0)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>QR / Transf.:</span>
+                <span>QR:</span>
                 <span className="font-bold">{formatCurrency(reportData?.payments.transfer || 0)}</span>
               </div>
-              {(reportData?.payments.other || 0) > 0 && (
-                <div className="flex justify-between">
-                  <span>Otros:</span>
-                  <span className="font-bold">{formatCurrency(reportData?.payments.other || 0)}</span>
-                </div>
-              )}
             </div>
 
             {/* Arqueo de Cajas Físicas */}

@@ -80,7 +80,7 @@ export default function NuevaCompraPage() {
   // Campos de cabecera
   const [supplierId, setSupplierId] = useState<number | "">("");
   const [invoiceNumber, setInvoiceNumber] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "qr" | "cash">("transfer");
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "qr" | "transfer">("cash");
   const [notes, setNotes] = useState("");
 
   // Renglones de productos agregados a la orden
@@ -403,13 +403,13 @@ export default function NuevaCompraPage() {
                     <select
                       value={paymentMethod}
                       onChange={(e) =>
-                        setPaymentMethod(e.target.value as "transfer" | "qr" | "cash")
+                        setPaymentMethod(e.target.value as "cash" | "qr" | "transfer")
                       }
                       className="h-10 w-full rounded-xl border border-admin-card-border bg-admin-card-bg px-3.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-admin-brand/20"
                     >
-                      <option value="transfer">Transferencia Bancaria</option>
-                      <option value="qr">QR</option>
                       <option value="cash">Efectivo</option>
+                      <option value="qr">QR</option>
+                      <option value="transfer">Transferencia Bancaria</option>
                     </select>
                   </div>
 

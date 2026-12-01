@@ -30,6 +30,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/auth-context";
+import UsuariosLoading from "./loading";
 import {
   getUsersAction,
   createUserAction,
@@ -50,6 +51,7 @@ export default function UsuariosPage() {
     activeUsersCount: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
 
@@ -105,22 +107,26 @@ export default function UsuariosPage() {
     } catch {
       toast.error("Error de conexión al cargar usuarios.");
     } finally {
+      setHasLoaded(true);
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
     let cancelled = false;
-    getUsersAction()
-      .then((res) => {
+    (async () => {
+      try {
+        const res = await getUsersAction();
         if (!cancelled) applyUsersResponse(res);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) toast.error("Error de conexión al cargar usuarios.");
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
+      } finally {
+        if (!cancelled) {
+          setHasLoaded(true);
+          setIsLoading(false);
+        }
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -247,6 +253,10 @@ export default function UsuariosPage() {
       toast.error("Error al actualizar estado.");
     }
   };
+
+  if (!hasLoaded && isLoading) {
+    return <UsuariosLoading />;
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">

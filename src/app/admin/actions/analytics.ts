@@ -124,8 +124,8 @@ export async function getPeriodAnalyticsAction(
     const startOfDay = businessDayStart(startDateStr);
     const endOfDay = addBusinessDays(businessDayStart(endDateStr), 1);
 
-    if (startOfDay >= endOfDay || endOfDay > addBusinessDays(startOfDay, 366)) {
-      return { success: false, error: "Selecciona un rango de entre 1 y 366 días." };
+    if (startOfDay >= endOfDay || endOfDay > addBusinessDays(startOfDay, 1826)) {
+      return { success: false, error: "Selecciona un rango de entre 1 día y 5 años." };
     }
 
     const [sales, periodRefunds, periodAdjustments, periodPurchaseReturns, refundLines] = await Promise.all([

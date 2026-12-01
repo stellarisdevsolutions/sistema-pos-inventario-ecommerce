@@ -284,7 +284,7 @@ export default function VentasPage() {
   const [refundQuantities, setRefundQuantities] = useState<Record<number, number>>({});
   const [refundReason, setRefundReason] = useState("");
   const [supervisorPin, setSupervisorPin] = useState("");
-  const [refundMethod, setRefundMethod] = useState<"cash" | "card" | "transfer" | "other">("cash");
+  const [refundMethod, setRefundMethod] = useState<"cash" | "transfer" | "other">("cash");
   const [refundRequestId, setRefundRequestId] = useState<string | null>(null);
   const [isSubmittingRefund, setIsSubmittingRefund] = useState(false);
 
@@ -886,7 +886,11 @@ export default function VentasPage() {
     setRefundQuantities(initialQty);
     setRefundReason("");
     setSupervisorPin("");
-    setRefundMethod(sale.paymentMethod);
+    setRefundMethod(
+      sale.paymentMethod === "cash" || sale.paymentMethod === "transfer" || sale.paymentMethod === "other"
+        ? sale.paymentMethod
+        : "transfer"
+    );
     setRefundRequestId(crypto.randomUUID());
     setRefundModalOpen(true);
   };
@@ -2733,14 +2737,13 @@ export default function VentasPage() {
                 <select
                   value={refundMethod}
                   onChange={(e) =>
-                    setRefundMethod(e.target.value as "cash" | "card" | "transfer" | "other")
+                    setRefundMethod(e.target.value as "cash" | "transfer" | "other")
                   }
                   className="w-full h-9 text-xs rounded-xl border border-admin-card-border bg-admin-card-bg px-3 font-medium text-admin-text focus:outline-none focus:ring-2 focus:ring-admin-brand"
                 >
                   <option value="cash">Efectivo (Resta de la Gaveta de Caja)</option>
-                  <option value="card">Tarjeta</option>
                   <option value="transfer">QR</option>
-                  <option value="other">Otro medio</option>
+                  <option value="other">Otro método</option>
                 </select>
                 <p className="text-[10px] text-slate-400">
                   {refundMethod === "cash"
@@ -2922,7 +2925,7 @@ export default function VentasPage() {
                     ? "Tarjeta"
                     : refundReceiptData?.refundMethod === "transfer"
                     ? "QR"
-                    : "Otro"}
+                    : "Otro método"}
                 </span>
               </div>
             </div>

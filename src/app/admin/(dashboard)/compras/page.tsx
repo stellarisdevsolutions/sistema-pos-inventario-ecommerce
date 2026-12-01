@@ -39,6 +39,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { CURRENCY_SYMBOL, CURRENCY_NAME, formatCurrencyLocale } from "@/lib/currency";
+import ComprasLoading from "./loading";
 import {
   getPurchasesAction,
   cancelPurchaseAction,
@@ -178,6 +179,7 @@ export default function ComprasPage() {
     totalSuppliersCount: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Filtros y búsqueda
@@ -218,23 +220,29 @@ export default function ComprasPage() {
       console.error(err);
       toast.error("Error de conexión al cargar compras");
     } finally {
-      if (!silent) setIsLoading(false);
+      if (!silent) {
+        setHasLoaded(true);
+        setIsLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     let cancelled = false;
-    getPurchasesAction()
-      .then((res) => {
+    (async () => {
+      try {
+        const res = await getPurchasesAction();
         if (!cancelled) applyPurchasesResult(res);
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         console.error(err);
         if (!cancelled) toast.error("Error de conexión al cargar compras");
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
+      } finally {
+        if (!cancelled) {
+          setHasLoaded(true);
+          setIsLoading(false);
+        }
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -325,6 +333,10 @@ export default function ComprasPage() {
     const start = (safeCurrentPage - 1) * pageSize;
     return filteredPurchases.slice(start, start + pageSize);
   }, [filteredPurchases, safeCurrentPage, pageSize]);
+
+  if (!hasLoaded && isLoading) {
+    return <ComprasLoading />;
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
