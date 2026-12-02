@@ -56,7 +56,7 @@ export function Header({ collapsed, onToggleSidebar }: { collapsed: boolean; onT
       <div className="flex min-w-0 items-center gap-2.5">
         <MobileNav />
         <button type="button" onClick={onToggleSidebar} aria-label={collapsed ? "Expandir navegación" : "Contraer navegación"}
-          aria-expanded={!collapsed} className="admin-header-button hidden lg:inline-flex">
+          aria-expanded={!collapsed} className="admin-header-button hidden xl:inline-flex">
           <PanelLeft size={16} aria-hidden />
         </button>
         <span className="truncate text-sm font-semibold">{title}</span>

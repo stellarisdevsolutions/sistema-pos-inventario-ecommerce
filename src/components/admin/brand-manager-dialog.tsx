@@ -222,7 +222,7 @@ export function BrandManagerDialog({
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-1 border-t border-rose-200/60 dark:border-rose-800">
+            <div className="flex flex-col gap-2 pt-1 border-t border-rose-200/60 dark:border-rose-800 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"

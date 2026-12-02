@@ -39,7 +39,7 @@ export function CatalogImportDialog({ onClose, onImported }: { onClose: () => vo
           <DialogTitle>Importar productos</DialogTitle>
           <DialogDescription>Carga productos nuevos y su stock de apertura desde la hoja Carga de la plantilla Excel.</DialogDescription>
         </DialogHeader>
-        <label className="grid gap-2 text-sm">
+        <label className="grid min-w-0 gap-2 text-sm">
           Archivo Excel
           <Input type="file" accept=".xlsx" disabled={busy} onChange={event => {
             setFile(event.target.files?.[0]);
@@ -53,7 +53,7 @@ export function CatalogImportDialog({ onClose, onImported }: { onClose: () => vo
           </ul>
         )}
         {result?.success && (
-          <section className="space-y-2 text-sm" aria-label="Vista previa">
+          <section className="min-w-0 space-y-2 text-sm [overflow-wrap:anywhere]" aria-label="Vista previa">
             <p className="font-semibold">{result.count} productos o variantes por crear</p>
             <ul className="max-h-48 divide-y divide-admin-card-border overflow-y-auto">
               {result.rows?.map(row => (

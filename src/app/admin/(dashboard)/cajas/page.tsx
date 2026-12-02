@@ -751,7 +751,7 @@ export default function CajasPage() {
                 return (
                   <div
                     key={reg.id}
-                    className="admin-register p-6 border border-admin-inverse-border text-white relative overflow-hidden flex flex-col justify-between"
+                    className="admin-register p-4 sm:p-6 border border-admin-inverse-border text-white relative overflow-hidden flex flex-col justify-between"
                   >
                     <div className="space-y-4">
                       {/* Cabecera de la Caja */}
@@ -1202,7 +1202,7 @@ export default function CajasPage() {
                   </button>
                 </div>
 
-                <dl className="grid grid-cols-3 gap-3">
+                <dl className="grid grid-cols-1 min-[440px]:grid-cols-3 gap-3">
                   <div>
                     <dt className="text-xs text-slate-500">Esperado</dt>
                     <dd className="font-mono font-semibold">{formatCurrency(activeReview.expectedCash)}</dd>
@@ -1880,7 +1880,7 @@ export default function CajasPage() {
 
           {isLoadingShiftSales ? (
             <div className="space-y-4 py-2" aria-label="Cargando tickets del turno">
-              <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-admin-raised border border-admin-card-border">
+              <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-2 p-3 rounded-xl bg-admin-raised border border-admin-card-border">
                 <div className="flex justify-between items-center">
                   <Skeleton className="h-4 w-24 rounded-md bg-admin-card-border" />
                   <Skeleton className="h-4 w-16 rounded-md bg-admin-card-border" />
@@ -1921,7 +1921,7 @@ export default function CajasPage() {
           ) : (
             <div className="space-y-4 py-2">
               {/* Desglose neto por medio de pago */}
-              <div className="grid grid-cols-2 gap-2 text-xs p-3 rounded-xl bg-admin-raised border border-admin-card-border">
+              <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-2 text-xs p-3 rounded-xl bg-admin-raised border border-admin-card-border">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-500 flex items-center gap-1.5 font-medium">
                     <Banknote className="h-3.5 w-3.5 text-emerald-600" />

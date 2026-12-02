@@ -14,31 +14,31 @@ export function Deseos({ products }: { products: SavedOption[] }) {
       {favorites.map((id) => {
         const p = byId.get(id);
         return (
-          <li key={id} className="py-4 flex items-center gap-4">
+          <li key={id} className="py-4 flex items-center gap-2.5 sm:gap-4">
             {p ? (
               <Link
-                className="flex flex-1 items-center gap-4"
+                className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-4"
                 href={`/producto/${p.slug}`}
               >
                 <Image
                   unoptimized
                   width={80}
                   height={80}
-                  className="size-20 object-contain store-photo"
+                  className="size-14 shrink-0 object-contain store-photo sm:size-20"
                   alt=""
                   src={p.imageUrl}
                 />
-                <div>
+                <div className="min-w-0 [overflow-wrap:anywhere]">
                   <strong>{p.name}</strong>
                   <p>{p.variant}</p>
                   <p>{formatCurrency(p.price)}</p>
                 </div>
               </Link>
             ) : (
-              <span className="flex-1">Producto fuera del catálogo</span>
+              <span className="min-w-0 flex-1">Producto fuera del catálogo</span>
             )}
             <button
-              className="store-text-action"
+              className="store-text-action min-h-11 shrink-0 px-2"
               aria-label={`Quitar ${p?.name ?? "producto"} de deseos`}
               onClick={() => toggleFavorite(id)}
             >

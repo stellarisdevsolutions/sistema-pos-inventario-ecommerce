@@ -309,7 +309,7 @@ export default function UsuariosPage() {
 
       {/* 3. Filtros y Búsqueda */}
       <div className="admin-panel p-4 flex flex-col sm:flex-row items-center gap-3">
-        <div className="relative flex-1 w-full">
+        <div className="relative flex-1 min-w-0 w-full">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             value={searchTerm}
@@ -323,7 +323,7 @@ export default function UsuariosPage() {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="h-10 px-3 text-xs rounded-xl bg-admin-raised border border-admin-card-border text-admin-secondary font-medium cursor-pointer"
+            className="h-10 min-w-0 flex-1 sm:flex-none px-3 text-xs rounded-xl bg-admin-raised border border-admin-card-border text-admin-secondary font-medium cursor-pointer"
           >
             <option value="all">Todos los Roles</option>
             <option value="admin">Administrador General</option>
@@ -553,7 +553,7 @@ export default function UsuariosPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5">
               <div className="space-y-1">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Rol del Usuario *
@@ -692,7 +692,7 @@ export default function UsuariosPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5">
               <div className="space-y-1">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Rol del Usuario

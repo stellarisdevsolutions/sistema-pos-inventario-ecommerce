@@ -1,11 +1,17 @@
 :root {
-  /* 1. LAS 4 VARIABLES MAESTRAS EDITABLES */
-  --store-base: #ffffff; /* 60% Dominante: fondo blanco limpio y tarjetas */
-  --store-surface-base: #f5f2ed; /* 30% Secundario claro: categorías, filtros, badges */
-  --store-ink-base: #282821; /* 30% Estructura navy: header, footer, titulares */
-  --store-accent: #a84624; /* 10% Acento: CTA, círculo hero, banner, iconos */
+  /* ========================================================
+     🎨 VARIABLES MAESTRAS INDEPENDIENTES DE LA TIENDA (60 / 30 / 10)
+     Solo edita estas variables para cambiar toda la tienda pública
+     (sin afectar el panel admin, que usa src/app/admin-theme.css).
+     ======================================================== */
+  --store-base: #ffffff; /* 60% Dominante: tarjetas limpias */
+  --store-surface-base: #f3f6f6; /* 60% Dominante: fondo suave y cajas de foto */
+  --store-ink-base: #0c4651; /* 30% Marca petróleo: header, banner, texto */
+  --store-accent: #e6ff2a; /* 10% Acento principal: CTA, buscar, badges */
+  --store-accent-hover: #d8f219; /* 10% Acento hover */
+  --store-on-accent: #0c4651; /* Contraste sobre el color de acento */
 
-  /* 2. TOKENS DERIVADOS AUTOMÁTICOS (no editar) */
+  /* 2. TOKENS DERIVADOS AUTOMÁTICOS DE LA TIENDA (no editar) */
   --store-bg: var(--store-base);
   --store-surface: var(--store-surface-base);
   --store-surface-hover: color-mix(
@@ -19,30 +25,26 @@
     var(--store-base)
   );
   --store-ink: var(--store-ink-base);
-  --store-ink-deep: color-mix(in srgb, var(--store-ink-base) 82%, #000000);
-  --store-ink-soft: color-mix(in srgb, var(--store-ink-base) 90%, #ffffff);
+  --store-ink-deep: color-mix(in srgb, var(--store-ink-base) 74%, #000000);
+  --store-ink-soft: color-mix(in srgb, var(--store-ink-base) 86%, #ffffff);
   --store-on-ink: #ffffff;
-  --store-on-ink-muted: color-mix(in srgb, #ffffff 68%, var(--store-ink-base));
+  --store-on-ink-muted: color-mix(in srgb, #ffffff 72%, var(--store-ink-base));
   --store-muted: color-mix(
     in srgb,
-    var(--store-ink-base) 58%,
+    var(--store-ink-base) 76%,
     var(--store-base)
   );
 
   --store-primary: var(--store-accent);
-  --store-primary-hover: color-mix(in srgb, var(--store-accent) 86%, #000000);
-  --store-primary-deep: color-mix(
-    in srgb,
-    var(--store-accent) 68%,
-    var(--store-ink-base)
-  );
+  --store-primary-hover: var(--store-accent-hover);
+  --store-primary-deep: var(--store-ink-base);
   --store-primary-tint: color-mix(
     in srgb,
-    var(--store-accent) 7%,
+    var(--store-ink-base) 9%,
     var(--store-base)
   );
   --store-primary-light: var(--store-primary-tint);
-  --store-on-primary: #ffffff;
+  --store-on-primary: var(--store-on-accent);
 
   /* 3. TOKENS DE ESTADO FIJO */
   --store-success: #16a34a;
@@ -51,31 +53,36 @@
 }
 
 .store-width {
-  width: min(100% - 2rem, 78rem);
+  width: min(100% - 2rem, 80rem);
   margin-inline: auto;
 }
+@media (min-width: 640px) {
+  .store-width {
+    width: min(100% - 3rem, 80rem);
+  }
+}
 .store-wordmark {
-  font-size: 1.45rem;
-  font-weight: 750;
-  letter-spacing: -0.055em;
+  font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 .store-title {
-  font-size: clamp(2.3rem, 5vw, 4.5rem);
-  font-weight: 600;
-  letter-spacing: -0.055em;
-  line-height: 1.03;
+  font-size: clamp(1.75rem, 4.8vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
   overflow-wrap: anywhere;
 }
 .store-cover {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: var(--store-surface);
-  border-radius: 1.25rem;
+  background: var(--store-ink);
+  color: var(--store-on-ink);
+  border-radius: 1.75rem;
   overflow: hidden;
 }
 .store-photo {
   background: var(--store-surface);
-  border-radius: 0.75rem;
+  border-radius: 1.25rem;
   overflow: hidden;
 }
 .store-button,
@@ -86,43 +93,92 @@
   justify-content: center;
   gap: 0.45rem;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 .store-button {
   background: var(--store-primary);
   color: var(--store-on-primary);
-  border-radius: 0.55rem;
-  padding: 0.85rem 1.3rem;
+  border-radius: 9999px;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.35rem;
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 .store-button:hover {
   background: var(--store-primary-hover);
 }
+.store-button:active {
+  transform: scale(0.98);
+}
 .store-chip {
-  padding: 0.55rem 1rem;
-  border-radius: 2rem;
+  padding: 0.5rem 1rem;
+  min-height: 2.35rem;
+  border-radius: 9999px;
   border: 1px solid var(--store-border);
+  background: var(--store-bg);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 .store-chip:hover {
   background: var(--store-surface);
+  border-color: color-mix(in srgb, var(--store-ink-base) 22%, var(--store-base));
 }
 .store-text-action {
-  color: var(--store-primary-deep);
+  color: var(--store-ink);
+  font-weight: 700;
   min-height: 2.25rem;
 }
 .store-text-action:hover {
   text-decoration: underline;
 }
+.store-hero-banner {
+  background: linear-gradient(
+    135deg,
+    var(--store-ink-soft) 0%,
+    var(--store-ink) 55%,
+    var(--store-ink-deep) 100%
+  );
+}
+.store-catalog-banner {
+  background: linear-gradient(
+    180deg,
+    var(--store-ink-soft) 0%,
+    var(--store-ink) 100%
+  );
+}
+.store-promo-banner {
+  background: linear-gradient(
+    135deg,
+    var(--store-ink-soft) 0%,
+    var(--store-ink) 100%
+  );
+}
 .store-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2rem 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
 }
-@media (max-width: 680px) {
-  .store-cover {
-    grid-template-columns: 1fr;
+
+@media (max-height: 32rem) {
+  .store-cart-sheet {
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
+
+  .store-cart-sheet .store-cart-items {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+}
+@media (min-width: 640px) {
   .store-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 0.8rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  .store-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
   }
 }

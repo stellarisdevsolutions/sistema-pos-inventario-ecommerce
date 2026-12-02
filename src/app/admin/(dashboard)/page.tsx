@@ -243,14 +243,14 @@ export default function AdminDashboardPage() {
       {/* =========================================================================
           1. HERO GREETING: LIMPIO & AL GRANO (ESTILO QUIXOTIC / DRIBBLE)
           ========================================================================= */}
-      <div className="admin-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
+      <div className="admin-page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-1">
         <div>
           <h1 className="admin-page-title">Resumen del negocio</h1>
           <p className="admin-page-description">Ventas, inventario y efectivo en caja.</p>
         </div>
 
         {/* Acciones Rápidas */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center max-sm:[&_button]:min-h-11 max-sm:[&_button]:w-full max-sm:[&_button]:justify-center max-sm:[&_button]:px-2">
           <Button
             size="sm"
             variant="outline"
@@ -269,7 +269,7 @@ export default function AdminDashboardPage() {
             </button>
           </Link>
 
-          <Link href="/admin/ventas">
+          <Link href="/admin/ventas" className="col-span-2">
             <Button
               size="sm"
               className="h-10 px-5 rounded-xl bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid text-xs font-semibold gap-2 transition-all active:scale-95 cursor-pointer"
@@ -517,7 +517,7 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          <div className="px-5 py-3.5 border-t border-admin-card-border bg-admin-raised/40 flex items-center justify-between gap-3">
+          <div className="px-5 py-3.5 border-t border-admin-card-border bg-admin-raised/40 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-admin-muted font-medium">
               Valor en bodega:{" "}
               <strong className="text-admin-text font-mono tabular-nums">
@@ -606,7 +606,7 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          <div className="px-5 py-3.5 border-t border-admin-card-border bg-admin-raised/40 flex items-center justify-between gap-3">
+          <div className="px-5 py-3.5 border-t border-admin-card-border bg-admin-raised/40 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-admin-muted font-medium">
               {monthAdjustmentsCount} {monthAdjustmentsCount === 1 ? "acta" : "actas"} este mes
             </span>

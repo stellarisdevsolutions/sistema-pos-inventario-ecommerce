@@ -1390,17 +1390,29 @@ export default function VentasPage() {
                 )}
               </div>
 
-              <details className="rounded-lg border border-admin-card-border px-3 py-2">
-                <summary className="cursor-pointer text-sm text-admin-secondary">Datos del cliente (opcional)</summary>
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <label className="grid gap-1 text-xs text-admin-secondary">Nombre
-                    <Input value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Público general" />
+              <div className="rounded-xl border border-admin-card-border bg-admin-raised/50 p-3 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-admin-muted">
+                  Datos del cliente (opcional)
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <label className="grid gap-1 text-xs text-admin-secondary">
+                    Nombre
+                    <Input
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Público general"
+                    />
                   </label>
-                  <label className="grid gap-1 text-xs text-admin-secondary">NIT o CI
-                    <Input value={customerTaxId} onChange={e => setCustomerTaxId(e.target.value)} />
+                  <label className="grid gap-1 text-xs text-admin-secondary">
+                    NIT o CI
+                    <Input
+                      value={customerTaxId}
+                      onChange={(e) => setCustomerTaxId(e.target.value)}
+                      placeholder="Opcional"
+                    />
                   </label>
                 </div>
-              </details>
+              </div>
 
               {/* Lista de Productos en Ticket */}
               <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1.5 custom-scrollbar">
@@ -1413,7 +1425,7 @@ export default function VentasPage() {
                   cart.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-admin-raised border border-admin-card-border"
+                      className="flex flex-col gap-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between p-2.5 rounded-xl bg-admin-raised border border-admin-card-border"
                     >
                       <div className="min-w-0 pr-2">
                         <p className="text-xs font-bold text-admin-text truncate">
@@ -1424,13 +1436,13 @@ export default function VentasPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center justify-between gap-2 shrink-0">
                         {/* Contador de Cantidad */}
                         <div className="flex items-center border border-admin-card-border rounded-lg bg-admin-card-bg overflow-hidden">
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, -1)}
-                            className="h-6 w-6 flex items-center justify-center text-slate-500 hover:bg-admin-raised transition-colors"
+                            className="size-9 xl:size-6 flex items-center justify-center text-slate-500 hover:bg-admin-raised transition-colors"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -1440,7 +1452,7 @@ export default function VentasPage() {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, 1)}
-                            className="h-6 w-6 flex items-center justify-center text-slate-500 hover:bg-admin-raised transition-colors"
+                            className="size-9 xl:size-6 flex items-center justify-center text-slate-500 hover:bg-admin-raised transition-colors"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
@@ -1453,7 +1465,7 @@ export default function VentasPage() {
                         <button
                           type="button"
                           onClick={() => removeFromCart(item.id)}
-                          className="text-slate-400 hover:text-rose-500 p-1 transition-colors"
+                          className="size-9 xl:size-auto grid place-items-center text-slate-400 hover:text-rose-500 p-1 transition-colors"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1672,7 +1684,7 @@ export default function VentasPage() {
 
         {/* Barra Flotante de Acceso Rápido al Ticket en Móvil */}
           {cart.length > 0 && (
-            <div className="lg:hidden fixed bottom-4 left-4 right-4 z-40 bg-admin-inverse text-white p-3 px-4 rounded-xl flex items-center justify-between border border-slate-750">
+            <div className="lg:hidden fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 bg-admin-inverse text-white p-3 px-4 rounded-xl flex items-center justify-between border border-slate-750">
               <div className="flex items-center gap-2.5">
                 <div className="h-8 w-8 rounded-xl bg-admin-brand text-admin-brand-text flex items-center justify-center font-semibold text-xs">
                   {cart.length}

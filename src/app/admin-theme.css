@@ -116,7 +116,7 @@
   .admin-drawer [data-slot="sheet-close"]:hover { background: var(--admin-sidebar-hover); }
   .admin-main :where(th) { font-weight: 600; }
   .admin-main :where(table) { font-variant-numeric: tabular-nums; }
-  @media (max-width: 1023px) {
+  @media (width < 80rem) {
     .admin-rail-desktop { display: none; }
   }
   @media (max-width: 639px) {
@@ -352,3 +352,33 @@
 .metric-trend { display: flex; align-items: end; justify-content: space-between; gap: 6px; color: var(--admin-brand-text); }
 .metric-trend svg { width: 38%; max-width: 95px; height: 32px; }
 .metric-trend figcaption { font-size: .69rem; color: var(--admin-muted); }
+
+/* Los diálogos se montan fuera del marco del panel. Las utilidades de cada
+   formulario conservan su propio scroll cuando el contenido está dividido. */
+@layer components {
+  @media screen and (max-width: 80rem), screen and (max-height: 42rem) {
+    :where(body:has(.admin-frame)) [data-slot="dialog-content"] {
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+}
+@media (min-width: 40rem) and (max-width: 52rem) {
+  .admin-metrics:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 52rem) {
+  .admin-financial-card > .items-baseline { flex-wrap: wrap; row-gap: 2px; }
+}
+@media (max-width: 25rem) {
+  .admin-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (width < 80rem) {
+  .admin-header-button, .admin-drawer .admin-rail-link { min-height: 44px; }
+  .admin-header-button, .admin-drawer [data-slot="sheet-close"] { min-width: 44px; }
+  .admin-drawer [data-slot="sheet-close"] { min-height: 44px; }
+  .admin-drawer .admin-rail-brand { padding-inline-end: 46px; }
+  .admin-drawer .admin-rail { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}

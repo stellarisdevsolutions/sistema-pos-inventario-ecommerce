@@ -32,7 +32,7 @@ export function ProductFormSkeleton({ isEdit = false }: ProductFormSkeletonProps
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           <div className="md:col-span-5 space-y-4">
             <Skeleton className="aspect-square w-full rounded-xl" />
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,4.5rem),1fr))] gap-2">
               {[1, 2, 3, 4].map((i) => (
                 <Skeleton key={i} className="aspect-square rounded-xl" />
               ))}

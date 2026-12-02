@@ -176,7 +176,7 @@ function PaginationBar({
         <span className="font-bold text-admin-text">{totalItems}</span> {itemName}
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5">
         {/* Botón Cuadrito Anterior */}
         <button
           type="button"
@@ -1120,7 +1120,7 @@ export default function InventarioPage() {
           <div className="p-4 border-b border-admin-card-border space-y-3">
             {/* Fila 1: Buscador a la izquierda + Switcher de Vista a la derecha */}
             <div className="flex items-center gap-3 w-full">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
                   placeholder="Buscar por nombre, variante, SKU, código de barras o categoría..."
@@ -1660,7 +1660,7 @@ export default function InventarioPage() {
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3.5">
                   {paginatedProducts.map((p) => {
                     const isLow = (p.stock <= p.minStock && p.stock > 0) || p.status === "low_stock";
                     const isOut = p.stock === 0 || p.status === "out_of_stock";
@@ -2415,15 +2415,15 @@ export default function InventarioPage() {
             </div>
 
             {/* Contenido con Scroll */}
-            <div className="p-6 space-y-6 overflow-y-auto flex-1">
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4 sm:p-6">
               {/* Tarjeta Resumen del Producto */}
-              <div className="p-4 rounded-xl bg-admin-raised border border-admin-card-border flex items-center gap-4">
+              <div className="p-4 rounded-xl bg-admin-raised border border-admin-card-border flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                 <ProductThumbnail
                   src={selectedProductForKardex.image}
                   alt={selectedProductForKardex.name}
                   className="h-16 w-16 rounded-xl object-cover border border-admin-card-border shrink-0"
                 />
-                <div className="flex-1 min-w-0">
+                <div className="w-full min-w-0 sm:flex-1">
                   <h3 className="font-semibold text-sm text-admin-text truncate">
                     {selectedProductForKardex.name}
                   </h3>
@@ -2434,7 +2434,7 @@ export default function InventarioPage() {
                     </Badge>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-admin-card-border text-center">
+                  <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] gap-2 mt-3 pt-3 border-t border-admin-card-border text-center">
                     <div>
                       <span className="block text-[9px] uppercase font-mono text-slate-400">Stock Actual</span>
                       <span className="font-semibold text-sm text-admin-text">
@@ -2691,7 +2691,7 @@ export default function InventarioPage() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-1 border-t border-rose-200/60 dark:border-rose-800">
+              <div className="flex flex-col gap-2 pt-1 border-t border-rose-200/60 dark:border-rose-800 sm:flex-row sm:justify-end">
                 <Button
                   type="button"
                   variant="outline"
@@ -2705,7 +2705,7 @@ export default function InventarioPage() {
                   type="button"
                   size="sm"
                   onClick={handleConfirmDeleteCategory}
-                  className="h-8 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
+                  className="min-h-9 h-auto whitespace-normal bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
                 >
                   Confirmar Eliminación y Reasignar
                 </Button>
@@ -3027,7 +3027,7 @@ export default function InventarioPage() {
               )}
             </div>
 
-            <DialogFooter className="p-4 px-6 border-t border-admin-card-border bg-admin-raised shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <DialogFooter className="mx-0 mb-0 p-4 sm:px-6 border-t border-admin-card-border bg-admin-raised shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="text-xs text-admin-muted font-medium">
                 Mostrando página <span className="font-bold text-admin-text">{safeAdjustmentModalPage}</span> de{" "}
                 <span className="font-bold text-admin-text">{totalAdjustmentModalPages}</span> ({filteredAdjustmentProducts.length} productos)

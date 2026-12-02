@@ -377,7 +377,7 @@ export default function AnaliticaPage() {
       {/* =========================================================================
           1. HEADER CON SELECTOR DE RANGO (SEMANA / MES / AÑO / PERSONALIZADO)
           ========================================================================= */}
-      <div className="admin-page-header flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-admin-card-border">
+      <div className="admin-page-header flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2 border-b border-admin-card-border">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="admin-page-title">Ventas y ganancias</h1>
@@ -424,7 +424,7 @@ export default function AnaliticaPage() {
           </div>
 
           {/* Rango Personalizado: Desde - Hasta */}
-          <div className="flex items-center gap-1 bg-admin-card-bg border border-admin-card-border rounded-xl px-2.5 py-1 text-xs">
+          <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 rounded-xl border border-admin-card-border bg-admin-card-bg px-2.5 py-1 text-xs sm:flex sm:w-auto [&_input]:min-w-0 [&_input]:min-h-8">
             <span className="text-[10px] font-bold text-admin-muted uppercase">Del:</span>
             <input
               type="date"
@@ -650,7 +650,7 @@ export default function AnaliticaPage() {
           ========================================================================= */}
       {data && chartMode !== "hidden" && chartBars.length > 0 && (
         <div className="p-5 admin-panel space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="font-bold text-sm text-admin-text flex items-center gap-2">
                 <BarChart2 className="h-4 w-4 text-admin-brand-text" />
@@ -714,7 +714,7 @@ export default function AnaliticaPage() {
           4. PESTAÑAS DE TABLAS DE DETALLE
           ========================================================================= */}
       <div className="space-y-4">
-        <div className="admin-segments">
+        <div className="admin-segments max-sm:grid! max-sm:w-full max-sm:grid-cols-2 max-sm:items-stretch! max-sm:[&_button]:min-h-11 max-sm:[&_button]:px-2! max-sm:[&_button]:text-left max-sm:[&_svg]:shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab("evolucion")}

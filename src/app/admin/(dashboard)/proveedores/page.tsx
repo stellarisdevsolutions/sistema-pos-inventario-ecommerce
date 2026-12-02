@@ -536,7 +536,7 @@ export default function ProveedoresPage() {
         </div>
 
         {/* Fila de Filtros de Estado */}
-        <div className="flex items-center gap-2 pt-1 border-t border-admin-card-border">
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-admin-card-border">
           <div className="inline-flex items-center bg-admin-raised p-1 rounded-xl border border-admin-card-border">
             <button
               type="button"
@@ -636,7 +636,7 @@ export default function ProveedoresPage() {
         </div>
       ) : viewMode === "grid" ? (
         /* VISTA 1: MODO CUADROS (GRID) */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {paginatedSuppliers.map((s) => {
             const isToggling = togglingSupplierId === s.id;
 
@@ -1036,7 +1036,7 @@ export default function ProveedoresPage() {
                     {selectedSupplierForDetails.name.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <h3 className="font-bold text-admin-text text-base leading-tight">
+                    <h3 className="font-bold text-admin-text text-base leading-tight [overflow-wrap:anywhere]">
                       {selectedSupplierForDetails.name}
                     </h3>
                     <span className="text-xs text-slate-400 font-mono">
@@ -1055,7 +1055,7 @@ export default function ProveedoresPage() {
               {/* Contenido del Drawer */}
               <div className="p-5 space-y-5 text-xs">
                 {/* Resumen Financiero en Mini Cards */}
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-3">
                   <div className="p-3 rounded-xl bg-admin-raised border border-admin-card-border">
                     <span className="text-[10px] text-slate-400 font-medium block">Total Comprado</span>
                     <span className="text-sm font-bold text-admin-text font-mono mt-0.5 block">

@@ -16,6 +16,12 @@ export interface StoreSettings {
   storeWhatsapp: string;
   storeEmail: string;
   storeAddress: string;
+  storeHours: string;
+  storeMapsUrl: string;
+  storeInstagram: string;
+  storeFacebook: string;
+  storeTiktok: string;
+  storeAbout: string;
   ticketFooter: string;
   enableVariants: boolean;
   enableCardPayment: boolean;
@@ -33,12 +39,97 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   storeWhatsapp: STORE_WHATSAPP_NUMBER,
   storeEmail: STORE_EMAIL,
   storeAddress: STORE_ADDRESS,
+  storeHours: "",
+  storeMapsUrl: "",
+  storeInstagram: "",
+  storeFacebook: "",
+  storeTiktok: "",
+  storeAbout: "",
   ticketFooter: DEFAULT_TICKET_FOOTER,
   enableVariants: true,
   enableCardPayment: SHOW_CARD_PAYMENT,
   enableOtherPayment: false,
   enableStorefront: true,
 };
+
+export function normalizeHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export type SocialPlatform = "instagram" | "facebook" | "tiktok";
+
+export function normalizeSocialUrl(
+  raw: string,
+  platform: SocialPlatform
+): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return normalizeHttpUrl(trimmed);
+  }
+
+  // Evitar esquemas peligrosos (ej. javascript:, data:)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    return null;
+  }
+
+  const handle = trimmed.replace(/^@+/, "").replace(/^\/+|\/+$/g, "").trim();
+  if (!handle || /\s/.test(handle)) return null;
+
+  const encoded = encodeURIComponent(handle);
+  if (platform === "instagram") return `https://instagram.com/${encoded}`;
+  if (platform === "facebook") return `https://facebook.com/${encoded}`;
+  return `https://www.tiktok.com/@${encoded}`;
+}
+
+export function formatSocialLabel(
+  raw: string,
+  platform: SocialPlatform
+): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+
+  const fallbackName =
+    platform === "instagram"
+      ? "Instagram"
+      : platform === "facebook"
+        ? "Facebook"
+        : "TikTok";
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed);
+      const segment = url.pathname
+        .split("/")
+        .map((s) => s.trim())
+        .filter(Boolean)[0];
+      if (!segment) return fallbackName;
+      if (platform === "instagram" || platform === "tiktok") {
+        return segment.startsWith("@") ? segment : `@${segment}`;
+      }
+      return segment;
+    } catch {
+      return fallbackName;
+    }
+  }
+
+  const clean = trimmed.replace(/^\/+|\/+$/g, "");
+  if (platform === "instagram" || platform === "tiktok") {
+    return clean.startsWith("@") ? clean : `@${clean}`;
+  }
+  return clean;
+}
 
 export const storeSettingsSchema = z.object({
   storeName: z
@@ -74,6 +165,40 @@ export const storeSettingsSchema = z.object({
     .string()
     .trim()
     .max(200, "La dirección no puede superar los 200 caracteres."),
+  storeHours: z
+    .string()
+    .trim()
+    .max(160, "El horario no puede superar los 160 caracteres.")
+    .default(""),
+  storeMapsUrl: z
+    .string()
+    .trim()
+    .max(500, "El enlace de Google Maps no puede superar los 500 caracteres.")
+    .refine(
+      (value) => value === "" || normalizeHttpUrl(value) !== null,
+      "Ingresa un enlace válido de Google Maps (debe comenzar con http:// o https://)."
+    )
+    .default(""),
+  storeInstagram: z
+    .string()
+    .trim()
+    .max(160, "El usuario o enlace de Instagram no puede superar los 160 caracteres.")
+    .default(""),
+  storeFacebook: z
+    .string()
+    .trim()
+    .max(160, "La página o enlace de Facebook no puede superar los 160 caracteres.")
+    .default(""),
+  storeTiktok: z
+    .string()
+    .trim()
+    .max(160, "El usuario o enlace de TikTok no puede superar los 160 caracteres.")
+    .default(""),
+  storeAbout: z
+    .string()
+    .trim()
+    .max(600, "La descripción de la tienda no puede superar los 600 caracteres.")
+    .default(""),
   ticketFooter: z
     .string()
     .trim()
@@ -95,6 +220,12 @@ export function normalizeStoreSettings(
     storeWhatsapp: (row.storeWhatsapp ?? DEFAULT_STORE_SETTINGS.storeWhatsapp).replace(/\D/g, ""),
     storeEmail: row.storeEmail ?? DEFAULT_STORE_SETTINGS.storeEmail,
     storeAddress: row.storeAddress ?? DEFAULT_STORE_SETTINGS.storeAddress,
+    storeHours: row.storeHours ?? DEFAULT_STORE_SETTINGS.storeHours,
+    storeMapsUrl: row.storeMapsUrl ?? DEFAULT_STORE_SETTINGS.storeMapsUrl,
+    storeInstagram: row.storeInstagram ?? DEFAULT_STORE_SETTINGS.storeInstagram,
+    storeFacebook: row.storeFacebook ?? DEFAULT_STORE_SETTINGS.storeFacebook,
+    storeTiktok: row.storeTiktok ?? DEFAULT_STORE_SETTINGS.storeTiktok,
+    storeAbout: row.storeAbout ?? DEFAULT_STORE_SETTINGS.storeAbout,
     ticketFooter: row.ticketFooter ?? DEFAULT_STORE_SETTINGS.ticketFooter,
     enableVariants: row.enableVariants ?? DEFAULT_STORE_SETTINGS.enableVariants,
     enableCardPayment: row.enableCardPayment ?? DEFAULT_STORE_SETTINGS.enableCardPayment,

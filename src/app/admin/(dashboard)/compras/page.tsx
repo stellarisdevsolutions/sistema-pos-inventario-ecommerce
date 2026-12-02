@@ -447,7 +447,7 @@ export default function ComprasPage() {
           </div>
 
           {/* Filtros Rápidos de Estado */}
-          <div className="flex items-center gap-1 p-1 bg-admin-raised rounded-xl text-xs font-semibold shrink-0">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-admin-raised rounded-xl text-xs font-semibold sm:shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -552,7 +552,7 @@ export default function ComprasPage() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[56rem] text-left text-xs">
                 <thead className="bg-admin-raised border-b border-admin-card-border text-[11px] font-bold text-admin-muted uppercase tracking-wider">
                   <tr>
                     <th className="py-3.5 px-5">Orden & Fecha</th>
@@ -817,7 +817,7 @@ export default function ComprasPage() {
             {/* Contenido con Scroll */}
             <div className="p-5 space-y-5 overflow-y-auto flex-1 text-xs">
               {/* Mini Tarjetas de Resumen Financiero */}
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-3">
                 <div className="p-3 rounded-xl bg-admin-raised border border-admin-card-border">
                   <span className="text-[10px] text-slate-400 font-medium block">
                     {selectedPurchase.status !== "cancelled" && selectedPurchase.returnedAmount > 0

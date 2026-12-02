@@ -55,7 +55,7 @@ export function PaginationBar({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center gap-1.5">
+        <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5 sm:justify-end">
           {/* Botón Anterior */}
           <button
             type="button"
@@ -72,7 +72,7 @@ export function PaginationBar({
             item === "..." ? (
               <span
                 key={`ellipsis-${idx}`}
-                className="h-8 w-8 flex items-center justify-center text-slate-400 font-mono text-xs select-none"
+                className="flex h-8 w-3 items-center justify-center text-slate-400 font-mono text-xs select-none sm:w-8"
               >
                 ...
               </span>

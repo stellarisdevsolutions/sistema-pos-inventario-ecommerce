@@ -8,16 +8,24 @@ import {
   ArchiveRestore,
   Building2,
   Check,
+  Clock,
   CreditCard,
   Edit2,
+  ExternalLink,
+  FileText,
   Globe,
   Info,
   Layers,
+  Mail,
+  MapPin,
+  MessageCircle,
   MoreHorizontal,
+  Phone,
   Plus,
   Receipt,
   RefreshCw,
   Save,
+  Share2,
   SlidersHorizontal,
   Store,
   Trash2,
@@ -45,6 +53,9 @@ import { useAuth } from "@/context/auth-context";
 import { useStoreSettings } from "@/context/store-settings-context";
 import {
   DEFAULT_STORE_SETTINGS,
+  formatSocialLabel,
+  normalizeHttpUrl,
+  normalizeSocialUrl,
   type StoreSettings,
 } from "@/lib/store-settings";
 import {
@@ -62,7 +73,7 @@ import {
 import AjustesLoading from "./loading";
 
 type RegisterFilter = "active" | "archived" | "all";
-type SettingsTab = "modules" | "business" | "registers";
+type SettingsTab = "modules" | "storefront" | "business" | "registers";
 
 export default function AjustesPage() {
   const { user } = useAuth();
@@ -192,6 +203,14 @@ export default function AjustesPage() {
     if (!draftSettings.storeName.trim()) {
       toast.error("El nombre del negocio es obligatorio.");
       setActiveTab("business");
+      return;
+    }
+    if (
+      draftSettings.storeMapsUrl.trim() &&
+      !normalizeHttpUrl(draftSettings.storeMapsUrl)
+    ) {
+      toast.error("El enlace de Google Maps debe comenzar con http:// o https://.");
+      setActiveTab("storefront");
       return;
     }
 
@@ -350,12 +369,6 @@ export default function AjustesPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/admin/cajas"
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-admin-card-border px-3.5 text-xs font-bold text-admin-secondary hover:bg-admin-raised"
-          >
-            Ir a Cajas y turnos
-          </Link>
           <Button
             variant="outline"
             size="sm"
@@ -399,6 +412,15 @@ export default function AjustesPage() {
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Módulos y Pagos</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("storefront")}
+          aria-pressed={activeTab === "storefront"}
+          className="admin-segment"
+        >
+          <Globe className="h-3.5 w-3.5" />
+          <span>Tienda Web</span>
         </button>
         <button
           type="button"
@@ -480,39 +502,6 @@ export default function AjustesPage() {
             )}
           </section>
 
-          {/* Tienda Online */}
-          <section className="admin-panel p-5 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
-              <Globe className="h-4 w-4 text-admin-brand-text" />
-              <h2 className="text-base font-semibold text-admin-text">Tienda Online</h2>
-            </div>
-
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <label
-                  htmlFor="switch-enable-storefront"
-                  className="text-sm font-semibold text-admin-text cursor-pointer"
-                >
-                  Tienda online activa
-                </label>
-                <p className="text-xs text-admin-muted leading-relaxed max-w-2xl">
-                  Habilita el catálogo web público (`/`, `/catalogo`, `/carrito`). Si la desactivas,
-                  el sitio público mostrará una pantalla de tienda pausada con tus datos de contacto y
-                  acceso al panel interno.
-                </p>
-              </div>
-              <Switch
-                id="switch-enable-storefront"
-                checked={draftSettings.enableStorefront}
-                disabled={!isAdmin || isSavingSettings}
-                aria-label="Activar tienda online"
-                onCheckedChange={(checked) =>
-                  setDraftSettings((prev) => ({ ...prev, enableStorefront: checked }))
-                }
-              />
-            </div>
-          </section>
-
           {/* Medios de Pago */}
           <section className="admin-panel p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-card-border pb-3">
@@ -585,14 +574,412 @@ export default function AjustesPage() {
         </div>
       )}
 
-      {/* TAB 2: DATOS DEL NEGOCIO Y TICKETS */}
+      {/* TAB 2: TIENDA WEB Y CONTACTO */}
+      {activeTab === "storefront" && (
+        <form onSubmit={handleSaveSettings} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 space-y-4">
+            {/* Estado de la tienda online */}
+            <section className="admin-panel p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-card-border pb-3">
+                <div className="flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-admin-brand-text" />
+                  <h2 className="text-base font-semibold text-admin-text">Estado de la Tienda Web</h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-admin-card-border px-2.5 py-1 text-[11px] font-semibold text-admin-secondary hover:bg-admin-raised transition-colors"
+                  >
+                    <span>Ver tienda</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                  <Link
+                    href="/contacto"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-admin-card-border px-2.5 py-1 text-[11px] font-semibold text-admin-secondary hover:bg-admin-raised transition-colors"
+                  >
+                    <span>Ver contacto</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="switch-enable-storefront"
+                    className="text-sm font-semibold text-admin-text cursor-pointer"
+                  >
+                    Tienda online activa
+                  </label>
+                  <p className="text-xs text-admin-muted leading-relaxed max-w-2xl">
+                    Habilita el catálogo web público (`/`, `/catalogo`, `/contacto`, `/nosotros`,
+                    `/carrito`). Si la desactivas, los visitantes verán una pantalla de tienda
+                    pausada con tus datos de contacto y acceso al panel interno.
+                  </p>
+                </div>
+                <Switch
+                  id="switch-enable-storefront"
+                  checked={draftSettings.enableStorefront}
+                  disabled={!isAdmin || isSavingSettings}
+                  aria-label="Activar tienda online"
+                  onCheckedChange={(checked) =>
+                    setDraftSettings((prev) => ({ ...prev, enableStorefront: checked }))
+                  }
+                />
+              </div>
+            </section>
+
+            {/* Canales de contacto y ubicación */}
+            <section className="admin-panel p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
+                <MessageCircle className="h-4 w-4 text-admin-brand-text" />
+                <h2 className="text-base font-semibold text-admin-text">
+                  Contacto y Ubicación Pública
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="space-y-1.5">
+                  <label htmlFor="store-whatsapp" className="font-bold text-admin-secondary">
+                    WhatsApp para pedidos y consultas (solo dígitos)
+                  </label>
+                  <Input
+                    id="store-whatsapp"
+                    value={draftSettings.storeWhatsapp}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({
+                        ...prev,
+                        storeWhatsapp: e.target.value.replace(/\D/g, ""),
+                      }))
+                    }
+                    placeholder="59170000000"
+                    maxLength={20}
+                    className="h-10 text-xs font-mono rounded-xl border-admin-card-border"
+                  />
+                  <p className="text-[11px] text-admin-muted">
+                    Incluye el código de país sin `+` (ej. `59170000000`). Habilita el formulario de
+                    Contacto, el botón en productos y el envío de carritos.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="store-phone" className="font-bold text-admin-secondary">
+                    Teléfono visible
+                  </label>
+                  <Input
+                    id="store-phone"
+                    value={draftSettings.storePhone}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storePhone: e.target.value }))
+                    }
+                    placeholder="+591 70000000"
+                    maxLength={40}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                  <p className="text-[11px] text-admin-muted">
+                    Se muestra en Contacto, Nosotros, el pie de página y tickets impresos.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="store-email" className="font-bold text-admin-secondary">
+                    Correo electrónico
+                  </label>
+                  <Input
+                    id="store-email"
+                    type="email"
+                    value={draftSettings.storeEmail}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeEmail: e.target.value }))
+                    }
+                    placeholder="ventas@mitienda.com"
+                    maxLength={120}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="store-hours" className="font-bold text-admin-secondary">
+                    Horario de atención
+                  </label>
+                  <Input
+                    id="store-hours"
+                    value={draftSettings.storeHours}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeHours: e.target.value }))
+                    }
+                    placeholder="Lun a Sáb · 09:00 a 20:00"
+                    maxLength={160}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label htmlFor="store-address" className="font-bold text-admin-secondary">
+                    Dirección de tienda física
+                  </label>
+                  <Input
+                    id="store-address"
+                    value={draftSettings.storeAddress}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeAddress: e.target.value }))
+                    }
+                    placeholder="Av. Principal #123, Zona Centro"
+                    maxLength={200}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label htmlFor="store-maps-url" className="font-bold text-admin-secondary">
+                    Enlace de Google Maps (opcional)
+                  </label>
+                  <Input
+                    id="store-maps-url"
+                    type="url"
+                    value={draftSettings.storeMapsUrl}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeMapsUrl: e.target.value }))
+                    }
+                    placeholder="https://maps.google.com/?q=..."
+                    maxLength={500}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                  <p className="text-[11px] text-admin-muted">
+                    Si lo completas, aparecerá el botón «Cómo llegar en Google Maps» en Contacto y
+                    Nosotros.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Redes Sociales y Sobre Nosotros */}
+            <section className="admin-panel p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
+                <Share2 className="h-4 w-4 text-admin-brand-text" />
+                <h2 className="text-base font-semibold text-admin-text">
+                  Redes Sociales y Presentación
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div className="space-y-1.5">
+                  <label htmlFor="store-instagram" className="font-bold text-admin-secondary">
+                    Instagram
+                  </label>
+                  <Input
+                    id="store-instagram"
+                    value={draftSettings.storeInstagram}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeInstagram: e.target.value }))
+                    }
+                    placeholder="@mitienda o URL"
+                    maxLength={160}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="store-facebook" className="font-bold text-admin-secondary">
+                    Facebook
+                  </label>
+                  <Input
+                    id="store-facebook"
+                    value={draftSettings.storeFacebook}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeFacebook: e.target.value }))
+                    }
+                    placeholder="mitienda o URL"
+                    maxLength={160}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="store-tiktok" className="font-bold text-admin-secondary">
+                    TikTok
+                  </label>
+                  <Input
+                    id="store-tiktok"
+                    value={draftSettings.storeTiktok}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeTiktok: e.target.value }))
+                    }
+                    placeholder="@mitienda o URL"
+                    maxLength={160}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-2 border-t border-admin-card-border text-xs">
+                <label
+                  htmlFor="store-about"
+                  className="font-bold text-admin-secondary inline-flex items-center gap-1.5"
+                >
+                  <FileText className="h-3.5 w-3.5 text-admin-brand-text" />
+                  <span>Descripción de la tienda (página Nosotros)</span>
+                </label>
+                <textarea
+                  id="store-about"
+                  rows={3}
+                  value={draftSettings.storeAbout}
+                  disabled={!isAdmin || isSavingSettings}
+                  onChange={(e) =>
+                    setDraftSettings((prev) => ({ ...prev, storeAbout: e.target.value }))
+                  }
+                  maxLength={600}
+                  placeholder="Cuéntale a tus clientes qué productos ofrecen, su garantía y cómo trabajan..."
+                  className="w-full rounded-xl border border-admin-card-border bg-admin-card-bg p-3 text-xs text-admin-text focus:outline-none focus:ring-2 focus:ring-admin-brand/25 disabled:opacity-60"
+                />
+                <p className="text-[11px] text-admin-muted">
+                  Opcional. Si lo dejas vacío, se mostrará el texto institucional predeterminado en
+                  la página Nosotros.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          {/* Vista previa rápida de canales en Contacto */}
+          <section className="admin-panel p-5 space-y-4 h-fit">
+            <div className="flex items-center justify-between gap-2 border-b border-admin-card-border pb-3">
+              <div className="flex items-center gap-2">
+                <Globe className="h-4 w-4 text-admin-brand-text" />
+                <h2 className="text-sm font-semibold text-admin-text">Resumen en Contacto</h2>
+              </div>
+              <span
+                className={cn(
+                  "px-2 py-0.5 rounded-full text-[10px] font-bold border",
+                  draftSettings.enableStorefront
+                    ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900"
+                    : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900"
+                )}
+              >
+                {draftSettings.enableStorefront ? "Activa" : "Pausada"}
+              </span>
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-start gap-2.5 rounded-xl bg-admin-raised/70 p-2.5">
+                <MessageCircle className="h-4 w-4 text-admin-brand-text shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-wider text-admin-muted font-bold">
+                    WhatsApp
+                  </p>
+                  <p className="font-mono font-semibold text-admin-text truncate">
+                    {draftSettings.storeWhatsapp || "Sin configurar"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-xl bg-admin-raised/70 p-2.5">
+                <Phone className="h-4 w-4 text-admin-brand-text shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-wider text-admin-muted font-bold">
+                    Teléfono
+                  </p>
+                  <p className="font-semibold text-admin-text truncate">
+                    {draftSettings.storePhone.trim() || "Sin configurar"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-xl bg-admin-raised/70 p-2.5">
+                <Mail className="h-4 w-4 text-admin-brand-text shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-wider text-admin-muted font-bold">
+                    Correo
+                  </p>
+                  <p className="font-semibold text-admin-text truncate">
+                    {draftSettings.storeEmail.trim() || "Sin configurar"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-xl bg-admin-raised/70 p-2.5">
+                <Clock className="h-4 w-4 text-admin-brand-text shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-wider text-admin-muted font-bold">
+                    Horario
+                  </p>
+                  <p className="font-semibold text-admin-text">
+                    {draftSettings.storeHours.trim() || "Sin configurar"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-xl bg-admin-raised/70 p-2.5">
+                <MapPin className="h-4 w-4 text-admin-brand-text shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-wider text-admin-muted font-bold">
+                    Dirección y Mapa
+                  </p>
+                  <p className="font-semibold text-admin-text">
+                    {draftSettings.storeAddress.trim() || "Sin dirección"}
+                  </p>
+                  {normalizeHttpUrl(draftSettings.storeMapsUrl) && (
+                    <p className="text-[11px] text-admin-brand-text font-semibold mt-0.5">
+                      Enlace de Google Maps listo
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {(normalizeSocialUrl(draftSettings.storeInstagram, "instagram") ||
+                normalizeSocialUrl(draftSettings.storeFacebook, "facebook") ||
+                normalizeSocialUrl(draftSettings.storeTiktok, "tiktok")) && (
+                <div className="flex items-start gap-2.5 rounded-xl bg-admin-raised/70 p-2.5">
+                  <Share2 className="h-4 w-4 text-admin-brand-text shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="text-[10px] uppercase tracking-wider text-admin-muted font-bold">
+                      Redes sociales
+                    </p>
+                    <p className="font-semibold text-admin-text">
+                      {[
+                        normalizeSocialUrl(draftSettings.storeInstagram, "instagram") &&
+                          `IG: ${formatSocialLabel(draftSettings.storeInstagram, "instagram")}`,
+                        normalizeSocialUrl(draftSettings.storeFacebook, "facebook") &&
+                          `FB: ${formatSocialLabel(draftSettings.storeFacebook, "facebook")}`,
+                        normalizeSocialUrl(draftSettings.storeTiktok, "tiktok") &&
+                          `TT: ${formatSocialLabel(draftSettings.storeTiktok, "tiktok")}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <p className="text-[11px] text-admin-muted leading-relaxed">
+              Los cambios se reflejan automáticamente en <strong>Contacto</strong>,{" "}
+              <strong>Nosotros</strong> y el pie de página cuando guardas.
+            </p>
+          </section>
+        </form>
+      )}
+
+      {/* TAB 3: DATOS DEL NEGOCIO Y TICKETS */}
       {activeTab === "business" && (
         <form onSubmit={handleSaveSettings} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <section className="admin-panel p-5 sm:p-6 space-y-4 lg:col-span-2">
             <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
               <Building2 className="h-4 w-4 text-admin-brand-text" />
               <h2 className="text-base font-semibold text-admin-text">
-                Identidad y Contacto del Negocio
+                Identidad del Negocio y Tickets
               </h2>
             </div>
 
@@ -630,78 +1017,20 @@ export default function AjustesPage() {
                   className="h-10 text-xs rounded-xl border-admin-card-border"
                 />
               </div>
+            </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="store-phone" className="font-bold text-admin-secondary">
-                  Teléfono visible
-                </label>
-                <Input
-                  id="store-phone"
-                  value={draftSettings.storePhone}
-                  disabled={!isAdmin || isSavingSettings}
-                  onChange={(e) =>
-                    setDraftSettings((prev) => ({ ...prev, storePhone: e.target.value }))
-                  }
-                  placeholder="+591 70000000"
-                  maxLength={40}
-                  className="h-10 text-xs rounded-xl border-admin-card-border"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="store-whatsapp" className="font-bold text-admin-secondary">
-                  WhatsApp para pedidos (solo dígitos)
-                </label>
-                <Input
-                  id="store-whatsapp"
-                  value={draftSettings.storeWhatsapp}
-                  disabled={!isAdmin || isSavingSettings}
-                  onChange={(e) =>
-                    setDraftSettings((prev) => ({
-                      ...prev,
-                      storeWhatsapp: e.target.value.replace(/\D/g, ""),
-                    }))
-                  }
-                  placeholder="59170000000"
-                  maxLength={20}
-                  className="h-10 text-xs font-mono rounded-xl border-admin-card-border"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="store-email" className="font-bold text-admin-secondary">
-                  Correo electrónico
-                </label>
-                <Input
-                  id="store-email"
-                  type="email"
-                  value={draftSettings.storeEmail}
-                  disabled={!isAdmin || isSavingSettings}
-                  onChange={(e) =>
-                    setDraftSettings((prev) => ({ ...prev, storeEmail: e.target.value }))
-                  }
-                  placeholder="ventas@mitienda.com"
-                  maxLength={120}
-                  className="h-10 text-xs rounded-xl border-admin-card-border"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="store-address" className="font-bold text-admin-secondary">
-                  Dirección física
-                </label>
-                <Input
-                  id="store-address"
-                  value={draftSettings.storeAddress}
-                  disabled={!isAdmin || isSavingSettings}
-                  onChange={(e) =>
-                    setDraftSettings((prev) => ({ ...prev, storeAddress: e.target.value }))
-                  }
-                  placeholder="Av. Principal #123"
-                  maxLength={200}
-                  className="h-10 text-xs rounded-xl border-admin-card-border"
-                />
-              </div>
+            <div className="rounded-xl border border-admin-card-border bg-admin-raised/60 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-admin-muted">
+                El teléfono, WhatsApp, correo, dirección, horarios y redes sociales ahora se editan
+                en <strong>Tienda Web</strong>.
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveTab("storefront")}
+                className="font-bold text-admin-brand-text hover:underline cursor-pointer"
+              >
+                Ir a Tienda Web →
+              </button>
             </div>
 
             <div className="space-y-1.5 pt-2 border-t border-admin-card-border text-xs">
@@ -733,7 +1062,7 @@ export default function AjustesPage() {
               <h2 className="text-sm font-semibold text-admin-text">Vista previa en ticket</h2>
             </div>
 
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 font-mono text-[11px] text-slate-900 space-y-3">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 font-mono text-[11px] text-slate-900 space-y-3 [overflow-wrap:anywhere]">
               <div className="text-center border-b border-dashed border-slate-300 pb-2">
                 <p className="text-sm font-bold uppercase tracking-tight">
                   {draftSettings.storeName.trim() || DEFAULT_STORE_SETTINGS.storeName}

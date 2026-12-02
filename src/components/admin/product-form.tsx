@@ -547,7 +547,7 @@ export function ProductForm({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
           <Link
             href="/admin/inventario"
             className={cn(
@@ -665,7 +665,7 @@ export function ProductForm({
                       <span className="text-xs font-semibold">Optimizando WebP...</span>
                     </div>
                   )}
-                  <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-between gap-2">
+                  <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       disabled={isUploadingMain}
@@ -758,7 +758,7 @@ export function ProductForm({
                   if (files.length > 0) void processAdditionalFiles(files);
                 }}
                 className={cn(
-                  "grid grid-cols-4 gap-2 p-2 rounded-xl border transition-colors",
+                  "grid grid-cols-[repeat(auto-fill,minmax(min(100%,4.5rem),1fr))] gap-2 p-2 rounded-xl border transition-colors",
                   isDraggingGallery
                     ? "border-admin-brand bg-admin-brand-subtle"
                     : "border-admin-card-border bg-admin-raised/50"
@@ -774,7 +774,7 @@ export function ProductForm({
                       alt={`Adicional ${idx + 1}`}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/65 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                    <div className="absolute inset-x-0 bottom-0 bg-black/65 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center justify-center gap-1 py-1">
                       <button
                         type="button"
                         onClick={() => promoteGalleryImage(idx)}

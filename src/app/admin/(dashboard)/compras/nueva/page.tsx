@@ -334,7 +334,7 @@ export default function NuevaCompraPage() {
             {/* ===================================================================
                 COLUMNA PRINCIPAL (8 COLS): DATOS DE CABECERA Y ARTÍCULOS
                 =================================================================== */}
-            <div className="lg:col-span-8 space-y-6">
+            <div className="min-w-0 lg:col-span-8 space-y-6">
               {/* Tarjeta 1: Datos de Factura y Proveedor */}
               <div className="admin-panel p-5 space-y-4">
                 <div className="flex items-center gap-2 pb-3 border-b border-admin-card-border">
@@ -528,7 +528,7 @@ export default function NuevaCompraPage() {
                           </div>
 
                           {/* Controles de Cantidad, Costo y Subtotal */}
-                          <div className="flex items-center gap-3 justify-between md:justify-end shrink-0">
+                          <div className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
                             {/* Cantidad */}
                             <div className="space-y-1">
                               <label className="text-[10px] font-semibold text-slate-400 block">
@@ -541,7 +541,7 @@ export default function NuevaCompraPage() {
                                 onChange={(e) =>
                                   handleUpdateItem(it.tempId, "quantity", e.target.value)
                                 }
-                                className="h-9 w-24 text-xs rounded-lg border-admin-card-border text-center font-bold font-mono"
+                                className="h-10 w-full sm:h-9 sm:w-20 text-xs rounded-lg border-admin-card-border text-center font-bold font-mono"
                               />
                             </div>
 
@@ -558,12 +558,12 @@ export default function NuevaCompraPage() {
                                 onChange={(e) =>
                                   handleUpdateItem(it.tempId, "unitCost", e.target.value)
                                 }
-                                className="h-9 w-32 text-xs rounded-lg border-admin-card-border text-right font-bold font-mono"
+                                className="h-10 w-full sm:h-9 sm:w-28 text-xs rounded-lg border-admin-card-border text-right font-bold font-mono"
                               />
                             </div>
 
                             {/* Subtotal */}
-                            <div className="space-y-1 min-w-[90px] text-right">
+                            <div className="space-y-1 sm:min-w-20 sm:text-right">
                               <label className="text-[10px] font-semibold text-slate-400 block">
                                 Subtotal
                               </label>
@@ -577,7 +577,7 @@ export default function NuevaCompraPage() {
                               type="button"
                               onClick={() => handleRemoveItem(it.tempId)}
                               title="Quitar artículo"
-                              className="h-9 w-9 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 flex items-center justify-center cursor-pointer transition-colors mt-4 md:mt-0"
+                              className="h-9 w-9 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 flex items-center justify-center cursor-pointer transition-colors justify-self-end"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -737,7 +737,7 @@ export default function NuevaCompraPage() {
           </DialogHeader>
 
           {/* Tabla de Productos con Scroll */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="min-h-0 min-w-0 flex-1 overflow-auto">
             {paginatedModalProducts.length === 0 ? (
               <div className="py-16 text-center space-y-2">
                 <Package className="h-8 w-8 text-slate-400 mx-auto" />
@@ -749,7 +749,7 @@ export default function NuevaCompraPage() {
                 </p>
               </div>
             ) : (
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[34rem] text-left text-xs">
                 <thead className="bg-admin-raised border-b border-admin-card-border text-[11px] font-bold text-admin-muted uppercase tracking-wider sticky top-0 z-10 backdrop-blur-xs">
                   <tr>
                     <th className="py-3 px-5">Producto</th>
@@ -841,14 +841,14 @@ export default function NuevaCompraPage() {
           </div>
 
           {/* Footer del Modal con Paginación Cómoda y Separada */}
-          <DialogFooter className="p-4 px-6 pb-6 border-t border-admin-card-border bg-admin-raised shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <DialogFooter className="mx-0 mb-0 p-3 sm:px-6 sm:pb-6 border-t border-admin-card-border bg-admin-raised shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="text-xs text-admin-muted font-medium">
               Mostrando página <span className="font-bold text-admin-text">{safeModalPage}</span> de{" "}
               <span className="font-bold text-admin-text">{modalTotalPages}</span> ({filteredModalProducts.length} productos)
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1">
+            <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
+              <div className="flex max-w-full flex-wrap items-center justify-center gap-1">
                 <button
                   type="button"
                   disabled={safeModalPage <= 1}

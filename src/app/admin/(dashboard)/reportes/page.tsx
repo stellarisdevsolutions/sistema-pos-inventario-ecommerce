@@ -265,7 +265,7 @@ export default function ReportesPage() {
       {/* =========================================================================
           1. HEADER CON SELECTOR DE FECHA Y ACCIONES DE EXPORTACIÓN
           ========================================================================= */}
-      <div className="admin-page-header flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-admin-card-border">
+      <div className="admin-page-header flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2 border-b border-admin-card-border">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="admin-page-title">Ventas del día</h1>
@@ -539,7 +539,7 @@ export default function ReportesPage() {
           ========================================================================= */}
       <div className="space-y-4">
         {/* Navegación entre pestañas */}
-        <div className="admin-segments">
+        <div className="admin-segments max-sm:grid! max-sm:w-full max-sm:grid-cols-2 max-sm:items-stretch! max-sm:[&_button]:min-h-11 max-sm:[&_button]:px-2! max-sm:[&_button]:text-left max-sm:[&_svg]:shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab("resumen")}

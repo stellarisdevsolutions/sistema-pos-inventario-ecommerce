@@ -14,11 +14,32 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
+
+const ITEMS_PER_PAGE = 18;
+
+function getPageNumbers(
+  current: number,
+  total: number,
+): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
 
 interface CatalogoClientProps {
   initialProducts: StoreProduct[];
@@ -59,7 +80,6 @@ export function CatalogoClient({
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [priceRange, setPriceRange] = useState<PriceRangeKey>("all");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
-  const [selectedColorHex, setSelectedColorHex] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<
     "recent" | "price-asc" | "price-desc" | "name-asc"
   >("recent");
@@ -67,7 +87,12 @@ export function CatalogoClient({
 
   const { favorites } = useCart();
 
-  // Marcas y colores reales extraídos dinámicamente de los productos publicados
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => c.count > 0),
+    [categories],
+  );
+
+  // Marcas reales extraídas dinámicamente de los productos publicados
   const availableBrands = useMemo(() => {
     const map = new Map<string, string>();
     for (const p of initialProducts) {
@@ -78,19 +103,6 @@ export function CatalogoClient({
     return [...map.entries()]
       .map(([slug, name]) => ({ slug, name }))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [initialProducts]);
-
-  const availableColors = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const p of initialProducts) {
-      for (const sw of p.colorSwatches ?? []) {
-        const key = sw.hex.toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, sw.name);
-        }
-      }
-    }
-    return [...map.entries()].map(([hex, name]) => ({ hex, name }));
   }, [initialProducts]);
 
   const updateUrlParam = (updates: {
@@ -147,11 +159,6 @@ export function CatalogoClient({
         ].some((term) => term?.toLowerCase().includes(query));
         const options = (p.catalogOptions ?? []).filter((option) => {
           if (onlyFavs && !favorites.includes(option.id)) return false;
-          if (
-            selectedColorHex &&
-            !option.colors.includes(selectedColorHex.toLowerCase())
-          )
-            return false;
           if (onlyInStock && option.stock <= 0) return false;
           if (priceRange === "under-250" && option.price > 250) return false;
           if (
@@ -195,7 +202,6 @@ export function CatalogoClient({
     initialProducts,
     selectedCategory,
     selectedBrand,
-    selectedColorHex,
     onlyInStock,
     priceRange,
     searchQuery,
@@ -204,12 +210,48 @@ export function CatalogoClient({
     favorites,
   ]);
 
+  const filterSignature = `${selectedCategory}|${urlQuery}|${onlyFavs}|${selectedBrand}|${priceRange}|${onlyInStock}|${searchQuery}|${sortBy}`;
+  const [pageState, setPageState] = useState<{ sig: string; page: number }>({
+    sig: filterSignature,
+    page: 1,
+  });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / ITEMS_PER_PAGE),
+  );
+  const currentPage =
+    pageState.sig === filterSignature
+      ? Math.min(Math.max(1, pageState.page), totalPages)
+      : 1;
+
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredProducts, currentPage]);
+
+  const startItem =
+    filteredProducts.length === 0
+      ? 0
+      : (currentPage - 1) * ITEMS_PER_PAGE + 1;
+  const endItem = Math.min(
+    currentPage * ITEMS_PER_PAGE,
+    filteredProducts.length,
+  );
+
+  const goToPage = (nextPage: number) => {
+    const safePage = Math.min(Math.max(1, nextPage), totalPages);
+    setPageState({ sig: filterSignature, page: safePage });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   const handleResetFilters = () => {
     setLocalSearch({ base: "", value: "" });
     setOnlyInStock(false);
     setPriceRange("all");
     setSelectedBrand("all");
-    setSelectedColorHex(null);
     router.replace("/catalogo", { scroll: false });
   };
 
@@ -228,7 +270,6 @@ export function CatalogoClient({
     (onlyInStock ? 1 : 0) +
     (priceRange !== "all" ? 1 : 0) +
     (selectedBrand !== "all" ? 1 : 0) +
-    (selectedColorHex ? 1 : 0) +
     (searchQuery.trim() ? 1 : 0) +
     (onlyFavs ? 1 : 0);
 
@@ -236,81 +277,75 @@ export function CatalogoClient({
 
   const renderSidebarSections = () => (
     <div className="divide-y divide-store-border">
-      {/* Disponibilidad */}
-      <div className="pb-5">
-        <button
-          type="button"
-          onClick={() => setOnlyInStock(!onlyInStock)}
-          className="w-full flex items-center justify-between py-1 text-sm font-medium text-store-ink cursor-pointer"
-        >
-          <span>Solo en stock</span>
-          <span
-            aria-hidden="true"
-            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-              onlyInStock ? "bg-store-primary" : "bg-store-border"
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 rounded-full bg-store-bg transition-transform duration-150 ease-out ${
-                onlyInStock ? "translate-x-4" : "translate-x-0.5"
-              }`}
-            />
+      {/* 1. Categorías (solo si existen categorías con productos) */}
+      {visibleCategories.length > 0 && (
+        <div className="pb-4 space-y-2.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-store-muted block">
+            Categorías
           </span>
-        </button>
-      </div>
+          <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("todos")}
+              className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                selectedCategory === "todos"
+                  ? "bg-store-surface text-store-ink font-semibold"
+                  : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
+              }`}
+            >
+              <span>Todas</span>
+              <span className="text-[11px] opacity-70 tabular-nums">
+                {initialProducts.length}
+              </span>
+            </button>
 
-      {/* Rango de precio */}
-      <div className="py-5 space-y-2.5">
-        <span className="text-xs font-semibold text-store-ink block">
-          Rango de precio
-        </span>
-        <div className="space-y-1">
-          {PRICE_RANGES.map((range) => {
-            const active = priceRange === range.key;
-            return (
-              <button
-                key={range.key}
-                type="button"
-                onClick={() => {
-                  setPriceRange(range.key);
-                }}
-                className={`w-full flex items-center justify-between py-1.5 text-xs transition-colors cursor-pointer ${
-                  active
-                    ? "text-store-ink font-semibold"
-                    : "text-store-muted hover:text-store-ink"
-                }`}
-              >
-                <span>{range.label}</span>
-                {active && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-store-primary shrink-0" />
-                )}
-              </button>
-            );
-          })}
+            {visibleCategories.map((cat) => {
+              const isSelected =
+                selectedCategory === cat.slug ||
+                selectedCategory.toLowerCase() === cat.name.toLowerCase();
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.slug)}
+                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-store-surface text-store-ink font-semibold"
+                      : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
+                  }`}
+                >
+                  <span className="truncate pr-2">{cat.name}</span>
+                  <span className="text-[11px] opacity-70 tabular-nums shrink-0">
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Marcas (solo si existen en los productos reales) */}
+      {/* 2. Marcas (solo si existen en los productos reales) */}
       {availableBrands.length > 0 && (
-        <div className="py-5 space-y-2.5">
-          <span className="text-xs font-semibold text-store-ink block">
+        <div className={`${visibleCategories.length > 0 ? "py-4" : "pb-4"} space-y-2.5`}>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-store-muted block">
             Marcas
           </span>
-          <div className="space-y-1">
+          <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
             <button
               type="button"
               onClick={() => {
                 setSelectedBrand("all");
               }}
-              className={`w-full flex items-center justify-between py-1.5 text-xs transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
                 selectedBrand === "all"
-                  ? "text-store-ink font-semibold"
-                  : "text-store-muted hover:text-store-ink"
+                  ? "bg-store-surface text-store-ink font-semibold"
+                  : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
               }`}
             >
               <span>Todas las marcas</span>
               {selectedBrand === "all" && (
-                <span className="h-1.5 w-1.5 rounded-full bg-store-primary shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-store-ink shrink-0" />
               )}
             </button>
 
@@ -323,15 +358,15 @@ export function CatalogoClient({
                   onClick={() => {
                     setSelectedBrand(b.slug);
                   }}
-                  className={`w-full flex items-center justify-between py-1.5 text-xs transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
                     active
-                      ? "text-store-ink font-semibold"
-                      : "text-store-muted hover:text-store-ink"
+                      ? "bg-store-surface text-store-ink font-semibold"
+                      : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
                   }`}
                 >
                   <span className="truncate pr-2">{b.name}</span>
                   {active && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-store-primary shrink-0" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-store-ink shrink-0" />
                   )}
                 </button>
               );
@@ -340,45 +375,72 @@ export function CatalogoClient({
         </div>
       )}
 
-      {/* Colores (solo si existen variantes de color reales) */}
-      {availableColors.length > 0 && (
-        <div className="py-5 space-y-3">
-          <span className="text-xs font-semibold text-store-ink block">
-            Color
-          </span>
-          <div className="flex flex-wrap gap-2.5">
-            {availableColors.map((c) => {
-              const active =
-                selectedColorHex?.toLowerCase() === c.hex.toLowerCase();
-              return (
-                <button
-                  key={c.hex}
-                  type="button"
-                  title={c.name}
-                  aria-label={`Filtrar por color ${c.name}`}
-                  aria-pressed={active}
-                  onClick={() => {
-                    setSelectedColorHex(active ? null : c.hex);
-                  }}
-                  className={`h-7 w-7 rounded-full border border-black/15 transition-transform duration-150 cursor-pointer ${
-                    active
-                      ? "ring-2 ring-offset-2 ring-store-ink scale-105"
-                      : "hover:scale-105"
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                />
-              );
-            })}
-          </div>
+      {/* 3. Rango de precio */}
+      <div
+        className={`${
+          visibleCategories.length > 0 || availableBrands.length > 0
+            ? "py-4"
+            : "pb-4"
+        } space-y-2.5`}
+      >
+        <span className="text-[11px] font-bold uppercase tracking-wider text-store-muted block">
+          Precio
+        </span>
+        <div className="space-y-1">
+          {PRICE_RANGES.map((range) => {
+            const active = priceRange === range.key;
+            return (
+              <button
+                key={range.key}
+                type="button"
+                onClick={() => {
+                  setPriceRange(range.key);
+                }}
+                className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                  active
+                    ? "bg-store-surface text-store-ink font-semibold"
+                    : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
+                }`}
+              >
+                <span>{range.label}</span>
+                {active && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-store-ink shrink-0" />
+                )}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
+
+      {/* 4. Disponibilidad */}
+      <div className="py-4">
+        <button
+          type="button"
+          onClick={() => setOnlyInStock(!onlyInStock)}
+          className="w-full flex items-center justify-between py-1 text-sm font-medium text-store-ink cursor-pointer"
+        >
+          <span>Solo en stock</span>
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+              onlyInStock ? "bg-store-ink" : "bg-store-border"
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 rounded-full bg-store-bg shadow-2xs transition-transform duration-150 ease-out ${
+                onlyInStock ? "translate-x-4" : "translate-x-0.5"
+              }`}
+            />
+          </span>
+        </button>
+      </div>
 
       {hasActiveFilters && (
-        <div className="pt-5">
+        <div className="pt-4">
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-xs font-medium text-store-primary hover:underline cursor-pointer"
+            className="text-xs font-semibold text-store-ink hover:underline cursor-pointer"
           >
             Restablecer filtros
           </button>
@@ -388,188 +450,170 @@ export function CatalogoClient({
   );
 
   return (
-    <div className="min-h-screen bg-store-bg text-store-ink font-store flex flex-col pb-20 md:pb-0 selection:bg-store-primary selection:text-store-on-primary">
+    <div className="min-h-screen bg-store-surface/65 text-store-ink font-store flex flex-col pb-24 md:pb-0 selection:bg-store-primary selection:text-store-on-primary">
       <StoreHeader categories={categories} activeCategory={selectedCategory} />
 
-      {/* Cabecera editorial limpia */}
-      <div className="max-w-[1320px] w-full mx-auto px-4 sm:px-6 pt-7 pb-6">
-        <nav
-          aria-label="Migas de pan"
-          className="flex items-center gap-1.5 text-xs text-store-muted mb-3"
-        >
-          <Link href="/" className="hover:text-store-ink transition-colors">
-            Inicio
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <Link
-            href="/catalogo"
-            className="hover:text-store-ink transition-colors"
+      {/* Cabecera curva petróleo conectada al header */}
+      <div className="store-catalog-banner text-white rounded-b-[28px] md:rounded-none shadow-sm">
+        <div className="max-w-[1320px] w-full mx-auto px-4 sm:px-6 pt-3 pb-5 sm:py-6">
+          <nav
+            aria-label="Migas de pan"
+            className="flex items-center gap-1.5 text-xs text-white/60 mb-2 overflow-x-auto whitespace-nowrap no-scrollbar"
           >
-            Catálogo
-          </Link>
-          {selectedCategory !== "todos" && (
-            <>
-              <ChevronRight className="h-3.5 w-3.5" />
-              <span className="text-store-ink font-medium">
-                {selectedCategoryName}
-              </span>
-            </>
-          )}
-        </nav>
-
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-store-ink">
-            {onlyFavs
-              ? "Lista de deseos"
-              : urlQuery
-                ? `Resultados para “${urlQuery}”`
-                : selectedCategoryName}
-          </h1>
-          <p className="text-sm text-store-muted tabular-nums">
-            {filteredProducts.length}{" "}
-            {filteredProducts.length === 1 ? "producto" : "productos"}
-          </p>
-        </div>
-
-        {/* Cinta horizontal de categorías */}
-        {categories.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-5">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("todos")}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                selectedCategory === "todos"
-                  ? "bg-store-primary text-store-on-primary"
-                  : "bg-store-surface text-store-ink hover:bg-store-surface-hover"
-              }`}
+            <Link href="/" className="hover:text-white transition-colors">
+              Inicio
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+            <Link
+              href="/catalogo"
+              className="hover:text-white transition-colors"
             >
-              Todas{" "}
-              <span className="opacity-75 ml-1 tabular-nums">
-                {initialProducts.length}
-              </span>
-            </button>
+              Catálogo
+            </Link>
+            {selectedCategory !== "todos" && (
+              <>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                <span className="text-white font-medium">
+                  {selectedCategoryName}
+                </span>
+              </>
+            )}
+          </nav>
 
-            {categories.map((cat) => {
-              const isSelected =
-                selectedCategory === cat.slug ||
-                selectedCategory.toLowerCase() === cat.name.toLowerCase();
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <h1 className="min-w-0 wrap-anywhere text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+              {onlyFavs
+                ? "Lista de deseos"
+                : urlQuery
+                  ? `Resultados para “${urlQuery}”`
+                  : selectedCategoryName}
+            </h1>
 
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.slug)}
-                  className={`rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-store-primary text-store-on-primary"
-                      : "bg-store-surface text-store-ink hover:bg-store-surface-hover"
-                  }`}
-                >
-                  {cat.name}{" "}
-                  <span className="opacity-75 ml-1 tabular-nums">
-                    {cat.count}
+            <div className="flex min-w-0 items-center gap-2.5 md:w-[min(45%,23rem)] md:shrink-0">
+              {/* Buscador dentro de la cabecera en desktop */}
+              <div className="hidden md:block relative min-w-0 flex-1">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-store-muted pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar en el catálogo..."
+                  aria-label="Buscar en el catálogo"
+                  className="w-full h-11 rounded-full bg-white text-store-ink placeholder:text-store-muted pl-10 pr-11 text-sm font-medium shadow-xs focus:outline-hidden focus:ring-2 focus:ring-store-primary/60"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-0 top-0 size-11 rounded-full flex items-center justify-center text-store-muted hover:text-store-ink cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              {/* Buscador de la cabecera en móvil */}
+              <div className="relative flex-1 min-w-0 md:hidden">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-store-muted pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar productos o marca..."
+                  aria-label="Buscar en el catálogo"
+                  className="w-full h-11 rounded-full bg-white text-store-ink placeholder:text-store-muted pl-10 pr-11 text-base shadow-xs focus:outline-hidden focus:ring-2 focus:ring-store-primary/60"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-0 top-0 size-11 rounded-full flex items-center justify-center text-store-muted hover:text-store-ink cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(true)}
+                aria-label="Abrir filtros"
+                className="h-11 w-11 rounded-full bg-white text-store-ink shadow-xs flex items-center justify-center relative shrink-0 active:scale-95 transition-transform cursor-pointer lg:hidden"
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                {activeFilterCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-store-primary text-store-on-primary text-[10px] font-extrabold h-5 min-w-5 px-1 rounded-full flex items-center justify-center tabular-nums ring-2 ring-store-ink">
+                    {activeFilterCount}
                   </span>
-                </button>
-              );
-            })}
+                )}
+              </button>
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Barra de herramientas */}
-      <div className="bg-store-bg border-y border-store-border">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden inline-flex items-center gap-2 bg-store-surface hover:bg-store-surface-hover px-3.5 h-9 rounded-lg text-xs font-semibold text-store-ink transition-colors cursor-pointer shrink-0"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filtros</span>
-              {activeFilterCount > 0 && (
-                <span className="bg-store-primary text-store-on-primary text-[10px] font-semibold h-4 min-w-4 px-1 rounded-full flex items-center justify-center tabular-nums">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
+      {/* Barra superior con contador de productos + ordenamiento */}
+      <div className="max-w-[1320px] w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-5 flex items-center justify-between gap-3">
+        <p className="text-xs sm:text-sm font-medium text-store-muted tabular-nums">
+          <span className="font-bold text-store-ink">
+            {filteredProducts.length}
+          </span>{" "}
+          {filteredProducts.length === 1 ? "producto" : "productos"}
+        </p>
 
-            <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-store-muted pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar en el catálogo..."
-                aria-label="Buscar en el catálogo"
-                className="w-full h-9 rounded-lg bg-store-surface border border-transparent focus:bg-store-bg focus:border-store-ink focus:outline-hidden pl-9 pr-8 text-xs text-store-ink placeholder:text-store-muted transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  aria-label="Limpiar búsqueda"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-store-muted hover:text-store-ink cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <label
-              htmlFor="catalog-sort"
-              className="text-xs text-store-muted hidden sm:inline"
+        <div className="flex items-center gap-2 shrink-0">
+          <label
+            htmlFor="catalog-sort"
+            className="text-xs font-medium text-store-muted hidden sm:inline"
+          >
+            Ordenar por
+          </label>
+          <div className="relative inline-flex items-center">
+            <select
+              id="catalog-sort"
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(
+                  e.target.value as
+                    | "recent"
+                    | "price-asc"
+                    | "price-desc"
+                    | "name-asc",
+                )
+              }
+              className="appearance-none bg-white border border-store-border hover:border-store-ink/40 text-store-ink text-xs font-semibold rounded-full h-11 pl-3.5 pr-8 shadow-2xs focus:outline-hidden focus:border-store-ink cursor-pointer"
             >
-              Ordenar por
-            </label>
-            <div className="relative inline-flex items-center">
-              <select
-                id="catalog-sort"
-                value={sortBy}
-                onChange={(e) =>
-                  setSortBy(
-                    e.target.value as
-                      | "recent"
-                      | "price-asc"
-                      | "price-desc"
-                      | "name-asc",
-                  )
-                }
-                className="appearance-none bg-store-surface border border-store-border/60 hover:border-store-border text-store-ink text-xs font-medium rounded-lg h-9 pl-3.5 pr-8 focus:outline-hidden focus:border-store-ink cursor-pointer"
-              >
-                <option value="recent">Más recientes</option>
-                <option value="price-asc">Menor precio</option>
-                <option value="price-desc">Mayor precio</option>
-                <option value="name-asc">Nombre A - Z</option>
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="h-3.5 w-3.5 text-store-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
-              />
-            </div>
+              <option value="recent">Más recientes</option>
+              <option value="price-asc">Menor precio</option>
+              <option value="price-desc">Mayor precio</option>
+              <option value="name-asc">Nombre A - Z</option>
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="h-3.5 w-3.5 text-store-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+            />
           </div>
         </div>
       </div>
 
       {/* Layout principal de 2 columnas */}
-      <div className="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-8 flex-1">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           {/* Sidebar desktop */}
-          <aside className="hidden lg:block lg:col-span-3 sticky top-40">
+          <aside className="hidden lg:block lg:col-span-3 sticky top-32 rounded-3xl border border-store-border/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-5">
             {renderSidebarSections()}
           </aside>
 
           {/* Zona de productos */}
-          <main className="lg:col-span-9 space-y-6">
+          <main className="min-w-0 lg:col-span-9 space-y-5">
             {hasActiveFilters && (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-1">
                 {onlyFavs && (
                   <button
                     type="button"
                     onClick={() => updateUrlParam({ favs: null })}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-store-surface hover:bg-store-border px-3 py-1.5 text-xs font-medium text-store-ink transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>Favoritos</span>
                     <X className="h-3 w-3 text-store-muted" />
@@ -579,7 +623,7 @@ export function CatalogoClient({
                   <button
                     type="button"
                     onClick={() => setSelectedCategory("todos")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-store-surface hover:bg-store-border px-3 py-1.5 text-xs font-medium text-store-ink transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>{selectedCategoryName}</span>
                     <X className="h-3 w-3 text-store-muted" />
@@ -589,7 +633,7 @@ export function CatalogoClient({
                   <button
                     type="button"
                     onClick={() => setPriceRange("all")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-store-surface hover:bg-store-border px-3 py-1.5 text-xs font-medium text-store-ink transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>
                       {PRICE_RANGES.find((r) => r.key === priceRange)?.label}
@@ -601,7 +645,7 @@ export function CatalogoClient({
                   <button
                     type="button"
                     onClick={() => setSelectedBrand("all")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-store-surface hover:bg-store-border px-3 py-1.5 text-xs font-medium text-store-ink transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>
                       {availableBrands.find((b) => b.slug === selectedBrand)
@@ -610,31 +654,11 @@ export function CatalogoClient({
                     <X className="h-3 w-3 text-store-muted" />
                   </button>
                 )}
-                {selectedColorHex && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedColorHex(null)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-store-surface hover:bg-store-border px-3 py-1.5 text-xs font-medium text-store-ink transition-colors cursor-pointer"
-                  >
-                    <span
-                      className="h-2.5 w-2.5 rounded-full border border-black/15"
-                      style={{ backgroundColor: selectedColorHex }}
-                    />
-                    <span>
-                      {availableColors.find(
-                        (c) =>
-                          c.hex.toLowerCase() ===
-                          selectedColorHex.toLowerCase(),
-                      )?.name ?? "Color"}
-                    </span>
-                    <X className="h-3 w-3 text-store-muted" />
-                  </button>
-                )}
                 {onlyInStock && (
                   <button
                     type="button"
                     onClick={() => setOnlyInStock(false)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-store-surface hover:bg-store-border px-3 py-1.5 text-xs font-medium text-store-ink transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>Solo en stock</span>
                     <X className="h-3 w-3 text-store-muted" />
@@ -644,7 +668,7 @@ export function CatalogoClient({
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-store-surface hover:bg-store-border px-3 py-1.5 text-xs font-medium text-store-ink transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>&ldquo;{searchQuery}&rdquo;</span>
                     <X className="h-3 w-3 text-store-muted" />
@@ -654,7 +678,7 @@ export function CatalogoClient({
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="text-xs font-medium text-store-primary hover:underline ml-1 cursor-pointer"
+                  className="text-xs font-bold text-store-ink hover:underline ml-1 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Limpiar todo
                 </button>
@@ -662,73 +686,154 @@ export function CatalogoClient({
             )}
 
             {filteredProducts.length === 0 ? (
-              <div className="bg-store-surface rounded-2xl p-12 text-center space-y-4">
-                <p className="font-semibold text-base text-store-ink">
-                  No encontramos productos con esos criterios
-                </p>
-                <p className="text-xs text-store-muted max-w-sm mx-auto leading-relaxed">
-                  Prueba limpiando la búsqueda o seleccionando otra categoría
-                  para ver el inventario disponible.
-                </p>
+              <div className="rounded-3xl border border-store-border/80 bg-white px-6 py-14 text-center space-y-4 shadow-[0_2px_12px_rgba(12,70,81,0.04)]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-store-surface border border-store-border text-store-muted">
+                  <Search className="h-5 w-5" />
+                </div>
+                <div className="space-y-1.5">
+                  <p className="font-bold text-base text-store-ink">
+                    No encontramos productos con esos criterios
+                  </p>
+                  <p className="text-xs text-store-muted max-w-sm mx-auto leading-relaxed">
+                    Prueba limpiando la búsqueda o seleccionando otra categoría
+                    para ver el inventario disponible.
+                  </p>
+                </div>
                 <Button
                   onClick={handleResetFilters}
-                  className="bg-store-primary hover:bg-store-primary-hover text-store-on-primary text-xs font-semibold rounded-lg px-6 h-10 cursor-pointer"
+                  className="bg-store-primary hover:bg-store-primary-hover text-store-on-primary text-xs font-extrabold rounded-full px-6 h-10 cursor-pointer"
                 >
                   Ver todo el catálogo
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
-                {filteredProducts.map((p) => (
-                  <StoreProductCard key={p.id} product={p} />
-                ))}
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+                  {paginatedProducts.map((p) => (
+                    <StoreProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+
+                {totalPages > 1 && (
+                  <div className="flex flex-col items-center gap-3 pt-4 border-t border-store-border/80">
+                    <p className="text-xs text-store-muted tabular-nums">
+                      Mostrando{" "}
+                      <span className="font-semibold text-store-ink">
+                        {startItem}–{endItem}
+                      </span>{" "}
+                      de{" "}
+                      <span className="font-semibold text-store-ink">
+                        {filteredProducts.length}
+                      </span>{" "}
+                      productos
+                    </p>
+
+                    <nav
+                      aria-label="Paginación del catálogo"
+                      className="flex flex-wrap items-center justify-center gap-1.5"
+                    >
+                      <button
+                        type="button"
+                        disabled={currentPage <= 1}
+                        onClick={() => goToPage(currentPage - 1)}
+                        aria-label="Página anterior"
+                        className="h-10 w-10 rounded-full bg-white border border-store-border text-store-ink hover:bg-store-surface flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+
+                      {getPageNumbers(currentPage, totalPages).map(
+                        (item, idx) =>
+                          item === "ellipsis" ? (
+                            <span
+                              key={`ellipsis-${idx}`}
+                              className="px-2 text-xs text-store-muted select-none"
+                            >
+                              …
+                            </span>
+                          ) : (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => goToPage(item)}
+                              aria-label={`Ir a página ${item}`}
+                              aria-current={
+                                item === currentPage ? "page" : undefined
+                              }
+                              className={`h-10 min-w-10 px-3 rounded-full text-xs tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
+                                item === currentPage
+                                  ? "bg-store-ink text-white font-bold shadow-xs"
+                                  : "bg-white border border-store-border text-store-ink hover:bg-store-surface font-semibold"
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          ),
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={currentPage >= totalPages}
+                        onClick={() => goToPage(currentPage + 1)}
+                        aria-label="Página siguiente"
+                        className="h-10 w-10 rounded-full bg-white border border-store-border text-store-ink hover:bg-store-surface flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </nav>
+                  </div>
+                )}
               </div>
             )}
           </main>
         </div>
       </div>
 
-      {/* Drawer móvil de filtros */}
+      {/* Bottom sheet móvil de filtros */}
       <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <SheetContent
+          side="bottom"
           showCloseButton={false}
-          className="font-store bg-store-bg text-store-ink p-5 justify-between overflow-y-auto"
+          className="font-store bg-store-bg text-store-ink rounded-t-[28px] p-0 max-h-[85dvh] flex flex-col gap-0 border-t border-store-border"
         >
-          <div>
-            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-store-border">
-              <SheetTitle>Filtros</SheetTitle>
+          <div className="w-10 h-1 rounded-full bg-store-border mx-auto mt-3 mb-1 shrink-0" />
+          <div className="flex items-center justify-between px-5 py-3 border-b border-store-border shrink-0">
+            <SheetTitle className="text-base font-bold text-store-ink">
+              Filtros
+            </SheetTitle>
+            <div className="flex items-center gap-3">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-xs font-semibold text-store-ink hover:underline cursor-pointer"
+                >
+                  Limpiar
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Cerrar filtros"
-                className="h-8 w-8 rounded-full text-store-muted hover:text-store-ink hover:bg-store-surface flex items-center justify-center"
+                className="h-11 w-11 rounded-full text-store-muted hover:text-store-ink hover:bg-store-surface flex items-center justify-center cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
             {renderSidebarSections()}
           </div>
 
-          <div className="pt-4 mt-6 border-t border-store-border space-y-2">
+          <div className="px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-store-border bg-store-bg shrink-0">
             <Button
               onClick={() => setMobileFiltersOpen(false)}
-              className="w-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary font-medium text-xs rounded-full h-11 cursor-pointer"
+              className="w-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary font-extrabold text-sm rounded-xl h-12 cursor-pointer"
             >
               Mostrar {filteredProducts.length}{" "}
               {filteredProducts.length === 1 ? "producto" : "productos"}
             </Button>
-            {hasActiveFilters && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  handleResetFilters();
-                  setMobileFiltersOpen(false);
-                }}
-                className="w-full text-store-ink border-store-border text-xs font-medium rounded-full h-10 cursor-pointer"
-              >
-                Restablecer filtros
-              </Button>
-            )}
           </div>
         </SheetContent>
       </Sheet>
