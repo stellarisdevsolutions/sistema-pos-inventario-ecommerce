@@ -9,8 +9,8 @@
   --store-ink-base: #0c4651; /* 30% Verde Petróleo Oscuro: nav, títulos, bloques */
   --store-ink-deep-base: #08343d; /* Variante petróleo más oscura: footer, tarjetas y bordes */
   --store-ink-soft-base: #145c6a; /* Variante petróleo media: barra superior y degradados */
-  --store-accent: #e6ff2a; /* 10% Lima Eléctrico: CTA, buscar, badges, logo */
-  --store-accent-hover: #d8f219; /* 10% Acento hover */
+  --store-accent: #a3d95b; /* 10% Pistacho suave: CTA, buscar, badges, logo */
+  --store-accent-hover: #8ec645; /* 10% Acento hover */
   --store-on-accent: #08343d; /* Contraste oscuro sobre el color de acento */
 
   /* 2. TOKENS DERIVADOS AUTOMÁTICOS DE LA TIENDA (no editar) */
