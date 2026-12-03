@@ -37,12 +37,12 @@ function safeRevalidatePath(path: string) {
 
 function revalidateSalesPaths() {
   for (const path of [
-    "/admin/ventas",
-    "/admin/inventario",
-    "/admin",
-    "/admin/cajas",
-    "/admin/reportes",
-    "/admin/analitica",
+    "/portal/ventas",
+    "/portal/inventario",
+    "/portal",
+    "/portal/cajas",
+    "/portal/reportes",
+    "/portal/analitica",
     "/catalogo",
     "/",
   ]) {

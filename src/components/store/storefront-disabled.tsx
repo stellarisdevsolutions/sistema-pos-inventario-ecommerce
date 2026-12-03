@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Globe, Mail, MapPin, MessageCircle, Phone, Store } from "lucide-react";
+import { normalizeWhatsappNumber } from "@/lib/phone";
 import type { StoreSettings } from "@/lib/store-settings";
 
 export function StorefrontDisabled({ settings }: { settings: StoreSettings }) {
   const cleanPhone = settings.storePhone.trim();
-  const cleanWhatsapp = settings.storeWhatsapp.replace(/\D/g, "");
+  const cleanWhatsapp = normalizeWhatsappNumber(settings.storeWhatsapp);
   const cleanEmail = settings.storeEmail.trim();
   const cleanAddress = settings.storeAddress.trim();
 

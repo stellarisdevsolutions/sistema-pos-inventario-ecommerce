@@ -24,13 +24,13 @@ function safeRevalidatePath(path: string) {
 
 function revalidatePurchasePaths() {
   for (const path of [
-    "/admin/compras",
-    "/admin/informe-compras",
-    "/admin/analitica",
-    "/admin/inventario",
-    "/admin/proveedores",
-    "/admin",
-    "/admin/ventas",
+    "/portal/compras",
+    "/portal/informe-compras",
+    "/portal/analitica",
+    "/portal/inventario",
+    "/portal/proveedores",
+    "/portal",
+    "/portal/ventas",
     "/catalogo",
     "/",
   ]) {

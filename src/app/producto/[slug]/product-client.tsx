@@ -11,6 +11,7 @@ import { StoreProductCard } from "@/components/store/product-card";
 import { useCart } from "@/context/cart-context";
 import { useStoreSettings } from "@/context/store-settings-context";
 import { formatCurrency } from "@/lib/currency";
+import { normalizeWhatsappNumber } from "@/lib/phone";
 import {
   ChevronLeft,
   ChevronRight,
@@ -41,7 +42,7 @@ export function ProductDetailClient({
   categories = [],
 }: ProductClientProps) {
   const { settings } = useStoreSettings();
-  const whatsappNumber = settings.storeWhatsapp.replace(/\D/g, "");
+  const whatsappNumber = normalizeWhatsappNumber(settings.storeWhatsapp);
   const [variantId, setVariantId] = useState(initialProduct.id);
   const product =
     variants.find((variant) => variant.id === variantId) ?? initialProduct;
@@ -281,13 +282,9 @@ export function ProductDetailClient({
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success("Enlace copiado al portapapeles", {
-        description: "Puedes compartirlo por WhatsApp o redes sociales.",
-      });
+      toast.success("Enlace copiado");
     } catch {
-      toast.info("Copia el enlace desde tu navegador", {
-        description: shareUrl,
-      });
+      toast.info("Copia el enlace desde el navegador");
     }
   };
 
@@ -520,14 +517,14 @@ export function ProductDetailClient({
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-2 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-xs min-w-0 flex-wrap">
+                  <div className="flex items-center gap-2 text-sm min-w-0 flex-wrap">
                     <Link
                       href={
                         product.category
                           ? `/catalogo?cat=${product.category.slug}`
                           : "/catalogo"
                       }
-                      className="max-w-full rounded-full bg-store-primary-tint px-2.5 py-0.5 font-bold text-store-ink hover:underline truncate"
+                      className="max-w-full rounded-full bg-store-primary-tint px-3 py-0.5 font-bold text-store-ink hover:underline truncate"
                     >
                       {product.category ? product.category.name : "Catálogo"}
                     </Link>
@@ -558,7 +555,7 @@ export function ProductDetailClient({
               </div>
 
               {product.description && (
-                <p className="wrap-anywhere text-sm text-store-muted whitespace-pre-line leading-relaxed">
+                <p className="wrap-anywhere text-[15px] sm:text-base text-store-muted whitespace-pre-line leading-relaxed">
                   {product.description}
                 </p>
               )}
@@ -569,12 +566,12 @@ export function ProductDetailClient({
                   <span className="text-3xl font-extrabold text-store-ink tabular-nums block leading-none">
                     {formatCurrency(product.price)}
                   </span>
-                  <p className="text-[11px] text-store-muted mt-1">
+                  <p className="text-xs text-store-muted mt-1.5">
                     Precio por unidad
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-2 rounded-full bg-store-surface border border-store-border/60 px-3 py-1.5 text-xs">
+                <div className="inline-flex items-center gap-2 rounded-full bg-store-surface border border-store-border/60 px-3.5 py-1.5 text-sm">
                   <span
                     aria-hidden="true"
                     className={`h-2 w-2 rounded-full shrink-0 ${
@@ -608,7 +605,7 @@ export function ProductDetailClient({
 
                   return (
                     <fieldset key={dim.name} className="min-w-0 space-y-2.5">
-                      <legend className="text-xs font-medium text-store-muted">
+                      <legend className="text-sm font-medium text-store-muted">
                         {dim.name}:{" "}
                         <span className="text-store-ink font-semibold">
                           {currentVal}
@@ -650,7 +647,7 @@ export function ProductDetailClient({
                               onClick={() =>
                                 handleSelectAttribute(dim.name, opt.value)
                               }
-                              className={`max-w-full flex-wrap wrap-anywhere rounded-xl min-h-11 min-w-12 px-3.5 border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                              className={`max-w-full flex-wrap wrap-anywhere rounded-xl min-h-11 min-w-12 px-3.5 border text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                                 selected
                                   ? "bg-store-ink border-store-ink text-white font-bold shadow-2xs"
                                   : "bg-white border-store-border text-store-ink hover:border-store-ink"
@@ -658,7 +655,7 @@ export function ProductDetailClient({
                             >
                               <span>{opt.value}</span>
                               {!opt.available && (
-                                <span className="text-[11px] opacity-75">
+                                <span className="text-xs opacity-75">
                                   (Agotado)
                                 </span>
                               )}
@@ -672,7 +669,7 @@ export function ProductDetailClient({
               </div>
             ) : variants.length > 0 ? (
               <fieldset className="min-w-0 space-y-2.5 pt-4 border-t border-store-border">
-                <legend className="text-xs font-medium text-store-muted">
+                <legend className="text-sm font-medium text-store-muted">
                   {product.variantSelector || "Opción"}:{" "}
                   <span className="text-store-ink font-semibold">
                     {product.variant}
@@ -710,7 +707,7 @@ export function ProductDetailClient({
                         key={option.id}
                         type="button"
                         aria-pressed={selected}
-                        className={`max-w-full flex-wrap wrap-anywhere rounded-xl min-h-11 px-3.5 border text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                        className={`max-w-full flex-wrap wrap-anywhere rounded-xl min-h-11 px-3.5 border text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
                           selected
                             ? "bg-store-ink border-store-ink text-white font-bold shadow-2xs"
                             : "bg-white border-store-border text-store-ink hover:border-store-ink"
@@ -719,7 +716,7 @@ export function ProductDetailClient({
                       >
                         <span>{option.variant}</span>
                         {option.stock === 0 && (
-                          <span className="text-[11px] opacity-75">
+                          <span className="text-xs opacity-75">
                             (Agotado)
                           </span>
                         )}
@@ -733,7 +730,7 @@ export function ProductDetailClient({
             {/* Cantidad + Subtotal */}
             <div className="pt-4 border-t border-store-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
               <div className="flex items-center gap-2.5">
-                <span className="text-xs font-medium text-store-muted">
+                <span className="text-sm font-medium text-store-muted">
                   Cantidad
                 </span>
                 <div className="inline-flex items-center rounded-full bg-store-surface">
@@ -747,7 +744,7 @@ export function ProductDetailClient({
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="px-2 font-semibold text-sm text-store-ink tabular-nums select-none">
+                  <span className="px-2 font-semibold text-base text-store-ink tabular-nums select-none">
                     {quantity}
                   </span>
                   <button
@@ -766,10 +763,10 @@ export function ProductDetailClient({
               </div>
 
               <div className="ml-auto text-right">
-                <span className="text-[11px] text-store-muted block">
+                <span className="text-xs text-store-muted block">
                   Subtotal
                 </span>
-                <span className="text-base font-bold text-store-ink tabular-nums">
+                <span className="text-lg font-bold text-store-ink tabular-nums">
                   {totalBs}
                 </span>
               </div>
@@ -811,10 +808,10 @@ export function ProductDetailClient({
           <section className="space-y-5 pt-8 md:pt-10 border-t border-store-border">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-store-ink">
+                <h2 className="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-store-ink">
                   También te puede interesar
                 </h2>
-                <p className="text-xs text-store-muted mt-1">
+                <p className="text-sm text-store-muted mt-1">
                   {product.category
                     ? `Más opciones en ${product.category.name}.`
                     : "Productos similares seleccionados para ti."}
@@ -847,7 +844,7 @@ export function ProductDetailClient({
                       ? `/catalogo?cat=${product.category.slug}`
                       : "/catalogo"
                   }
-                  className="text-xs font-bold text-store-ink hover:underline ml-1"
+                  className="text-sm font-bold text-store-ink hover:underline ml-1"
                 >
                   Ver más →
                 </Link>
@@ -856,12 +853,12 @@ export function ProductDetailClient({
 
             <div
               ref={relatedSliderRef}
-              className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-stretch gap-3 sm:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 scroll-smooth"
+              className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-stretch gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 scroll-smooth"
             >
               {relatedProducts.map((p) => (
                 <div
                   key={p.id}
-                  className="w-[62vw] max-w-[230px] sm:w-[240px] lg:w-[calc((100%-3.75rem)/4)] shrink-0 snap-start"
+                  className="w-[45vw] min-w-[152px] max-w-[178px] sm:w-[196px] md:w-[208px] lg:w-[216px] shrink-0 snap-start"
                 >
                   <StoreProductCard product={p} />
                 </div>
@@ -890,7 +887,7 @@ export function ProductDetailClient({
           type="button"
           disabled={!inStock}
           onClick={handleAddToCart}
-          className="min-w-0 flex-1 min-h-11 rounded-2xl bg-store-ink hover:bg-store-ink-soft text-white font-bold text-xs px-2 sm:px-3 flex items-center justify-center gap-1.5 text-center shadow-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
+          className="min-w-0 flex-1 min-h-11 rounded-2xl bg-store-ink hover:bg-store-ink-soft text-white font-bold text-sm px-2.5 sm:px-3 flex items-center justify-center gap-1.5 text-center shadow-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
         >
           <ShoppingCart className="hidden h-4 w-4 shrink-0 min-[380px]:block" />
           <span>
@@ -903,7 +900,7 @@ export function ProductDetailClient({
             href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-11 rounded-2xl bg-store-primary hover:bg-store-primary-hover text-store-on-primary font-extrabold text-xs px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 shadow-sm shrink-0 transition-colors active:scale-[0.99]"
+            className="h-11 rounded-2xl bg-store-primary hover:bg-store-primary-hover text-store-on-primary font-extrabold text-sm px-3 sm:px-3.5 flex items-center justify-center gap-1.5 shadow-sm shrink-0 transition-colors active:scale-[0.99]"
           >
             <MessageCircle className="h-4 w-4 shrink-0" />
             <span>WhatsApp</span>

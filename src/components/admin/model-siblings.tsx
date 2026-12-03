@@ -108,7 +108,7 @@ export function ModelSiblings({
             {row.id !== product.id && (
               <Link
                 className={buttonVariants({ size: "sm", variant: "outline" })}
-                href={`/admin/inventario/${row.id}/editar`}
+                href={`/portal/inventario/${row.id}/editar`}
               >
                 Editar
               </Link>
@@ -117,7 +117,7 @@ export function ModelSiblings({
               product={row}
               name={row.variant ?? product.name}
               onChange={(deleted) => {
-                if (deleted && row.id === product.id) router.replace("/admin/inventario");
+                if (deleted && row.id === product.id) router.replace("/portal/inventario");
                 else onChanged();
               }}
             />

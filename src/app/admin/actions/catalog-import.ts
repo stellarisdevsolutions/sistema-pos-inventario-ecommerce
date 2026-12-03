@@ -76,7 +76,7 @@ export async function importCatalogAction(form: FormData, confirm = false): Prom
     }
 
     const result = await db.execute(createCatalogProductsQuery(entries.map(({ entry }) => entry), actor.id));
-    for (const path of ["/admin/inventario", "/admin/ventas", "/admin/compras/nueva", "/catalogo", "/"]) {
+    for (const path of ["/portal/inventario", "/portal/ventas", "/portal/compras/nueva", "/catalogo", "/"]) {
       safeRevalidatePath(path);
     }
     return { success: true, count: result.rows.length };

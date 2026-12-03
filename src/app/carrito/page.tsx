@@ -6,9 +6,9 @@ export default function CarritoPage() {
   return (
     <StorefrontGate>
       <StorePage>
-        <h1 className="store-title mb-8">Tu carrito</h1>
-        <div className="max-w-3xl overflow-hidden border border-store-border rounded-xl">
-          <CartContents />
+        <h1 className="store-title mb-6 sm:mb-8">Tu carrito</h1>
+        <div className="max-w-3xl overflow-hidden bg-white border border-store-border/80 rounded-3xl shadow-[0_2px_12px_rgba(12,70,81,0.04)]">
+          <CartContents variant="page" />
         </div>
       </StorePage>
     </StorefrontGate>

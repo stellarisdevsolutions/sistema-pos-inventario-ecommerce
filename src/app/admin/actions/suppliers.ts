@@ -169,9 +169,9 @@ export async function createSupplierAction(
       })
       .returning();
 
-    safeRevalidatePath("/admin/proveedores");
-    safeRevalidatePath("/admin/inventario");
-    safeRevalidatePath("/admin/inventario/nuevo");
+    safeRevalidatePath("/portal/proveedores");
+    safeRevalidatePath("/portal/inventario");
+    safeRevalidatePath("/portal/inventario/nuevo");
 
     return { success: true, data: created };
   } catch (error) {
@@ -214,9 +214,9 @@ export async function updateSupplierAction(
       .where(eq(schema.suppliers.id, id))
       .returning();
 
-    safeRevalidatePath("/admin/proveedores");
-    safeRevalidatePath("/admin/inventario");
-    safeRevalidatePath("/admin/inventario/nuevo");
+    safeRevalidatePath("/portal/proveedores");
+    safeRevalidatePath("/portal/inventario");
+    safeRevalidatePath("/portal/inventario/nuevo");
 
     return { success: true, data: updated };
   } catch (error) {
@@ -241,8 +241,8 @@ export async function toggleSupplierActiveAction(
       .where(eq(schema.suppliers.id, id))
       .returning();
 
-    safeRevalidatePath("/admin/proveedores");
-    safeRevalidatePath("/admin/inventario");
+    safeRevalidatePath("/portal/proveedores");
+    safeRevalidatePath("/portal/inventario");
 
     return { success: true, data: updated };
   } catch (error) {
@@ -277,8 +277,8 @@ export async function deleteSupplierAction(
       db.delete(schema.suppliers).where(eq(schema.suppliers.id, id)),
     ]);
 
-    safeRevalidatePath("/admin/proveedores");
-    safeRevalidatePath("/admin/inventario");
+    safeRevalidatePath("/portal/proveedores");
+    safeRevalidatePath("/portal/inventario");
 
     return { success: true };
   } catch (error) {

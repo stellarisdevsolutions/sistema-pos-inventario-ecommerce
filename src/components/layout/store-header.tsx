@@ -24,6 +24,25 @@ export function StoreHeader(
   const { settings } = useStoreSettings();
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
+  const isCatalogPage = pathname === "/catalogo";
+  const showMobileSearch = mobileSearchOpen && !isCatalogPage;
+
+  function handleMobileSearchClick() {
+    if (isCatalogPage) {
+      setMobileSearchOpen(false);
+      const input = document.getElementById(
+        "catalog-mobile-search",
+      ) as HTMLInputElement | null;
+      if (input) {
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+        input.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    setMobileSearchOpen((prev) => !prev);
+  }
+
   return (
     <header className="sticky top-0 z-40 bg-store-ink-soft text-white shadow-sm">
       <div className="store-width h-14 md:h-[68px] flex items-center justify-between gap-2 sm:gap-3">
@@ -65,12 +84,12 @@ export function StoreHeader(
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => setMobileSearchOpen((prev) => !prev)}
-            aria-label={mobileSearchOpen ? "Cerrar búsqueda" : "Buscar productos"}
-            aria-expanded={mobileSearchOpen}
+            onClick={handleMobileSearchClick}
+            aria-label={showMobileSearch ? "Cerrar búsqueda" : "Buscar productos"}
+            aria-expanded={showMobileSearch}
             className="md:hidden size-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
           >
-            {mobileSearchOpen ? <X size={18} /> : <Search size={18} />}
+            {showMobileSearch ? <X size={18} /> : <Search size={18} />}
           </button>
 
           <Link
@@ -101,7 +120,7 @@ export function StoreHeader(
         </div>
       </div>
 
-      {mobileSearchOpen && (
+      {showMobileSearch && (
         <div className="md:hidden bg-store-ink-soft px-4 pb-3">
           <form
             action="/catalogo"

@@ -52,7 +52,7 @@ function safeRevalidatePath(path: string) {
 }
 
 function revalidateCashRegisterPaths() {
-  for (const path of ["/admin/ajustes", "/admin/cajas", "/admin/ventas", "/admin", "/admin/reportes"]) {
+  for (const path of ["/portal/ajustes", "/portal/cajas", "/portal/ventas", "/portal", "/portal/reportes"]) {
     safeRevalidatePath(path);
   }
 }
@@ -537,9 +537,9 @@ export async function openShiftAction(input: OpenShiftInput): Promise<{
       return { success: false, error: "La caja o el operador no están habilitados." };
     }
 
-    safeRevalidatePath("/admin/cajas");
-    safeRevalidatePath("/admin/ventas");
-    safeRevalidatePath("/admin");
+    safeRevalidatePath("/portal/cajas");
+    safeRevalidatePath("/portal/ventas");
+    safeRevalidatePath("/portal");
 
     return { success: true, data: newShift };
   } catch (error) {
@@ -569,8 +569,8 @@ export async function submitCashCountAction(input: SubmitCashCountInput) {
       return { success: false, error: "Solo puedes enviar una vez el conteo de tu turno abierto." };
     }
 
-    safeRevalidatePath("/admin/cajas");
-    safeRevalidatePath("/admin/ventas");
+    safeRevalidatePath("/portal/cajas");
+    safeRevalidatePath("/portal/ventas");
     return { success: true };
   } catch (error) {
     return { success: false, error: adminActionError(error, "Error al guardar el conteo físico.") };
@@ -598,9 +598,9 @@ export async function requestCashRecountAction(input: RequestCashRecountInput) {
       };
     }
 
-    safeRevalidatePath("/admin/cajas");
-    safeRevalidatePath("/admin/ventas");
-    safeRevalidatePath("/admin");
+    safeRevalidatePath("/portal/cajas");
+    safeRevalidatePath("/portal/ventas");
+    safeRevalidatePath("/portal");
     return { success: true };
   } catch (error) {
     return { success: false, error: adminActionError(error, "Error al solicitar el reconteo.") };
@@ -713,10 +713,10 @@ export async function closeShiftAction(input: CloseShiftInput) {
       }
     }
 
-    safeRevalidatePath("/admin/cajas");
-    safeRevalidatePath("/admin/ventas");
-    safeRevalidatePath("/admin");
-    safeRevalidatePath("/admin/reportes");
+    safeRevalidatePath("/portal/cajas");
+    safeRevalidatePath("/portal/ventas");
+    safeRevalidatePath("/portal");
+    safeRevalidatePath("/portal/reportes");
     return { success: true };
   } catch (error) {
     return { success: false, error: adminActionError(error, "Error al aprobar el cierre.") };

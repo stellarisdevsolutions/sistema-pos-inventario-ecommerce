@@ -10,6 +10,7 @@ import { StoreCartSheet } from "@/components/layout/store-cart-sheet";
 import { StoreProductCard } from "@/components/store/product-card";
 import { StoreProduct, StoreCategory } from "@/app/actions/store";
 import { useCart } from "@/context/cart-context";
+import { CURRENCY_SYMBOL } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -50,9 +51,9 @@ type PriceRangeKey = "all" | "under-250" | "250-1000" | "over-1000";
 
 const PRICE_RANGES: { key: PriceRangeKey; label: string }[] = [
   { key: "all", label: "Cualquier precio" },
-  { key: "under-250", label: "Hasta Bs 250" },
-  { key: "250-1000", label: "Bs 250 a Bs 1.000" },
-  { key: "over-1000", label: "Más de Bs 1.000" },
+  { key: "under-250", label: `Hasta ${CURRENCY_SYMBOL} 250` },
+  { key: "250-1000", label: `${CURRENCY_SYMBOL} 250 a ${CURRENCY_SYMBOL} 1.000` },
+  { key: "over-1000", label: `Más de ${CURRENCY_SYMBOL} 1.000` },
 ];
 
 export function CatalogoClient({
@@ -280,21 +281,21 @@ export function CatalogoClient({
       {/* 1. Categorías (solo si existen categorías con productos) */}
       {visibleCategories.length > 0 && (
         <div className="pb-4 space-y-2.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-store-muted block">
+          <span className="text-xs font-bold uppercase tracking-wider text-store-muted block">
             Categorías
           </span>
           <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
             <button
               type="button"
               onClick={() => setSelectedCategory("todos")}
-              className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors cursor-pointer ${
                 selectedCategory === "todos"
                   ? "bg-store-surface text-store-ink font-semibold"
                   : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
               }`}
             >
               <span>Todas</span>
-              <span className="text-[11px] opacity-70 tabular-nums">
+              <span className="text-xs opacity-75 tabular-nums">
                 {initialProducts.length}
               </span>
             </button>
@@ -308,14 +309,14 @@ export function CatalogoClient({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.slug)}
-                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors cursor-pointer ${
                     isSelected
                       ? "bg-store-surface text-store-ink font-semibold"
                       : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
                   }`}
                 >
                   <span className="truncate pr-2">{cat.name}</span>
-                  <span className="text-[11px] opacity-70 tabular-nums shrink-0">
+                  <span className="text-xs opacity-75 tabular-nums shrink-0">
                     {cat.count}
                   </span>
                 </button>
@@ -328,7 +329,7 @@ export function CatalogoClient({
       {/* 2. Marcas (solo si existen en los productos reales) */}
       {availableBrands.length > 0 && (
         <div className={`${visibleCategories.length > 0 ? "py-4" : "pb-4"} space-y-2.5`}>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-store-muted block">
+          <span className="text-xs font-bold uppercase tracking-wider text-store-muted block">
             Marcas
           </span>
           <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
@@ -337,7 +338,7 @@ export function CatalogoClient({
               onClick={() => {
                 setSelectedBrand("all");
               }}
-              className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors cursor-pointer ${
                 selectedBrand === "all"
                   ? "bg-store-surface text-store-ink font-semibold"
                   : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
@@ -358,7 +359,7 @@ export function CatalogoClient({
                   onClick={() => {
                     setSelectedBrand(b.slug);
                   }}
-                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors cursor-pointer ${
                     active
                       ? "bg-store-surface text-store-ink font-semibold"
                       : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
@@ -383,7 +384,7 @@ export function CatalogoClient({
             : "pb-4"
         } space-y-2.5`}
       >
-        <span className="text-[11px] font-bold uppercase tracking-wider text-store-muted block">
+        <span className="text-xs font-bold uppercase tracking-wider text-store-muted block">
           Precio
         </span>
         <div className="space-y-1">
@@ -396,7 +397,7 @@ export function CatalogoClient({
                 onClick={() => {
                   setPriceRange(range.key);
                 }}
-                className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors cursor-pointer ${
                   active
                     ? "bg-store-surface text-store-ink font-semibold"
                     : "text-store-muted hover:text-store-ink hover:bg-store-surface/50"
@@ -440,7 +441,7 @@ export function CatalogoClient({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-xs font-semibold text-store-ink hover:underline cursor-pointer"
+            className="text-sm font-semibold text-store-ink hover:underline cursor-pointer"
           >
             Restablecer filtros
           </button>
@@ -516,6 +517,7 @@ export function CatalogoClient({
               <div className="relative flex-1 min-w-0 md:hidden">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-store-muted pointer-events-none" />
                 <input
+                  id="catalog-mobile-search"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -555,7 +557,7 @@ export function CatalogoClient({
 
       {/* Barra superior con contador de productos + ordenamiento */}
       <div className="max-w-[1320px] w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-5 flex items-center justify-between gap-3">
-        <p className="text-xs sm:text-sm font-medium text-store-muted tabular-nums">
+        <p className="text-sm font-medium text-store-muted tabular-nums">
           <span className="font-bold text-store-ink">
             {filteredProducts.length}
           </span>{" "}
@@ -565,7 +567,7 @@ export function CatalogoClient({
         <div className="flex items-center gap-2 shrink-0">
           <label
             htmlFor="catalog-sort"
-            className="text-xs font-medium text-store-muted hidden sm:inline"
+            className="text-sm font-medium text-store-muted hidden sm:inline"
           >
             Ordenar por
           </label>
@@ -582,7 +584,7 @@ export function CatalogoClient({
                     | "name-asc",
                 )
               }
-              className="appearance-none bg-white border border-store-border hover:border-store-ink/40 text-store-ink text-xs font-semibold rounded-full h-11 pl-3.5 pr-8 shadow-2xs focus:outline-hidden focus:border-store-ink cursor-pointer"
+              className="appearance-none bg-white border border-store-border hover:border-store-ink/40 text-store-ink text-sm font-semibold rounded-full h-11 pl-4 pr-9 shadow-2xs focus:outline-hidden focus:border-store-ink cursor-pointer"
             >
               <option value="recent">Más recientes</option>
               <option value="price-asc">Menor precio</option>
@@ -591,7 +593,7 @@ export function CatalogoClient({
             </select>
             <ChevronDown
               aria-hidden="true"
-              className="h-3.5 w-3.5 text-store-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+              className="h-4 w-4 text-store-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
             />
           </div>
         </div>
@@ -613,72 +615,72 @@ export function CatalogoClient({
                   <button
                     type="button"
                     onClick={() => updateUrlParam({ favs: null })}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3.5 py-1.5 text-sm font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>Favoritos</span>
-                    <X className="h-3 w-3 text-store-muted" />
+                    <X className="h-3.5 w-3.5 text-store-muted" />
                   </button>
                 )}
                 {selectedCategory !== "todos" && (
                   <button
                     type="button"
                     onClick={() => setSelectedCategory("todos")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3.5 py-1.5 text-sm font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>{selectedCategoryName}</span>
-                    <X className="h-3 w-3 text-store-muted" />
+                    <X className="h-3.5 w-3.5 text-store-muted" />
                   </button>
                 )}
                 {priceRange !== "all" && (
                   <button
                     type="button"
                     onClick={() => setPriceRange("all")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3.5 py-1.5 text-sm font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>
                       {PRICE_RANGES.find((r) => r.key === priceRange)?.label}
                     </span>
-                    <X className="h-3 w-3 text-store-muted" />
+                    <X className="h-3.5 w-3.5 text-store-muted" />
                   </button>
                 )}
                 {selectedBrand !== "all" && (
                   <button
                     type="button"
                     onClick={() => setSelectedBrand("all")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3.5 py-1.5 text-sm font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>
                       {availableBrands.find((b) => b.slug === selectedBrand)
                         ?.name ?? selectedBrand}
                     </span>
-                    <X className="h-3 w-3 text-store-muted" />
+                    <X className="h-3.5 w-3.5 text-store-muted" />
                   </button>
                 )}
                 {onlyInStock && (
                   <button
                     type="button"
                     onClick={() => setOnlyInStock(false)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3.5 py-1.5 text-sm font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>Solo en stock</span>
-                    <X className="h-3 w-3 text-store-muted" />
+                    <X className="h-3.5 w-3.5 text-store-muted" />
                   </button>
                 )}
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3 py-1.5 text-xs font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-store-border hover:bg-store-surface px-3.5 py-1.5 text-sm font-semibold text-store-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   >
                     <span>&ldquo;{searchQuery}&rdquo;</span>
-                    <X className="h-3 w-3 text-store-muted" />
+                    <X className="h-3.5 w-3.5 text-store-muted" />
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="text-xs font-bold text-store-ink hover:underline ml-1 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-sm font-bold text-store-ink hover:underline ml-1 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Limpiar todo
                 </button>
@@ -691,17 +693,17 @@ export function CatalogoClient({
                   <Search className="h-5 w-5" />
                 </div>
                 <div className="space-y-1.5">
-                  <p className="font-bold text-base text-store-ink">
+                  <p className="font-bold text-lg text-store-ink">
                     No encontramos productos con esos criterios
                   </p>
-                  <p className="text-xs text-store-muted max-w-sm mx-auto leading-relaxed">
+                  <p className="text-[15px] text-store-muted max-w-sm mx-auto leading-relaxed">
                     Prueba limpiando la búsqueda o seleccionando otra categoría
                     para ver el inventario disponible.
                   </p>
                 </div>
                 <Button
                   onClick={handleResetFilters}
-                  className="bg-store-primary hover:bg-store-primary-hover text-store-on-primary text-xs font-extrabold rounded-full px-6 h-10 cursor-pointer"
+                  className="bg-store-primary hover:bg-store-primary-hover text-store-on-primary text-sm font-extrabold rounded-full px-6 h-11 cursor-pointer"
                 >
                   Ver todo el catálogo
                 </Button>
@@ -716,7 +718,7 @@ export function CatalogoClient({
 
                 {totalPages > 1 && (
                   <div className="flex flex-col items-center gap-3 pt-4 border-t border-store-border/80">
-                    <p className="text-xs text-store-muted tabular-nums">
+                    <p className="text-sm text-store-muted tabular-nums">
                       Mostrando{" "}
                       <span className="font-semibold text-store-ink">
                         {startItem}–{endItem}
@@ -760,7 +762,7 @@ export function CatalogoClient({
                               aria-current={
                                 item === currentPage ? "page" : undefined
                               }
-                              className={`h-10 min-w-10 px-3 rounded-full text-xs tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
+                              className={`h-10 min-w-10 px-3 rounded-full text-sm tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
                                 item === currentPage
                                   ? "bg-store-ink text-white font-bold shadow-xs"
                                   : "bg-white border border-store-border text-store-ink hover:bg-store-surface font-semibold"
@@ -806,7 +808,7 @@ export function CatalogoClient({
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="text-xs font-semibold text-store-ink hover:underline cursor-pointer"
+                  className="text-sm font-semibold text-store-ink hover:underline cursor-pointer"
                 >
                   Limpiar
                 </button>

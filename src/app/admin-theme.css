@@ -1,47 +1,83 @@
-/* Cambia --admin-pigment para ajustar el acento en todo el panel. */
+/* =========================================================================
+   🎨 VARIABLES MAESTRAS DEL PANEL ADMIN (edita solo estas líneas)
+   Todo el modo claro, modo oscuro, sidebar, botones y tablas se calculan
+   automáticamente desde aquí mediante color-mix().
+   ========================================================================= */
 :root {
-  --admin-pigment: #7528e8;
-  --admin-ink: #201631;
-  --admin-on-solid: #fff;
-  --admin-brand: color-mix(in srgb, var(--admin-pigment) 92%, var(--admin-ink));
-  --admin-brand-hover: color-mix(in srgb, var(--admin-pigment) 78%, var(--admin-ink));
-  --admin-brand-light: color-mix(in srgb, var(--admin-pigment) 13%, var(--admin-card-bg));
-  --admin-brand-subtle: color-mix(in srgb, var(--admin-pigment) 6%, var(--admin-card-bg));
-  --admin-brand-text: var(--admin-brand);
+  --admin-pigment: #145c6a;      /* Petróleo interactivo de marca (botones, tabs activos, detalle) */
+  --admin-ink: #0c4651;          /* Verde Petróleo Oscuro primario (títulos, hover, bloques) */
+  --admin-ink-deep: #08343d;     /* Variante petróleo más oscura (sidebar, tablas oscuras, bordes) */
+  --admin-highlight: #e6ff2a;    /* Lima Eléctrico de marca (logo del panel y filete activo) */
+  --admin-surface-base: #f2f5f6; /* Fondo neutro frío del área de trabajo */
+  --admin-on-solid: #ffffff;     /* Texto sobre acento y superficies oscuras */
+
+  /* Tokens derivados automáticos — modo claro (no editar) */
+  --admin-brand: var(--admin-pigment);
+  --admin-brand-hover: var(--admin-ink);
+  --admin-brand-soft: color-mix(in srgb, var(--admin-pigment) 84%, var(--admin-on-solid));
+  --admin-brand-light: color-mix(in srgb, var(--admin-pigment) 12%, var(--admin-card-bg));
+  --admin-brand-subtle: color-mix(in srgb, var(--admin-pigment) 5%, var(--admin-card-bg));
+  --admin-brand-text: var(--admin-ink);
   --admin-accent: var(--admin-brand);
   --admin-accent-hover: var(--admin-brand-hover);
-  --admin-workspace-bg: #f7f6fa;
-  --admin-card-bg: #fff;
-  --admin-raised: #f7f5fa;
-  --admin-card-border: #e6e0ee;
-  --admin-text: #21182e;
-  --admin-secondary: #554a63;
-  --admin-muted: #6c6179;
-  --admin-sidebar-bg: color-mix(in srgb, var(--admin-ink) 92%, var(--admin-pigment));
-  --admin-sidebar-border: color-mix(in srgb, var(--admin-on-solid) 16%, transparent);
-  --admin-sidebar-text: color-mix(in srgb, var(--admin-on-solid) 86%, var(--admin-sidebar-bg));
-  --admin-sidebar-muted: color-mix(in srgb, var(--admin-on-solid) 66%, var(--admin-sidebar-bg));
-  --admin-sidebar-hover: color-mix(in srgb, var(--admin-on-solid) 10%, var(--admin-sidebar-bg));
-  --admin-inverse: #2d1e42;
-  --admin-inverse-border: #49395c;
-  --admin-inverse-muted: #c5b7d4;
-  --admin-success: #08795b;
-  --admin-warning: #9a520b;
-  --admin-danger: #b32349;
+
+  --admin-workspace-bg: var(--admin-surface-base);
+  --admin-card-bg: var(--admin-on-solid);
+  --admin-raised: color-mix(in srgb, var(--admin-ink) 4%, var(--admin-surface-base));
+  --admin-card-border: color-mix(in srgb, var(--admin-ink) 13%, var(--admin-on-solid));
+  --admin-text: color-mix(in srgb, var(--admin-ink) 62%, #000000);
+  --admin-secondary: color-mix(in srgb, var(--admin-ink) 74%, var(--admin-surface-base));
+  --admin-muted: color-mix(in srgb, var(--admin-ink) 56%, var(--admin-surface-base));
+
+  --admin-sidebar-bg: var(--admin-ink-deep);
+  --admin-surface-dark: var(--admin-ink-deep);
+  --admin-sidebar-border: color-mix(in srgb, var(--admin-pigment) 48%, transparent);
+  --admin-sidebar-text: color-mix(in srgb, var(--admin-on-solid) 88%, var(--admin-ink));
+  --admin-sidebar-muted: color-mix(in srgb, var(--admin-on-solid) 62%, var(--admin-ink));
+  --admin-sidebar-hover: color-mix(in srgb, var(--admin-pigment) 34%, var(--admin-ink-deep));
+
+  --admin-inverse: var(--admin-ink-deep);
+  --admin-inverse-border: color-mix(in srgb, var(--admin-on-solid) 16%, var(--admin-inverse));
+  --admin-inverse-muted: color-mix(in srgb, var(--admin-on-solid) 74%, var(--admin-inverse));
+
+  --admin-success: #0d7a5f;
+  --admin-warning: #a85c08;
+  --admin-danger: #c02847;
 }
 
 .dark {
-  --admin-workspace-bg: #130e1d;
-  --admin-card-bg: #21182d;
-  --admin-raised: #2a2037;
-  --admin-card-border: #3b3049;
-  --admin-text: #f7f1ff;
-  --admin-secondary: #ded2eb;
-  --admin-muted: #b5a7c4;
-  --admin-brand-text: color-mix(in srgb, var(--admin-pigment) 48%, var(--admin-on-solid));
-  --admin-success: #6be2b3;
-  --admin-warning: #ffc278;
-  --admin-danger: #ff98b4;
+  --admin-workspace-bg: color-mix(in srgb, var(--admin-ink-deep) 40%, #04090b);
+  --admin-card-bg: color-mix(in srgb, var(--admin-ink-deep) 74%, #050c0e);
+  --admin-raised: color-mix(in srgb, var(--admin-ink) 62%, #061216);
+  --admin-card-border: color-mix(in srgb, var(--admin-pigment) 34%, var(--admin-card-bg));
+  --admin-text: color-mix(in srgb, var(--admin-on-solid) 95%, var(--admin-pigment));
+  --admin-secondary: color-mix(in srgb, var(--admin-on-solid) 78%, var(--admin-ink));
+  --admin-muted: color-mix(in srgb, var(--admin-on-solid) 58%, var(--admin-ink));
+
+  --admin-sidebar-bg: color-mix(in srgb, var(--admin-ink-deep) 66%, #030709);
+  --admin-surface-dark: color-mix(in srgb, var(--admin-ink-deep) 60%, #030709);
+  --admin-sidebar-border: color-mix(in srgb, var(--admin-pigment) 28%, transparent);
+  --admin-sidebar-hover: color-mix(in srgb, var(--admin-pigment) 24%, var(--admin-sidebar-bg));
+
+  --admin-brand: color-mix(in srgb, var(--admin-pigment) 84%, var(--admin-on-solid));
+  --admin-brand-hover: color-mix(in srgb, var(--admin-pigment) 72%, var(--admin-on-solid));
+  --admin-brand-soft: color-mix(in srgb, var(--admin-pigment) 64%, var(--admin-on-solid));
+  --admin-brand-text: color-mix(in srgb, var(--admin-pigment) 52%, var(--admin-on-solid));
+  --admin-brand-light: color-mix(in srgb, var(--admin-pigment) 24%, var(--admin-card-bg));
+  --admin-brand-subtle: color-mix(in srgb, var(--admin-pigment) 12%, var(--admin-card-bg));
+
+  --admin-inverse: var(--admin-ink-deep);
+  --admin-inverse-border: color-mix(in srgb, var(--admin-pigment) 44%, var(--admin-inverse));
+  --admin-inverse-muted: color-mix(in srgb, var(--admin-on-solid) 72%, var(--admin-inverse));
+
+  --admin-success: #5ce1b0;
+  --admin-warning: #ffbe6b;
+  --admin-danger: #ff8ea8;
+}
+
+body:has(.admin-frame), body:has(.admin-login) {
+  background: var(--admin-workspace-bg);
+  color: var(--admin-text);
 }
 
 @layer components {
@@ -73,21 +109,51 @@
     height: 100dvh;
     min-height: 0;
     overflow-y: auto;
-    padding: 0 11px 11px;
+    overflow-x: hidden;
+    padding: 0 13px 11px;
     border-radius: 0;
     border-right: 1px solid var(--admin-card-border);
     background: var(--admin-sidebar-bg);
     color: var(--admin-sidebar-text);
+    transition: width 240ms var(--admin-ease-drawer);
+    will-change: width;
   }
-  .admin-rail[data-collapsed="true"] { width: 64px; }
-  .admin-rail-brand { display: flex; min-height: 64px; align-items: center; gap: 10px; padding: 0 3px; margin-bottom: 12px; border-bottom: 1px solid var(--admin-sidebar-border); color: var(--admin-on-solid); }
-  .admin-rail-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--admin-brand); color: var(--admin-on-solid); }
+  .admin-rail[data-collapsed="true"] { width: 76px; }
+  .admin-rail-brand {
+    display: flex; min-height: 64px; align-items: center; gap: 10px;
+    padding: 0 6px; margin-bottom: 12px;
+    border-bottom: 1px solid var(--admin-sidebar-border); color: var(--admin-on-solid);
+    overflow: hidden; white-space: nowrap;
+  }
+  .admin-rail-mark {
+    display: grid; place-items: center; width: 36px; height: 36px; flex: none;
+    border-radius: 10px; background: var(--admin-highlight); color: var(--admin-ink);
+    transition: transform 160ms var(--admin-ease-out);
+  }
+  .admin-rail-brand:hover .admin-rail-mark { transform: scale(1.04); }
   .admin-rail-group { display: grid; gap: 3px; margin-bottom: 14px; }
-  .admin-rail-label { margin: 0 9px 4px; color: var(--admin-sidebar-muted); font-size: 11px; font-weight: 600; }
-  .admin-rail-link { display: flex; gap: 9px; align-items: center; min-height: 39px; padding: 7px 9px; border-radius: 8px; font-size: 13px; }
+  .admin-rail-label {
+    margin: 0 16px 4px; max-height: 20px; overflow: hidden; white-space: nowrap;
+    color: var(--admin-sidebar-muted); font-size: 11px; font-weight: 600;
+    transition: opacity 160ms var(--admin-ease-out), max-height 220ms var(--admin-ease-drawer), margin-bottom 220ms var(--admin-ease-drawer);
+  }
+  .admin-rail[data-collapsed="true"] .admin-rail-label {
+    opacity: 0; max-height: 0; margin-bottom: 0; pointer-events: none;
+  }
+  .admin-rail-text {
+    transition: opacity 170ms var(--admin-ease-out), transform 220ms var(--admin-ease-drawer);
+  }
+  .admin-rail[data-collapsed="true"] .admin-rail-text {
+    opacity: 0; transform: translateX(-6px); pointer-events: none;
+  }
+  .admin-rail-link {
+    display: flex; gap: 10px; align-items: center; min-height: 39px; padding: 7px 16px;
+    border-radius: 8px; font-size: 13px; overflow: hidden; white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 180ms var(--admin-ease-out), transform 140ms var(--admin-ease-out);
+  }
   .admin-rail-link:hover { background: var(--admin-sidebar-hover); color: var(--admin-on-solid); }
-  .admin-rail-link[aria-current="page"] { background: var(--admin-brand); color: var(--admin-on-solid); font-weight: 600; }
-  .admin-rail[data-collapsed="true"] .admin-rail-link, .admin-rail[data-collapsed="true"] .admin-rail-brand { justify-content: center; }
+  .admin-rail-link:active { transform: scale(0.98); }
+  .admin-rail-link[aria-current="page"] { background: linear-gradient(115deg, var(--admin-brand) 0%, var(--admin-brand-hover) 100%); color: var(--admin-on-solid); font-weight: 600; box-shadow: inset 3px 0 0 var(--admin-highlight); }
   .admin-rail-store { padding-top: 9px; margin-top: auto; border-top: 1px solid var(--admin-sidebar-border); }
   .admin-header {
     position: sticky;
@@ -104,8 +170,14 @@
     border-radius: 0;
     background: var(--admin-card-bg);
   }
-  .admin-header-button { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 8px; min-height: 35px; min-width: 35px; padding: 0 8px; border: 1px solid var(--admin-card-border); border-radius: 8px; cursor: pointer; }
+  .admin-header-button {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 8px;
+    min-height: 35px; min-width: 35px; padding: 0 8px; border: 1px solid var(--admin-card-border);
+    border-radius: 8px; cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 140ms var(--admin-ease-out);
+  }
   .admin-header-button:hover { background: var(--admin-raised); }
+  .admin-header-button:active { transform: scale(0.96); }
   .admin-frame :focus-visible, .admin-drawer :focus-visible { outline: 2px solid var(--admin-brand-text); outline-offset: 2px; }
   .admin-page-header { min-width: 0; padding-bottom: 16px; border-bottom: 1px solid var(--admin-card-border); }
   .admin-page-title { color: var(--admin-text); font-size: clamp(1.4rem, 2vw, 1.9rem); font-weight: 650; letter-spacing: -.038em; line-height: 1.16; }
@@ -174,6 +246,8 @@
   --admin-panel-shadow: 0 5px 16px color-mix(in srgb, var(--admin-ink) 5%, transparent);
   --admin-gradient: linear-gradient(115deg, var(--admin-inverse) 12%, var(--admin-brand));
   --admin-contours: url('/panel-art/contours.svg');
+  --admin-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --admin-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .admin-main {
@@ -187,9 +261,24 @@
 .admin-header { min-height: 64px; border-radius: 0; }
 .admin-header-button[aria-label="Buscar módulos"] { border-radius: 99px; background: var(--admin-raised); }
 .admin-rail { border-radius: 0; }
+.admin-rail[data-collapsed="true"] {
+  width: 76px;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+.admin-rail[data-collapsed="true"]::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
 .admin-rail-label { letter-spacing: .085em; text-transform: uppercase; font-size: .66rem; }
 .admin-rail-link { min-height: 42px; border-radius: 12px; }
-.admin-rail-link[aria-current="page"], .admin-rail-mark { background: var(--admin-gradient); }
+.admin-rail-link[aria-current="page"] {
+  background: linear-gradient(115deg, var(--admin-brand) 0%, var(--admin-brand-hover) 100%);
+  color: var(--admin-on-solid);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--admin-highlight);
+}
 .admin-rail-store .admin-rail-link {
   background: var(--admin-sidebar-hover) var(--admin-contours) right / auto 100% no-repeat;
   border: 1px solid var(--admin-sidebar-border);
@@ -273,8 +362,10 @@
   display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
   min-height: 32px; padding: 5px 12px; border-radius: 12px; font-size: .77rem;
   color: var(--admin-secondary); font-weight: 550;
+  transition: background-color 160ms var(--admin-ease-out), color 150ms ease, transform 130ms var(--admin-ease-out);
 }
 .admin-segment:hover { background: var(--admin-brand-subtle); }
+.admin-segment:active { transform: scale(0.97); }
 .admin-segment[aria-pressed="true"] { background: var(--admin-brand); color: var(--admin-on-solid); }
 .admin-segment[aria-pressed="true"] svg { color: inherit; }
 .admin-channel-mix {
@@ -285,29 +376,55 @@
 
 .ticket-book {
   container-type: inline-size; padding: 0 clamp(12px,1.5vw,24px) 20px;
-  border-radius: 24px; background: var(--admin-sidebar-bg); color: var(--admin-on-solid);
+  border-radius: 24px; background: var(--admin-surface-dark); color: var(--admin-on-solid);
+  border: 1px solid var(--admin-sidebar-border);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--admin-ink) 14%, transparent);
 }
 .ticket-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 62px; }
 .ticket-toolbar h2, .ticket-search, .ticket-actions button { display: flex; align-items: center; gap: 8px; }
 .ticket-toolbar h2 { font-weight: 600; font-size: .95rem; }
 .ticket-toolbar small { color: var(--admin-sidebar-muted); }
-.ticket-tabs { display: flex; align-self: start; gap: 2px; padding: 0 7px 7px; background: var(--admin-workspace-bg); border-radius: 0 0 20px 20px; }
+.ticket-tabs { display: flex; align-self: start; gap: 4px; padding: 4px 8px 8px; background: var(--admin-workspace-bg); border-radius: 0 0 22px 22px; }
 .ticket-tabs button, .ticket-actions button { border-radius: 99px; padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: .78rem; }
-.ticket-tabs button { color: var(--admin-text); }
-.ticket-tabs button[aria-pressed=true] { background: var(--admin-brand); color: var(--admin-on-solid); }
+.ticket-tabs button { color: var(--admin-secondary); transition: background-color 150ms ease, color 150ms ease; }
+.ticket-tabs button[aria-pressed=true] {
+  background: var(--admin-brand); color: var(--admin-on-solid);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--admin-pigment) 30%, transparent);
+}
 .ticket-search { justify-self: end; min-width: 0; border-radius: 12px; padding: 8px 10px; background: var(--admin-sidebar-hover); }
 .ticket-search input { width: 10rem; min-width: 0; font-size: .8rem; }
 .ticket-search input::placeholder { color: var(--admin-sidebar-text); }
 .ticket-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.9fr); align-items: start; gap: 14px; }
-.ticket-index { display: grid; align-content: start; gap: 5px; max-height: 380px; overflow: auto; scrollbar-width: thin; }
-.ticket-index button { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; text-align: left; padding: 12px 9px; background: var(--admin-sidebar-hover); border-radius: 12px; cursor: pointer; font-size: .78rem; }
-.ticket-index button[aria-pressed=true] { background: var(--admin-brand); }
+.ticket-index { display: grid; align-content: start; gap: 6px; max-height: 380px; overflow: auto; scrollbar-width: thin; }
+.ticket-index button {
+  display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; text-align: left;
+  padding: 12px 10px; border-radius: 14px; cursor: pointer; font-size: .78rem;
+  background: color-mix(in srgb, var(--admin-on-solid) 6%, var(--admin-surface-dark));
+  border: 1px solid color-mix(in srgb, var(--admin-on-solid) 7%, transparent);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.ticket-index button:hover {
+  background: color-mix(in srgb, var(--admin-on-solid) 11%, var(--admin-surface-dark));
+}
+.ticket-index button[aria-pressed=true] {
+  background: linear-gradient(115deg, var(--admin-brand), var(--admin-brand-soft));
+  border-color: color-mix(in srgb, var(--admin-on-solid) 22%, transparent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--admin-pigment) 34%, transparent);
+}
 .ticket-avatar { display: grid; place-items: center; width: 31px; height: 31px; background: var(--admin-on-solid); color: var(--admin-ink); border-radius: 50%; font-size: .7rem; font-weight: 650; }
 .ticket-id, .ticket-parties > div { display: grid; gap: 3px; min-width: 0; }
-.ticket-status { font-size: .65rem; background: var(--admin-sidebar-hover); padding: 3px 6px; border-radius: 99px; }
+.ticket-index button .ticket-id small { color: var(--admin-sidebar-muted); }
+.ticket-index button[aria-pressed=true] .ticket-id small { color: color-mix(in srgb, var(--admin-on-solid) 84%, transparent); }
+.ticket-status { font-size: .65rem; background: var(--admin-sidebar-hover); padding: 3px 8px; border-radius: 99px; }
+.ticket-index button[aria-pressed=true] .ticket-status {
+  background: var(--admin-on-solid);
+  color: color-mix(in srgb, var(--admin-pigment) 85%, var(--admin-ink));
+  font-weight: 650;
+}
 .ticket-detail {
   display: grid; gap: 18px; padding: clamp(16px,1.6vw,26px); border-radius: 21px;
-  background: linear-gradient(125deg,color-mix(in srgb,var(--admin-brand) 66%,var(--admin-inverse)),var(--admin-brand-hover));
+  background: linear-gradient(135deg, var(--admin-ink) 0%, var(--admin-pigment) 100%);
+  border: 1px solid color-mix(in srgb, var(--admin-on-solid) 16%, transparent);
 }
 .ticket-detail small,.ticket-totals dt,.ticket-actions { font-size: .75rem; }
 .ticket-parties { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 15px; align-items: start; overflow-wrap: anywhere; }
@@ -315,25 +432,29 @@
 .ticket-products { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 264px; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
 .ticket-products li {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px;
-  background: color-mix(in srgb, var(--admin-sidebar-bg) 56%, transparent);
-  border: 1px solid color-mix(in srgb, var(--admin-on-solid) 15%, transparent);
+  background: color-mix(in srgb, var(--admin-on-solid) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-on-solid) 18%, transparent);
+  backdrop-filter: blur(6px);
   border-radius: 12px; font-size: .83rem;
 }
 .ticket-product-qty {
   display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px;
-  border-radius: 8px; background: color-mix(in srgb, var(--admin-on-solid) 12%, transparent);
+  border-radius: 8px; background: color-mix(in srgb, var(--admin-on-solid) 14%, transparent);
   font-size: .74rem; font-weight: 650; font-variant-numeric: tabular-nums; flex-shrink: 0;
 }
 .ticket-product-main { display: grid; gap: 3px; min-width: 0; flex: 1; }
 .ticket-product-name { font-weight: 600; color: var(--admin-on-solid); overflow-wrap: anywhere; line-height: 1.3; }
 .ticket-product-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .74rem; color: var(--admin-sidebar-text); }
-.ticket-product-tag { background: color-mix(in srgb, var(--admin-brand) 30%, transparent); color: var(--admin-on-solid); padding: 1px 6px; border-radius: 99px; font-size: .68rem; font-weight: 600; }
+.ticket-product-tag { background: color-mix(in srgb, var(--admin-ink) 32%, transparent); color: var(--admin-on-solid); padding: 1px 6px; border-radius: 99px; font-size: .68rem; font-weight: 600; }
 .ticket-product-subtotal { font-size: .98rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
 .ticket-totals dd { font-size: 1.12rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ticket-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; padding-top: 14px; border-top: 1px solid var(--admin-sidebar-border); }
+.ticket-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--admin-on-solid) 18%, transparent); }
 .ticket-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .ticket-actions span { margin-right: auto; }
-.ticket-actions button { background: var(--admin-on-solid); color: var(--admin-ink); }
+.ticket-actions button {
+  background: var(--admin-on-solid); color: var(--admin-ink); font-weight: 700;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--admin-ink) 18%, transparent);
+}
 .ticket-actions a,.ticket-empty :is(button,a) { text-decoration: underline; }
 .ticket-empty { padding: 32px 0; text-align: center; }
 @container (max-width: 890px) {
@@ -381,4 +502,41 @@
   .admin-drawer [data-slot="sheet-close"] { min-height: 44px; }
   .admin-drawer .admin-rail-brand { padding-inline-end: 46px; }
   .admin-drawer .admin-rail { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
+.admin-drawer {
+  transition-timing-function: var(--admin-ease-drawer);
+  transition-duration: 240ms;
+}
+
+.ticket-tabs button:active,
+.ticket-index button:active,
+.ticket-actions button:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-rail,
+  .admin-rail-mark,
+  .admin-rail-label,
+  .admin-rail-text,
+  .admin-rail-link,
+  .admin-header-button,
+  .admin-segment,
+  .admin-drawer,
+  .ticket-tabs button,
+  .ticket-index button,
+  .ticket-actions button {
+    transition: none !important;
+  }
+
+  .admin-rail-brand:hover .admin-rail-mark,
+  .admin-rail-link:active,
+  .admin-header-button:active,
+  .admin-segment:active,
+  .ticket-tabs button:active,
+  .ticket-index button:active,
+  .ticket-actions button:active {
+    transform: none !important;
+  }
 }

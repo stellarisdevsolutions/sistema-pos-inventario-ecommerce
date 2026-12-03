@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
@@ -6,6 +7,8 @@ import {
   normalizeStoreSettings,
   type StoreSettings,
 } from "@/lib/store-settings";
+
+export const STORE_SETTINGS_CACHE_TAG = "store-settings";
 
 /**
  * Lee la configuración global persistida en PostgreSQL (`id = 1`).
@@ -20,4 +23,14 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   } catch {
     return { ...DEFAULT_STORE_SETTINGS };
   }
+}
+
+/**
+ * Variante cacheada para el layout raíz y metadata; se invalida de inmediato al guardar ajustes.
+ */
+export async function getCachedStoreSettings(): Promise<StoreSettings> {
+  "use cache";
+  cacheTag(STORE_SETTINGS_CACHE_TAG);
+  cacheLife("hours");
+  return getStoreSettings();
 }

@@ -560,7 +560,7 @@ function ProductDetailSheetBody({
           </div>
 
           <Link
-            href={`/admin/inventario/${product.id}/editar`}
+            href={`/portal/inventario/${product.id}/editar`}
             className={cn(
               buttonVariants({ size: "sm" }),
               "h-9 px-4 rounded-xl text-xs font-semibold bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid gap-1.5 shrink-0"

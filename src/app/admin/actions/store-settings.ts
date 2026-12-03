@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { and, count, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
@@ -10,7 +10,10 @@ import {
   storeSettingsSchema,
   type StoreSettings,
 } from "@/lib/store-settings";
-import { getStoreSettings } from "@/lib/store-settings-server";
+import {
+  getStoreSettings,
+  STORE_SETTINGS_CACHE_TAG,
+} from "@/lib/store-settings-server";
 
 export async function getPublicStoreSettingsAction(): Promise<StoreSettings> {
   return getStoreSettings();
@@ -86,6 +89,7 @@ export async function updateStoreSettingsAction(input: StoreSettings): Promise<{
       });
 
     try {
+      updateTag(STORE_SETTINGS_CACHE_TAG);
       revalidatePath("/", "layout");
     } catch {
       // Ignorar fuera de contexto de request Next.js (tests/scripts)

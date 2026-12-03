@@ -128,32 +128,32 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: var(--admin-workspace-bg);
+  --foreground: var(--admin-text);
+  --card: var(--admin-card-bg);
+  --card-foreground: var(--admin-text);
+  --popover: var(--admin-card-bg);
+  --popover-foreground: var(--admin-text);
+  --primary: var(--admin-brand);
+  --primary-foreground: var(--admin-on-solid);
+  --secondary: var(--admin-raised);
+  --secondary-foreground: var(--admin-text);
+  --muted: var(--admin-raised);
+  --muted-foreground: var(--admin-muted);
+  --accent: var(--admin-raised);
+  --accent-foreground: var(--admin-text);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: var(--admin-card-border);
+  --input: var(--admin-card-border);
+  --ring: var(--admin-brand);
+  --sidebar: var(--admin-sidebar-bg);
+  --sidebar-foreground: var(--admin-text);
+  --sidebar-primary: var(--admin-brand);
+  --sidebar-primary-foreground: var(--admin-on-solid);
+  --sidebar-accent: var(--admin-raised);
+  --sidebar-accent-foreground: var(--admin-text);
+  --sidebar-border: var(--admin-sidebar-border);
+  --sidebar-ring: var(--admin-brand);
 }
 
 @layer base {
@@ -295,11 +295,21 @@
    🖨️ ESTILOS DE IMPRESIÓN TÉRMICA PARA TICKETS DE VENTA (80MM / 58MM)
    ========================================================================= */
 @media print {
+  @page {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+
+  html,
   body {
+    overflow: visible !important;
+    height: auto !important;
     background: #ffffff !important;
     color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   /* Ocultar todo en la página excepto el modal/recibo térmico */
@@ -312,17 +322,27 @@
   #thermal-refund-receipt,
   #thermal-refund-receipt *,
   #thermal-reporte-z,
-  #thermal-reporte-z * {
+  #thermal-reporte-z *,
+  #thermal-purchase-receipt,
+  #thermal-purchase-receipt * {
     visibility: visible;
   }
 
-  [data-slot="dialog-content"]:has(#thermal-receipt, #thermal-refund-receipt, #thermal-reporte-z) {
+  [data-slot="dialog-content"]:has(
+      #thermal-receipt,
+      #thermal-refund-receipt,
+      #thermal-reporte-z,
+      #thermal-purchase-receipt
+    ) {
     position: static !important;
     top: auto !important;
     left: auto !important;
     transform: none !important;
     width: auto !important;
     max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
@@ -330,9 +350,23 @@
     background: transparent !important;
   }
 
+  [data-slot="dialog-content"]:has(
+      #thermal-receipt,
+      #thermal-refund-receipt,
+      #thermal-reporte-z,
+      #thermal-purchase-receipt
+    )
+    .thermal-scroll-area {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
   #thermal-receipt,
   #thermal-refund-receipt,
-  #thermal-reporte-z {
+  #thermal-reporte-z,
+  #thermal-purchase-receipt {
     position: absolute;
     left: 0;
     right: 0;
@@ -343,5 +377,10 @@
     padding: 8px;
     background: #ffffff !important;
     color: #000000 !important;
+  }
+
+  .thermal-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

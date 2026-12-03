@@ -82,15 +82,15 @@ export async function loginAction(email: string, password: string): Promise<Logi
 
     await createSession(sessionUser);
 
-    let redirectTo = "/admin";
+    let redirectTo = "/portal";
     if (user.role === "cashier") {
-      redirectTo = "/admin/ventas";
+      redirectTo = "/portal/ventas";
     } else if (user.role === "warehouse") {
-      redirectTo = "/admin/inventario";
+      redirectTo = "/portal/inventario";
     }
 
     try {
-      revalidatePath("/admin", "layout");
+      revalidatePath("/portal", "layout");
     } catch {}
 
     return {
@@ -128,7 +128,7 @@ export async function logoutAction(): Promise<{ success: boolean }> {
   try {
     await destroySession();
     try {
-      revalidatePath("/admin", "layout");
+      revalidatePath("/portal", "layout");
     } catch {}
     return { success: true };
   } catch (error) {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CURRENCY_SYMBOL } from "@/lib/currency";
 
 /**
  * Convierte un texto a slug amigable para URLs (ej: "Reloj Watch X1 Pro" -> "reloj-watch-x1-pro")
@@ -85,7 +86,7 @@ const productFieldsSchema = z.object({
   // Precios en Bolivianos (Bs)
   price: z.coerce
     .number({ message: "El precio de venta debe ser un número válido." })
-    .min(0.01, "El precio de venta al público debe ser mayor a 0 Bs.").max(9999999999.99),
+    .min(0.01, `El precio de venta al público debe ser mayor a 0 ${CURRENCY_SYMBOL}.`).max(9999999999.99),
   costPrice: z.coerce
     .number({ message: "El costo unitario debe ser un número válido." })
     .min(0, "El costo de adquisición no puede ser negativo.").max(9999999999.99)

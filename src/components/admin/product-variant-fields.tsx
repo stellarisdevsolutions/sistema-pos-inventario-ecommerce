@@ -1538,6 +1538,9 @@ export function ProductVariantFields({
                           value={option.barcode}
                           maxLength={60}
                           onChange={(e) => setField("barcode", e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") e.preventDefault();
+                          }}
                           className="h-9 rounded-xl text-xs font-mono bg-admin-card-bg border-admin-card-border"
                         />
                       </div>

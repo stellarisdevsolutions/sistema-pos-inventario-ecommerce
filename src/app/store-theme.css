@@ -5,11 +5,13 @@
      (sin afectar el panel admin, que usa src/app/admin-theme.css).
      ======================================================== */
   --store-base: #ffffff; /* 60% Dominante: tarjetas limpias */
-  --store-surface-base: #f3f6f6; /* 60% Dominante: fondo suave y cajas de foto */
-  --store-ink-base: #0c4651; /* 30% Marca petróleo: header, banner, texto */
-  --store-accent: #e6ff2a; /* 10% Acento principal: CTA, buscar, badges */
+  --store-surface-base: #f2f5f6; /* 60% Dominante: fondo suave y cajas de foto */
+  --store-ink-base: #0c4651; /* 30% Verde Petróleo Oscuro: nav, títulos, bloques */
+  --store-ink-deep-base: #08343d; /* Variante petróleo más oscura: footer, tarjetas y bordes */
+  --store-ink-soft-base: #145c6a; /* Variante petróleo media: barra superior y degradados */
+  --store-accent: #e6ff2a; /* 10% Lima Eléctrico: CTA, buscar, badges, logo */
   --store-accent-hover: #d8f219; /* 10% Acento hover */
-  --store-on-accent: #0c4651; /* Contraste sobre el color de acento */
+  --store-on-accent: #08343d; /* Contraste oscuro sobre el color de acento */
 
   /* 2. TOKENS DERIVADOS AUTOMÁTICOS DE LA TIENDA (no editar) */
   --store-bg: var(--store-base);
@@ -25,8 +27,8 @@
     var(--store-base)
   );
   --store-ink: var(--store-ink-base);
-  --store-ink-deep: color-mix(in srgb, var(--store-ink-base) 74%, #000000);
-  --store-ink-soft: color-mix(in srgb, var(--store-ink-base) 86%, #ffffff);
+  --store-ink-deep: var(--store-ink-deep-base);
+  --store-ink-soft: var(--store-ink-soft-base);
   --store-on-ink: #ffffff;
   --store-on-ink-muted: color-mix(in srgb, #ffffff 72%, var(--store-ink-base));
   --store-muted: color-mix(

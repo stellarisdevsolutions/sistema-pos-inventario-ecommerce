@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { StorePage } from "@/components/store/store-page";
 import { StorefrontDisabled } from "@/components/store/storefront-disabled";
+import { normalizeWhatsappNumber } from "@/lib/phone";
 import {
   formatSocialLabel,
   normalizeHttpUrl,
@@ -46,7 +47,7 @@ async function NosotrosContent() {
   const hours = settings.storeHours.trim();
   const about = settings.storeAbout.trim();
   const mapsHref = normalizeHttpUrl(settings.storeMapsUrl);
-  const whatsapp = settings.storeWhatsapp.replace(/\D/g, "");
+  const whatsapp = normalizeWhatsappNumber(settings.storeWhatsapp);
   const socials = SOCIAL_META.map((item) => {
     const raw = settings[item.valueKey];
     const href = normalizeSocialUrl(raw, item.key);
@@ -69,7 +70,7 @@ async function NosotrosContent() {
             className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-store-primary/15 blur-3xl"
           />
           <div className="relative z-10 max-w-2xl space-y-4">
-            <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
+            <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
               Sobre nosotros
             </p>
 
@@ -77,7 +78,7 @@ async function NosotrosContent() {
               Conoce {settings.storeName}
             </h1>
 
-            <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+            <p className="text-[15px] sm:text-base text-white/85 leading-relaxed">
               Seleccionamos tecnología, audio y accesorios pensados para ofrecer
               calidad real, precios transparentes y atención cercana antes y
               después de cada compra.
@@ -86,14 +87,14 @@ async function NosotrosContent() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/catalogo"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 min-h-11 text-xs sm:text-sm font-extrabold shadow-md transition-transform active:scale-95"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 min-h-11 text-sm font-extrabold shadow-md transition-transform active:scale-95"
               >
                 <span>Explorar catálogo</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-5 min-h-11 text-xs sm:text-sm font-bold text-white transition-colors"
+                className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-5 min-h-11 text-sm font-bold text-white transition-colors"
               >
                 Ir a contacto
               </Link>
@@ -129,10 +130,10 @@ async function NosotrosContent() {
                 <span className="size-11 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center">
                   <Icon className="h-5 w-5" />
                 </span>
-                <h2 className="text-base font-extrabold text-store-ink">
+                <h2 className="text-base sm:text-lg font-extrabold text-store-ink">
                   {item.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-store-muted leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-store-muted leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -153,18 +154,18 @@ async function NosotrosContent() {
                 necesitas
               </h2>
               {about ? (
-                <p className="text-sm text-store-muted leading-relaxed whitespace-pre-line wrap-anywhere">
+                <p className="text-[15px] sm:text-base text-store-muted leading-relaxed whitespace-pre-line wrap-anywhere">
                   {about}
                 </p>
               ) : (
                 <>
-                  <p className="text-sm text-store-muted leading-relaxed">
+                  <p className="text-[15px] sm:text-base text-store-muted leading-relaxed">
                     En {settings.storeName} cuidamos cada detalle desde la selección
                     de productos hasta la entrega. Nuestro catálogo web está conectado
                     directamente con nuestro inventario para mostrarte opciones reales,
                     colores y variantes disponibles sin rodeos.
                   </p>
-                  <p className="text-sm text-store-muted leading-relaxed">
+                  <p className="text-[15px] sm:text-base text-store-muted leading-relaxed">
                     También puedes guardar tus favoritos en la lista de deseos para
                     compararlos cuando quieras y enviar tu consulta al instante.
                   </p>
@@ -179,10 +180,10 @@ async function NosotrosContent() {
                 Información de la tienda
               </h2>
 
-              <div className="space-y-3 text-xs sm:text-sm">
+              <div className="space-y-3 text-sm sm:text-[15px]">
                 {(address || mapsHref) && (
                   <div className="flex items-start gap-3 text-white/85">
-                    <MapPin className="h-4 w-4 text-store-primary shrink-0 mt-0.5" />
+                    <MapPin className="h-4 w-4 text-store-primary shrink-0 mt-1" />
                     <div className="min-w-0 space-y-1 wrap-anywhere">
                       {address && <span className="block">{address}</span>}
                       {mapsHref && (
@@ -190,10 +191,10 @@ async function NosotrosContent() {
                           href={mapsHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 text-xs font-bold text-store-primary hover:underline"
+                          className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 text-sm font-bold text-store-primary hover:underline"
                         >
                           <span>Ver en Google Maps</span>
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
                     </div>
@@ -201,7 +202,7 @@ async function NosotrosContent() {
                 )}
                 {hours && (
                   <div className="flex items-start gap-3 text-white/85">
-                    <Clock className="h-4 w-4 text-store-primary shrink-0 mt-0.5" />
+                    <Clock className="h-4 w-4 text-store-primary shrink-0 mt-1" />
                     <span>{hours}</span>
                   </div>
                 )}
@@ -235,12 +236,12 @@ async function NosotrosContent() {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 text-xs font-semibold text-white transition-colors"
+                        className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1.5 text-sm font-semibold text-white transition-colors"
                       >
                         <span>
                           {s.platform}: {s.handle}
                         </span>
-                        <ExternalLink className="h-3 w-3" />
+                        <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     ))}
                   </div>
@@ -251,7 +252,7 @@ async function NosotrosContent() {
                   !phone &&
                   !email &&
                   socials.length === 0 && (
-                    <p className="text-white/75">
+                    <p className="text-white/75 leading-relaxed">
                       Atención disponible a través de nuestra tienda en línea y
                       página de contacto.
                     </p>
@@ -266,7 +267,7 @@ async function NosotrosContent() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-xs sm:text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Escribir por WhatsApp</span>
@@ -274,7 +275,7 @@ async function NosotrosContent() {
             ) : (
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-xs sm:text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <span>Ver contacto</span>
                 <ArrowRight className="h-4 w-4" />

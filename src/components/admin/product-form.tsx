@@ -371,7 +371,7 @@ export function ProductForm({
           setSelectedBrandId(null);
           setSelectedSupplierId(null);
         }
-        router.push("/admin/inventario");
+        router.push("/portal/inventario");
         router.refresh();
         setTimeout(() => {
           isSubmittingRef.current = false;
@@ -524,7 +524,7 @@ export function ProductForm({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 admin-page-header">
         <div className="flex items-center gap-3 min-w-0">
           <Link
-            href="/admin/inventario"
+            href="/portal/inventario"
             aria-label="Volver al inventario"
             className="admin-return rounded-xl p-2 hover:bg-admin-raised transition-colors shrink-0"
           >
@@ -549,7 +549,7 @@ export function ProductForm({
 
         <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
           <Link
-            href="/admin/inventario"
+            href="/portal/inventario"
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
               "h-10 px-4 rounded-xl font-semibold text-xs border-admin-card-border bg-admin-card-bg text-admin-secondary hover:bg-admin-raised"
@@ -863,6 +863,9 @@ export function ProductForm({
                     value={barcode}
                     maxLength={60}
                     onChange={(e) => setBarcode(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.preventDefault();
+                    }}
                     className="h-10 rounded-xl text-xs font-mono bg-admin-card-bg border-admin-card-border"
                   />
                 </div>
@@ -1661,7 +1664,7 @@ export function ProductForm({
           ========================================================================= */}
       <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-admin-card-border">
         <Link
-          href="/admin/inventario"
+          href="/portal/inventario"
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
             "h-10 px-5 rounded-xl font-semibold text-xs border-admin-card-border bg-admin-card-bg text-admin-secondary hover:bg-admin-raised"

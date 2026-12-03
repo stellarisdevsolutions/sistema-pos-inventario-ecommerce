@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { SHOW_CARD_PAYMENT } from "@/lib/payment-methods";
 import {
+  COUNTRY_CODE,
+  COUNTRY_CODE_DIGITS,
+  normalizeWhatsappNumber,
+} from "@/lib/phone";
+import {
   STORE_ADDRESS,
   STORE_EMAIL,
   STORE_NAME,
@@ -148,10 +153,12 @@ export const storeSettingsSchema = z.object({
   storeWhatsapp: z
     .string()
     .trim()
-    .transform((value) => value.replace(/\D/g, ""))
+    .transform((value) => normalizeWhatsappNumber(value))
     .refine(
-      (value) => value.length === 0 || (value.length >= 7 && value.length <= 20),
-      "Ingresa un número de WhatsApp válido (solo dígitos, código de país + número)."
+      (value) =>
+        value.length === 0 ||
+        (value.length >= COUNTRY_CODE_DIGITS.length + 6 && value.length <= 20),
+      `Ingresa un número de WhatsApp válido (se aplicará ${COUNTRY_CODE} automáticamente).`
     ),
   storeEmail: z
     .string()
@@ -217,7 +224,9 @@ export function normalizeStoreSettings(
     storeName: row.storeName?.trim() || DEFAULT_STORE_SETTINGS.storeName,
     storeTagline: row.storeTagline ?? DEFAULT_STORE_SETTINGS.storeTagline,
     storePhone: row.storePhone ?? DEFAULT_STORE_SETTINGS.storePhone,
-    storeWhatsapp: (row.storeWhatsapp ?? DEFAULT_STORE_SETTINGS.storeWhatsapp).replace(/\D/g, ""),
+    storeWhatsapp: normalizeWhatsappNumber(
+      row.storeWhatsapp ?? DEFAULT_STORE_SETTINGS.storeWhatsapp
+    ),
     storeEmail: row.storeEmail ?? DEFAULT_STORE_SETTINGS.storeEmail,
     storeAddress: row.storeAddress ?? DEFAULT_STORE_SETTINGS.storeAddress,
     storeHours: row.storeHours ?? DEFAULT_STORE_SETTINGS.storeHours,

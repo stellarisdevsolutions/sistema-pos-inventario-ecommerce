@@ -28,9 +28,26 @@ const StoreSettingsContext = createContext<StoreSettingsContextValue>({
   refreshSettings: async () => {},
 });
 
-export function StoreSettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
-  const [isLoaded, setIsLoaded] = useState(false);
+export function StoreSettingsProvider({
+  children,
+  initialSettings,
+}: {
+  children: ReactNode;
+  initialSettings?: StoreSettings;
+}) {
+  const [prevInitial, setPrevInitial] = useState<StoreSettings | undefined>(
+    initialSettings
+  );
+  const [settings, setSettings] = useState<StoreSettings>(
+    initialSettings ?? DEFAULT_STORE_SETTINGS
+  );
+  const [isLoaded, setIsLoaded] = useState<boolean>(Boolean(initialSettings));
+
+  if (initialSettings && initialSettings !== prevInitial) {
+    setPrevInitial(initialSettings);
+    setSettings(initialSettings);
+    setIsLoaded(true);
+  }
 
   const refreshSettings = useCallback(async () => {
     try {

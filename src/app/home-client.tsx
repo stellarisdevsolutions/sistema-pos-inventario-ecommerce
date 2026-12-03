@@ -17,6 +17,7 @@ import { StorePage } from "@/components/store/store-page";
 import { StoreProductCard } from "@/components/store/product-card";
 import { useStoreSettings } from "@/context/store-settings-context";
 import { formatCurrency } from "@/lib/currency";
+import { normalizeWhatsappNumber } from "@/lib/phone";
 import { STORE_FREE_SHIPPING_MIN_BS } from "@/lib/store-config";
 
 export function HomeClient({
@@ -27,7 +28,7 @@ export function HomeClient({
   categories: StoreCategory[];
 }) {
   const { settings } = useStoreSettings();
-  const whatsappNumber = settings.storeWhatsapp.replace(/\D/g, "");
+  const whatsappNumber = normalizeWhatsappNumber(settings.storeWhatsapp);
   const [selectedTab, setSelectedTab] = useState<string>("todos");
 
   const visibleCategories = useMemo(
@@ -74,7 +75,7 @@ export function HomeClient({
               </div>
               <Link
                 href="/catalogo"
-                className="text-[11px] font-bold text-store-ink-soft hover:underline"
+                className="text-xs font-bold text-store-ink-soft hover:underline"
               >
                 Ver todas
               </Link>
@@ -88,7 +89,7 @@ export function HomeClient({
                     <Link
                       key={c.id}
                       href={`/catalogo?cat=${encodeURIComponent(c.slug)}`}
-                      className="w-[74px] sm:w-20 shrink-0 flex flex-col items-center gap-1.5 text-center active:scale-95 transition-transform"
+                      className="w-[82px] shrink-0 flex flex-col items-center gap-1.5 text-center active:scale-95 transition-transform"
                     >
                       <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-store-surface border border-store-border/60 shadow-2xs">
                         <Image
@@ -99,7 +100,7 @@ export function HomeClient({
                           className="object-cover"
                         />
                       </div>
-                      <span className="w-full text-[11px] font-bold text-store-ink leading-tight line-clamp-2 break-words">
+                      <span className="w-full text-xs font-bold text-store-ink leading-tight line-clamp-2">
                         {c.name}
                       </span>
                     </Link>
@@ -153,53 +154,70 @@ export function HomeClient({
 
           {/* Columna 2: Banner de Bienvenida con imagen siempre a la derecha */}
           <div className="order-1 lg:order-2 lg:col-span-9 flex">
-            <div className="w-full rounded-3xl store-hero-banner text-white relative overflow-hidden shadow-[0_4px_14px_rgba(12,70,81,0.09)] flex items-center">
+            <div className="w-full min-h-[184px] sm:min-h-0 rounded-3xl store-hero-banner text-white relative overflow-hidden shadow-[0_4px_14px_rgba(12,70,81,0.09)] flex items-center">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 sm:h-96 sm:w-96 rounded-full bg-store-primary/15 blur-3xl"
               />
-              <div className="relative z-10 grid w-full grid-cols-[minmax(0,1fr)_minmax(0,38%)] items-center sm:grid-cols-12">
-                <div className="min-w-0 p-4 pr-1 sm:col-span-7 sm:p-8 lg:p-10 flex flex-col justify-center gap-2 sm:gap-4 lg:gap-5">
-                  <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
+
+              {/* Móvil: imagen continua a ancho completo (sin costura) encuadrada a la derecha */}
+              <div
+                aria-hidden="true"
+                className="sm:hidden pointer-events-none absolute inset-0"
+              >
+                <Image
+                  src="/store-hero-banner.png"
+                  alt=""
+                  fill
+                  unoptimized
+                  priority
+                  className="object-cover object-[90%_center]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#072e36]/85 via-[#072e36]/40 via-55% to-transparent" />
+              </div>
+
+              <div className="relative z-10 w-full sm:grid sm:grid-cols-12 items-center">
+                <div className="max-w-[60%] sm:max-w-none sm:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-center gap-2.5 sm:gap-4 lg:gap-5">
+                  <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
                     Tienda oficial
                   </p>
 
-                  <h1 className="text-[clamp(1.25rem,5.6vw,1.75rem)] sm:text-3xl lg:text-[2.75rem] font-extrabold tracking-tight leading-[1.08] text-white wrap-anywhere">
+                  <h1 className="text-[1.4rem] sm:text-3xl lg:text-[2.75rem] font-extrabold tracking-tight leading-[1.08] text-white wrap-anywhere">
                     Bienvenido a {settings.storeName}
                   </h1>
 
-                  <p className="text-xs sm:text-sm text-white/85 max-w-md leading-relaxed">
-                    Descubre tecnología, audio y accesorios seleccionados para tu
-                    día a día, con stock real y atención rápida.
+                  <p className="text-sm sm:text-base text-white/85 max-w-md leading-snug sm:leading-relaxed">
+                    Tecnología, audio y accesorios seleccionados con stock real
+                    y atención rápida.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-0.5 sm:pt-1">
+                  <div className="hidden sm:flex flex-wrap items-center gap-3 pt-1">
                     <Link
                       href="/catalogo"
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-3 sm:px-6 py-2 text-xs sm:text-sm font-extrabold shadow-md transition-transform active:scale-95"
+                      className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 py-2 text-sm font-extrabold shadow-md transition-transform active:scale-95"
                     >
                       <span>Explorar catálogo</span>
-                      <ArrowRight className="size-3.5 shrink-0 sm:size-4" />
+                      <ArrowRight className="size-4 shrink-0" />
                     </Link>
 
                     <Link
                       href="/contacto"
-                      className="hidden sm:inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-5 min-h-11 text-xs sm:text-sm font-bold text-white transition-colors"
+                      className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-5 min-h-11 text-sm font-bold text-white transition-colors"
                     >
                       Contáctanos
                     </Link>
                   </div>
                 </div>
 
-                <div className="relative min-w-0 flex items-center justify-center py-3 pr-3 pl-1 sm:col-span-5 sm:py-8 sm:pr-8 sm:pl-2">
-                  <div className="relative aspect-square sm:aspect-[4/3] md:aspect-auto w-full sm:h-60 lg:h-72 max-w-[152px] sm:max-w-[340px] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 shadow-md bg-[#072e36]">
+                <div className="hidden sm:flex sm:col-span-5 relative items-center justify-center py-8 pr-8 pl-2">
+                  <div className="relative aspect-[4/3] md:aspect-auto w-full sm:h-60 lg:h-72 max-w-[340px] rounded-3xl overflow-hidden border border-white/15 shadow-md bg-[#072e36]">
                     <Image
                       src="/store-hero-banner.png"
                       alt={settings.storeName}
                       fill
                       unoptimized
                       priority
-                      className="object-cover"
+                      className="object-cover object-[72%_center]"
                     />
                   </div>
                 </div>
@@ -239,16 +257,16 @@ export function HomeClient({
             return (
               <div
                 key={item.title}
-                className="shrink-0 w-52 sm:w-auto rounded-2xl bg-white border border-store-border/80 px-4 py-3 flex items-center gap-3 shadow-[0_2px_8px_rgba(12,70,81,0.04)]"
+                className="shrink-0 w-56 sm:w-auto rounded-2xl bg-white border border-store-border/80 px-4 py-3 flex items-center gap-3 shadow-[0_2px_8px_rgba(12,70,81,0.04)]"
               >
                 <span className="size-10 rounded-xl bg-store-primary-tint text-store-ink flex items-center justify-center shrink-0">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-store-ink truncate">
+                  <p className="text-sm font-bold text-store-ink truncate">
                     {item.title}
                   </p>
-                  <p className="text-[11px] text-store-muted truncate">
+                  <p className="text-xs text-store-muted truncate">
                     {item.sub}
                   </p>
                 </div>
@@ -261,11 +279,11 @@ export function HomeClient({
         <section className="space-y-4 sm:space-y-5">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight text-store-ink">
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-store-ink">
                 Productos <span className="text-store-ink-soft">en tienda</span>
               </h2>
               <Link
-                className="xl:hidden store-text-action text-xs shrink-0"
+                className="xl:hidden store-text-action text-sm shrink-0"
                 href="/catalogo"
               >
                 Ver todo →
@@ -276,7 +294,7 @@ export function HomeClient({
               <button
                 type="button"
                 onClick={() => setSelectedTab("todos")}
-                className={`min-h-9 pointer-coarse:min-h-11 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                className={`min-h-9 pointer-coarse:min-h-11 rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   selectedTab === "todos"
                     ? "bg-store-ink text-white shadow-xs"
                     : "bg-white border border-store-border text-store-ink hover:bg-store-surface"
@@ -289,7 +307,7 @@ export function HomeClient({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedTab(cat.slug)}
-                  className={`min-h-9 pointer-coarse:min-h-11 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  className={`min-h-9 pointer-coarse:min-h-11 rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     selectedTab === cat.slug
                       ? "bg-store-ink text-white shadow-xs"
                       : "bg-white border border-store-border text-store-ink hover:bg-store-surface"
@@ -316,7 +334,7 @@ export function HomeClient({
                         ? "/catalogo"
                         : `/catalogo?cat=${encodeURIComponent(selectedTab)}`
                     }
-                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto rounded-full bg-white border border-store-border hover:border-store-ink/40 px-7 h-11 text-xs sm:text-sm font-bold text-store-ink shadow-2xs transition-all"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto rounded-full bg-white border border-store-border hover:border-store-ink/40 px-7 h-11 text-sm font-bold text-store-ink shadow-2xs transition-all"
                   >
                     <span>Ver todo el catálogo ({products.length})</span>
                     <ArrowRight className="h-4 w-4" />
@@ -325,7 +343,7 @@ export function HomeClient({
               )}
             </>
           ) : (
-            <div className="rounded-3xl bg-white border border-store-border/80 p-10 text-center text-sm text-store-muted">
+            <div className="rounded-3xl bg-white border border-store-border/80 p-10 text-center text-base text-store-muted">
               No hay productos disponibles en esta categoría por ahora.
             </div>
           )}
@@ -335,20 +353,20 @@ export function HomeClient({
         <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-7 rounded-3xl store-promo-banner text-white p-6 lg:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-5 shadow-md">
             <div className="space-y-2 max-w-md">
-              <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
+              <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
                 Catálogo completo
               </p>
               <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                 Encuentra todo lo que necesitas en un solo lugar
               </h3>
-              <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+              <p className="text-[15px] sm:text-base text-white/85 leading-relaxed">
                 Filtra por categoría, marca y precio con disponibilidad
                 actualizada en tienda.
               </p>
             </div>
             <Link
               href="/catalogo"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-6 h-11 text-xs sm:text-sm font-extrabold shrink-0 sm:self-start xl:self-auto shadow-xs transition-transform active:scale-95"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-6 h-11 text-sm font-extrabold shrink-0 sm:self-start xl:self-auto shadow-xs transition-transform active:scale-95"
             >
               <span>Ir al catálogo</span>
               <ArrowRight className="h-4 w-4" />
@@ -360,7 +378,7 @@ export function HomeClient({
               <h3 className="text-lg sm:text-xl font-extrabold tracking-tight">
                 ¿Tienes dudas sobre un producto?
               </h3>
-              <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+              <p className="text-[15px] sm:text-base text-white/80 leading-relaxed">
                 Escríbenos directamente y te ayudamos a verificar disponibilidad y
                 opciones.
               </p>
@@ -372,7 +390,7 @@ export function HomeClient({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-xs sm:text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Consultar por WhatsApp</span>
@@ -380,7 +398,7 @@ export function HomeClient({
             ) : (
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-xs sm:text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <span>Ir a contacto</span>
                 <ArrowRight className="h-4 w-4" />

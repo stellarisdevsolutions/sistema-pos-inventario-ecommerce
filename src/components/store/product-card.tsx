@@ -46,11 +46,11 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
         </Link>
 
         {!available ? (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-store-ink/90 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-bold text-white shadow-2xs">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-store-ink/90 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-white shadow-2xs">
             Agotado
           </span>
         ) : product.isFeatured ? (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-store-primary px-2.5 py-0.5 text-[10px] font-extrabold text-store-on-primary shadow-2xs">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-store-primary px-2.5 py-0.5 text-[11px] font-extrabold text-store-on-primary shadow-2xs">
             Destacado
           </span>
         ) : null}
@@ -68,14 +68,14 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
               />
             ))}
             {swatches.length > 4 && (
-              <span className="text-[10px] font-bold text-store-muted pl-0.5 tabular-nums">
+              <span className="text-[11px] font-bold text-store-muted pl-0.5 tabular-nums">
                 +{swatches.length - 4}
               </span>
             )}
           </div>
         ) : (
           variantCount > 1 && (
-            <span className="pointer-events-none absolute left-2.5 bottom-2.5 rounded-full bg-white/95 backdrop-blur-xs border border-store-border/75 px-2 py-0.5 text-[10px] font-bold text-store-ink shadow-2xs tabular-nums">
+            <span className="pointer-events-none absolute left-2.5 bottom-2.5 rounded-full bg-white/95 backdrop-blur-xs border border-store-border/75 px-2 py-0.5 text-[11px] font-bold text-store-ink shadow-2xs tabular-nums">
               {variantCount} opciones
             </span>
           )
@@ -100,17 +100,17 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
         <div>
           <Link
             href={href}
-            className="block wrap-anywhere text-[13px] sm:text-sm font-bold text-store-ink leading-snug line-clamp-2 group-hover:text-store-ink-soft transition-colors"
+            className="block wrap-anywhere text-sm sm:text-[15px] font-bold text-store-ink leading-snug line-clamp-2 group-hover:text-store-ink-soft transition-colors"
           >
             {product.name}
           </Link>
           {(product.category?.name || product.brand?.name) && (
-            <p className="text-[11px] font-medium text-store-muted truncate mt-0.5">
+            <p className="text-xs font-medium text-store-muted truncate mt-1">
               {product.category?.name ?? product.brand?.name}
             </p>
           )}
           {!available && (
-            <p className="hidden sm:block text-[11px] font-semibold text-store-muted mt-1">
+            <p className="hidden sm:block text-xs font-semibold text-store-muted mt-1">
               Agotado
             </p>
           )}
@@ -120,11 +120,11 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
         <div className="sm:hidden flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 pt-1">
           <div className="min-w-0 max-w-full">
             {hasPriceRange && (
-              <span className="block text-[10px] font-medium text-store-muted leading-none mb-0.5">
+              <span className="block text-xs font-medium text-store-muted leading-none mb-0.5">
                 Desde
               </span>
             )}
-            <p className="text-sm font-extrabold text-store-ink tabular-nums leading-tight wrap-anywhere">
+            <p className="text-base font-extrabold text-store-ink tabular-nums leading-tight wrap-anywhere">
               {formatCurrency(product.minPrice ?? product.price)}
             </p>
           </div>
@@ -162,7 +162,7 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
         <div className="hidden sm:flex flex-col gap-2.5 pt-1">
           <p className="text-lg font-extrabold text-store-ink tabular-nums leading-tight wrap-anywhere">
             {hasPriceRange && (
-              <span className="text-[11px] font-medium text-store-muted mr-1">
+              <span className="text-xs font-medium text-store-muted mr-1">
                 Desde
               </span>
             )}
@@ -172,7 +172,7 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
           {product.modelCode ? (
             <Link
               href={href}
-              className="min-h-10 w-full px-2 pointer-coarse:min-h-11 rounded-xl bg-store-ink hover:bg-store-ink-soft text-white text-xs font-bold flex items-center justify-center gap-1.5 text-center transition-colors"
+              className="min-h-10 w-full px-2 pointer-coarse:min-h-11 rounded-xl bg-store-ink hover:bg-store-ink-soft text-white text-sm font-bold flex items-center justify-center gap-1.5 text-center transition-colors"
             >
               <span>Ver opciones</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -182,7 +182,7 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
               type="button"
               disabled={!available}
               onClick={handleQuickAdd}
-              className={`min-h-10 w-full px-2 pointer-coarse:min-h-11 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-center transition-all active:scale-[0.98] ${
+              className={`min-h-10 w-full px-2 pointer-coarse:min-h-11 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 text-center transition-all active:scale-[0.98] ${
                 available
                   ? "bg-store-ink hover:bg-store-ink-soft text-white cursor-pointer"
                   : "bg-store-surface text-store-muted opacity-70 cursor-not-allowed"

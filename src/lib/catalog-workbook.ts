@@ -1,9 +1,14 @@
 import ExcelJS from "exceljs";
+import { CURRENCY_SYMBOL } from "@/lib/currency";
 import { productDbInsertSchema, productFormSchema } from "@/lib/validations/product";
 import type { CatalogEntry } from "@/db/operations/catalog";
 
 const columns = ["Grupo", "Producto", "Nombre del selector", "Variante", "Color visual", "SKU", "Código de barras",
-  "Precio (Bs)", "Stock inicial", "Costo inicial (Bs)"];
+  `Precio (${CURRENCY_SYMBOL})`, "Stock inicial", `Costo inicial (${CURRENCY_SYMBOL})`];
+const LEGACY_COLUMN_ALIASES: Record<number, string> = {
+  7: "Precio (Bs)",
+  9: "Costo inicial (Bs)",
+};
 const examples = [
   ["", "Cable USB", "", "", "", "", "", 35, 8, 20],
   ["REM-BASICA", "Remera básica", "Talla y color", "S / Verde", "#2E7D32", "", "", 85, 4, 50],
@@ -76,7 +81,13 @@ export async function readCatalogWorkbook(bytes: ArrayBuffer) {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(bytes);
   const sheet = workbook.getWorksheet("Carga");
-  if (!sheet || columns.some((name, i) => sheet.getCell(1, i + 1).value !== name)) {
+  if (
+    !sheet ||
+    columns.some((name, i) => {
+      const headerValue = sheet.getCell(1, i + 1).value;
+      return headerValue !== name && headerValue !== LEGACY_COLUMN_ALIASES[i];
+    })
+  ) {
     throw new Error("Las columnas de la hoja Carga deben coincidir con la plantilla.");
   }
   if (sheet.rowCount > ROW_LIMIT + 1) throw new Error("Importa hasta 500 filas por archivo.");

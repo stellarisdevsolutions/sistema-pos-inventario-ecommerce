@@ -135,9 +135,9 @@ export async function createUserAction(input: UserFormInput): Promise<{
       })
       .returning();
 
-    safeRevalidatePath("/admin/usuarios");
-    safeRevalidatePath("/admin/ventas");
-    safeRevalidatePath("/admin/cajas");
+    safeRevalidatePath("/portal/usuarios");
+    safeRevalidatePath("/portal/ventas");
+    safeRevalidatePath("/portal/cajas");
 
     return { success: true, userId: newUser.id };
   } catch (error) {
@@ -206,9 +206,9 @@ export async function updateUserAction(
     if (Object.keys(updates).length === 0) return { success: true };
     await db.update(schema.users).set(updates).where(eq(schema.users.id, userId));
 
-    safeRevalidatePath("/admin/usuarios");
-    safeRevalidatePath("/admin/ventas");
-    safeRevalidatePath("/admin/cajas");
+    safeRevalidatePath("/portal/usuarios");
+    safeRevalidatePath("/portal/ventas");
+    safeRevalidatePath("/portal/cajas");
 
     return { success: true };
   } catch (error) {
@@ -252,9 +252,9 @@ export async function toggleUserStatusAction(
       })
       .where(eq(schema.users.id, userId));
 
-    safeRevalidatePath("/admin/usuarios");
-    safeRevalidatePath("/admin/ventas");
-    safeRevalidatePath("/admin/cajas");
+    safeRevalidatePath("/portal/usuarios");
+    safeRevalidatePath("/portal/ventas");
+    safeRevalidatePath("/portal/cajas");
 
     return { success: true };
   } catch (error) {

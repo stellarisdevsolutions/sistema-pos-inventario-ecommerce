@@ -27,15 +27,6 @@ export function Header({ collapsed, onToggleSidebar }: { collapsed: boolean; onT
   ) : [];
 
   useEffect(() => {
-    const previous = document.documentElement.classList.contains("dark");
-    try {
-      const theme = localStorage.getItem("admin_theme");
-      document.documentElement.classList.toggle("dark", theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
-    } catch {}
-    return () => { document.documentElement.classList.toggle("dark", previous); };
-  }, []);
-
-  useEffect(() => {
     function openSearch(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -48,6 +39,7 @@ export function Header({ collapsed, onToggleSidebar }: { collapsed: boolean; onT
 
   function toggleTheme() {
     const isDark = document.documentElement.classList.toggle("dark");
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     try { localStorage.setItem("admin_theme", isDark ? "dark" : "light"); } catch {}
   }
 
@@ -57,7 +49,11 @@ export function Header({ collapsed, onToggleSidebar }: { collapsed: boolean; onT
         <MobileNav />
         <button type="button" onClick={onToggleSidebar} aria-label={collapsed ? "Expandir navegación" : "Contraer navegación"}
           aria-expanded={!collapsed} className="admin-header-button hidden xl:inline-flex">
-          <PanelLeft size={16} aria-hidden />
+          <PanelLeft
+            size={16}
+            aria-hidden
+            className={collapsed ? "rotate-180 transition-transform duration-200 ease-out" : "transition-transform duration-200 ease-out"}
+          />
         </button>
         <span className="truncate text-sm font-semibold">{title}</span>
       </div>

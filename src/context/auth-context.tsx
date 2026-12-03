@@ -73,7 +73,7 @@ export function AuthProvider({
       setUser(null);
       toast.success("Has cerrado sesión exitosamente.");
       // Descarta también los datos del panel que Next conserva al navegar.
-      window.location.replace("/portal");
+      window.location.replace("/portal/login");
     } catch {
       toast.error("No se pudo cerrar la sesión. Inténtalo de nuevo.");
     }

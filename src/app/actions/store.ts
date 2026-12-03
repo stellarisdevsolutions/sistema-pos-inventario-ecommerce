@@ -10,8 +10,10 @@ import { and, eq, desc } from "drizzle-orm";
 
 export type SavedOption = Pick<
   StoreProduct,
-  "id" | "slug" | "name" | "variant" | "price" | "imageUrl"
->;
+  "id" | "slug" | "name" | "variant" | "price" | "imageUrl" | "stock" | "modelCode"
+> & {
+  category: { name: string } | null;
+};
 
 export interface StoreProduct {
   id: number;
@@ -357,10 +359,15 @@ export async function getSavedOptions(): Promise<SavedOption[]> {
       name: true,
       variant: true,
       price: true,
+      stock: true,
+      modelCode: true,
       imageUrl: true,
       images: true,
     },
-    with: { model: { columns: { name: true, imageUrl: true, images: true } } },
+    with: {
+      model: { columns: { name: true, imageUrl: true, images: true } },
+      category: { columns: { name: true } },
+    },
   });
   return rows.map((row) => ({
     id: row.id,
@@ -368,6 +375,9 @@ export async function getSavedOptions(): Promise<SavedOption[]> {
     name: row.model?.name ?? row.name,
     variant: row.variant,
     price: Number(row.price),
+    stock: row.stock,
+    modelCode: row.modelCode,
+    category: row.category ? { name: row.category.name } : null,
     imageUrl:
       row.imageUrl ||
       row.model?.imageUrl ||

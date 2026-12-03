@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { STORE_DELIVERY_FEE_BS, STORE_FREE_SHIPPING_MIN_BS } from "@/lib/store-config";
 
 export interface CartItem {
   id: number;
@@ -159,9 +158,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const deliveryFee =
-    subtotal === 0 || subtotal >= STORE_FREE_SHIPPING_MIN_BS ? 0 : STORE_DELIVERY_FEE_BS;
-  const totalPrice = subtotal + deliveryFee;
+  const deliveryFee = 0;
+  const totalPrice = subtotal;
 
   const addToCart = (product: {
     id: number;
@@ -190,9 +188,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             prev.map((item) => (item.id === product.id ? { ...item, maxStock: limit } : item))
           );
         }
-        toast.warning(`Stock máximo alcanzado para ${product.name}`, {
-          description: `Solo hay ${limit ?? existing.quantity} unidad(es) disponibles.`,
-        });
+        toast.warning("Stock máximo alcanzado");
         return;
       }
 
@@ -205,20 +201,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       );
 
       if (actuallyAdded < qtyToAdd) {
-        toast.warning(`${product.name}: se agregaron ${actuallyAdded} unidad(es)`, {
-          description: `Máximo disponible en stock: ${limit}.`,
-        });
+        toast.warning("Añadido hasta el stock disponible");
       } else {
-        toast.success(`${product.name} añadido al carrito`, {
-          description: `${qtyToAdd} ${qtyToAdd > 1 ? "unidades agregadas" : "unidad agregada"} con éxito.`,
-        });
+        toast.success("Añadido al carrito");
       }
       return;
     }
 
     const nextQty = limit !== undefined ? Math.min(qtyToAdd, Math.max(0, limit)) : qtyToAdd;
     if (nextQty <= 0) {
-      toast.warning(`${product.name} no tiene stock disponible.`);
+      toast.warning("Sin stock disponible");
       return;
     }
 
@@ -237,13 +229,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     ]);
 
     if (nextQty < qtyToAdd) {
-      toast.warning(`${product.name} añadido con stock limitado`, {
-        description: `Solo había ${nextQty} unidad(es) disponibles.`,
-      });
+      toast.warning("Añadido hasta el stock disponible");
     } else {
-      toast.success(`${product.name} añadido al carrito`, {
-        description: `${nextQty} ${nextQty > 1 ? "unidades agregadas" : "unidad agregada"} con éxito.`,
-      });
+      toast.success("Añadido al carrito");
     }
   };
 
@@ -254,15 +242,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     if (delta > 0 && target.maxStock !== undefined && target.quantity + delta > target.maxStock) {
       if (target.quantity >= target.maxStock) {
-        toast.warning(`Stock máximo alcanzado para ${target.name}`, {
-          description: `Solo hay ${target.maxStock} unidad(es) disponibles.`,
-        });
+        toast.warning("Stock máximo alcanzado");
         return;
       }
       writeCart(
         prev.map((item) => (item.id === id ? { ...item, quantity: item.maxStock! } : item))
       );
-      toast.warning(`Cantidad ajustada al stock disponible (${target.maxStock}).`);
+      toast.warning("Añadido hasta el stock disponible");
       return;
     }
 
@@ -282,7 +268,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const removeFromCart = (id: number) => {
     const prev = getCartSnapshot();
     writeCart(prev.filter((item) => item.id !== id));
-    toast.info("Producto eliminado del carrito");
+    toast.info("Eliminado del carrito");
   };
 
   const clearCart = () => {
@@ -294,10 +280,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const exists = prev.includes(id);
     if (exists) {
       writeFavs(prev.filter((item) => item !== id));
-      toast.info("Eliminado de tu lista de deseos");
+      toast.info("Quitado de deseos");
     } else {
       writeFavs([...prev, id]);
-      toast.success("¡Añadido a tus favoritos!");
+      toast.success("Añadido a deseos");
     }
   };
 

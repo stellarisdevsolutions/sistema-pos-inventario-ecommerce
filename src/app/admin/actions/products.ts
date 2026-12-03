@@ -46,7 +46,7 @@ export type ActionResult<T = unknown> = {
 };
 
 function refreshCatalog() {
-  for (const path of ["/admin", "/admin/inventario", "/admin/ventas", "/admin/compras/nueva", "/catalogo", "/"]) safeRevalidatePath(path);
+  for (const path of ["/portal", "/portal/inventario", "/portal/ventas", "/portal/compras/nueva", "/catalogo", "/"]) safeRevalidatePath(path);
 }
 
 const eligibility = hasNoProductHistory(sql`"products"."id"`).as("can_hard_delete");
@@ -608,7 +608,7 @@ export async function updateProductAction(
     }
 
     // 5. Revalidar rutas
-    safeRevalidatePath(`/admin/inventario/${id}/editar`);
+    safeRevalidatePath(`/portal/inventario/${id}/editar`);
     safeRevalidatePath(`/producto/${existing.slug}`);
     refreshCatalog();
     if (!updatedProduct) return { success: false, error: "El producto ya no existe." };
@@ -660,8 +660,8 @@ export async function createCategoryAction(
       })
       .returning();
 
-    safeRevalidatePath("/admin/inventario");
-    safeRevalidatePath("/admin/inventario/nuevo");
+    safeRevalidatePath("/portal/inventario");
+    safeRevalidatePath("/portal/inventario/nuevo");
     safeRevalidatePath("/catalogo");
     safeRevalidatePath("/");
     return { success: true, data: newCat };
@@ -701,8 +701,8 @@ export async function updateCategoryAction(
       .where(eq(schema.categories.id, id))
       .returning();
 
-    safeRevalidatePath("/admin/inventario");
-    safeRevalidatePath("/admin/inventario/nuevo");
+    safeRevalidatePath("/portal/inventario");
+    safeRevalidatePath("/portal/inventario/nuevo");
     safeRevalidatePath("/catalogo");
     safeRevalidatePath("/");
     return { success: true, data: updated };
@@ -729,7 +729,7 @@ export async function deleteCategoryAction(id: number): Promise<ActionResult> {
       db.delete(schema.categories).where(eq(schema.categories.id, id)),
     ]);
 
-    safeRevalidatePath("/admin/inventario");
+    safeRevalidatePath("/portal/inventario");
     return { success: true };
   } catch (error) {
     return { success: false, error: adminActionError(error, "Error al eliminar categoría.") };
@@ -737,7 +737,7 @@ export async function deleteCategoryAction(id: number): Promise<ActionResult> {
 }
 
 function refreshBrandPaths() {
-  for (const path of ["/admin/inventario", "/admin/inventario/nuevo", "/catalogo", "/"]) {
+  for (const path of ["/portal/inventario", "/portal/inventario/nuevo", "/catalogo", "/"]) {
     safeRevalidatePath(path);
   }
 }
@@ -1156,9 +1156,9 @@ export async function createInventoryAdjustmentAction(
       return { success: false, error: "El producto no existe o no tiene stock suficiente." };
     }
 
-    safeRevalidatePath("/admin/inventario");
-    safeRevalidatePath("/admin");
-    safeRevalidatePath("/admin/ventas");
+    safeRevalidatePath("/portal/inventario");
+    safeRevalidatePath("/portal");
+    safeRevalidatePath("/portal/ventas");
     safeRevalidatePath("/catalogo");
     safeRevalidatePath("/");
 
