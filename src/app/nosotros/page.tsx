@@ -64,13 +64,13 @@ async function NosotrosContent() {
     <StorePage>
       <div className="space-y-6 sm:space-y-8 md:space-y-10">
         {/* Hero editorial de marca */}
-        <section className="rounded-3xl store-hero-banner text-white p-6 sm:p-10 lg:p-12 relative overflow-hidden shadow-[0_14px_38px_rgba(12,70,81,0.2)]">
+        <section className="rounded-3xl store-hero-banner text-white p-6 sm:p-10 lg:p-12 relative overflow-hidden shadow-[0_14px_38px_rgba(15,23,42,0.16)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-store-primary/15 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-white/10 blur-3xl"
           />
           <div className="relative z-10 max-w-2xl space-y-4">
-            <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
+            <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
               Sobre nosotros
             </p>
 
@@ -87,7 +87,7 @@ async function NosotrosContent() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/catalogo"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 min-h-11 text-sm font-extrabold shadow-md transition-transform active:scale-95"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-6 min-h-11 text-sm font-extrabold shadow-md transition-transform active:scale-95"
               >
                 <span>Explorar catálogo</span>
                 <ArrowRight className="h-4 w-4" />
@@ -125,12 +125,12 @@ async function NosotrosContent() {
             return (
               <div
                 key={item.title}
-                className="rounded-3xl bg-white border border-store-border/80 p-5 sm:p-6 space-y-3 shadow-[0_2px_12px_rgba(12,70,81,0.04)]"
+                className="rounded-3xl bg-white border border-store-border/80 p-5 sm:p-6 space-y-3 shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
               >
                 <span className="size-11 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center">
                   <Icon className="h-5 w-5" />
                 </span>
-                <h2 className="text-base sm:text-lg font-extrabold text-store-ink">
+                <h2 className="text-base sm:text-lg font-extrabold text-store-text">
                   {item.title}
                 </h2>
                 <p className="text-sm sm:text-[15px] text-store-muted leading-relaxed">
@@ -143,13 +143,13 @@ async function NosotrosContent() {
 
         {/* Bloque de historia + datos de tienda */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-7 rounded-3xl bg-white border border-store-border/80 p-6 sm:p-8 space-y-4 shadow-[0_2px_12px_rgba(12,70,81,0.04)] flex flex-col justify-between">
+          <div className="lg:col-span-7 rounded-3xl bg-white border border-store-border/80 p-6 sm:p-8 space-y-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)] flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-store-ink-soft">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-store-ink">
                 <Store className="h-4 w-4" />
                 <span>Nuestra forma de trabajar</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-store-ink tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-store-text tracking-tight">
                 Una experiencia simple, transparente y enfocada en lo que
                 necesitas
               </h2>
@@ -183,7 +183,7 @@ async function NosotrosContent() {
               <div className="space-y-3 text-sm sm:text-[15px]">
                 {(address || mapsHref) && (
                   <div className="flex items-start gap-3 text-white/85">
-                    <MapPin className="h-4 w-4 text-store-primary shrink-0 mt-1" />
+                    <MapPin className="h-4 w-4 text-white/90 shrink-0 mt-1" />
                     <div className="min-w-0 space-y-1 wrap-anywhere">
                       {address && <span className="block">{address}</span>}
                       {mapsHref && (
@@ -191,7 +191,7 @@ async function NosotrosContent() {
                           href={mapsHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 text-sm font-bold text-store-primary hover:underline"
+                          className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 text-sm font-bold text-white hover:underline"
                         >
                           <span>Ver en Google Maps</span>
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -202,13 +202,13 @@ async function NosotrosContent() {
                 )}
                 {hours && (
                   <div className="flex items-start gap-3 text-white/85">
-                    <Clock className="h-4 w-4 text-store-primary shrink-0 mt-1" />
+                    <Clock className="h-4 w-4 text-white/90 shrink-0 mt-1" />
                     <span>{hours}</span>
                   </div>
                 )}
                 {phone && (
                   <div className="flex items-center gap-3 text-white/85">
-                    <Phone className="h-4 w-4 text-store-primary shrink-0" />
+                    <Phone className="h-4 w-4 text-white/90 shrink-0" />
                     <a
                       href={`tel:${phone.replace(/[^+\d]/g, "")}`}
                       className="hover:text-white transition-colors"
@@ -219,7 +219,7 @@ async function NosotrosContent() {
                 )}
                 {email && (
                   <div className="flex items-center gap-3 text-white/85">
-                    <Mail className="h-4 w-4 text-store-primary shrink-0" />
+                    <Mail className="h-4 w-4 text-white/90 shrink-0" />
                     <a
                       href={`mailto:${email}`}
                       className="hover:text-white transition-colors wrap-anywhere"
@@ -267,7 +267,7 @@ async function NosotrosContent() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-whatsapp hover:bg-store-whatsapp-hover text-white px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Escribir por WhatsApp</span>
@@ -275,7 +275,7 @@ async function NosotrosContent() {
             ) : (
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <span>Ver contacto</span>
                 <ArrowRight className="h-4 w-4" />

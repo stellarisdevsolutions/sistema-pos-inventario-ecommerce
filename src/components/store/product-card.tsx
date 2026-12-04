@@ -75,7 +75,7 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
           </div>
         ) : (
           variantCount > 1 && (
-            <span className="pointer-events-none absolute left-2.5 bottom-2.5 rounded-full bg-white/95 backdrop-blur-xs border border-store-border/75 px-2 py-0.5 text-[11px] font-bold text-store-ink shadow-2xs tabular-nums">
+            <span className="pointer-events-none absolute left-2.5 bottom-2.5 rounded-full bg-white/95 backdrop-blur-xs border border-store-border/75 px-2 py-0.5 text-[11px] font-bold text-store-text shadow-2xs tabular-nums">
               {variantCount} opciones
             </span>
           )
@@ -88,8 +88,8 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
           onClick={() => toggleFavorite(product.id)}
           className={`absolute right-2 top-2 grid size-11 sm:right-2.5 sm:top-2.5 sm:size-9 pointer-coarse:size-11 place-items-center rounded-full border shadow-xs transition-all hover:scale-105 active:scale-90 cursor-pointer ${
             saved
-              ? "bg-store-ink border-store-ink text-store-primary"
-              : "bg-white/95 border-store-border/60 text-store-ink hover:text-store-ink-soft"
+              ? "bg-store-ink border-store-ink text-white"
+              : "bg-white/95 border-store-border/60 text-store-text hover:text-store-ink"
           }`}
         >
           <Heart size={15} className={saved ? "fill-current" : ""} />
@@ -100,7 +100,7 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
         <div>
           <Link
             href={href}
-            className="block wrap-anywhere text-sm sm:text-[15px] font-bold text-store-ink leading-snug line-clamp-2 group-hover:text-store-ink-soft transition-colors"
+            className="wrap-anywhere text-sm sm:text-[15px] font-bold text-store-text leading-snug line-clamp-2 group-hover:text-store-ink transition-colors"
           >
             {product.name}
           </Link>
@@ -124,7 +124,7 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
                 Desde
               </span>
             )}
-            <p className="text-base font-extrabold text-store-ink tabular-nums leading-tight wrap-anywhere">
+            <p className="text-base font-extrabold text-store-text tabular-nums leading-tight wrap-anywhere">
               {formatCurrency(product.minPrice ?? product.price)}
             </p>
           </div>
@@ -158,9 +158,9 @@ export function StoreProductCard({ product }: { product: StoreProduct }) {
           )}
         </div>
 
-        {/* Desktop: precio destacado + CTA ancho completo en verde petróleo */}
+        {/* Desktop: precio destacado + CTA ancho completo */}
         <div className="hidden sm:flex flex-col gap-2.5 pt-1">
-          <p className="text-lg font-extrabold text-store-ink tabular-nums leading-tight wrap-anywhere">
+          <p className="text-lg font-extrabold text-store-text tabular-nums leading-tight wrap-anywhere">
             {hasPriceRange && (
               <span className="text-xs font-medium text-store-muted mr-1">
                 Desde

@@ -19,6 +19,9 @@
   --color-store-surface: var(--store-surface);
   --color-store-surface-hover: var(--store-surface-hover);
   --color-store-border: var(--store-border);
+  --color-store-text: var(--store-text);
+  --color-store-whatsapp: var(--store-whatsapp);
+  --color-store-whatsapp-hover: var(--store-whatsapp-hover);
   --color-store-ink: var(--store-ink);
   --color-store-ink-deep: var(--store-ink-deep);
   --color-store-ink-soft: var(--store-ink-soft);

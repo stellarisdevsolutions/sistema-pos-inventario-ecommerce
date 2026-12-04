@@ -10,7 +10,7 @@ export function StorefrontDisabled({ settings }: { settings: StoreSettings }) {
   const cleanAddress = settings.storeAddress.trim();
 
   return (
-    <div className="min-h-screen bg-store-bg text-store-ink font-store flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen bg-store-bg text-store-text font-store flex flex-col items-center justify-center p-6">
       <main className="w-full max-w-lg rounded-2xl border border-store-border bg-store-surface p-8 text-center space-y-6">
         <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-store-bg border border-store-border text-store-ink">
           <Store className="size-6" aria-hidden />
@@ -21,7 +21,7 @@ export function StorefrontDisabled({ settings }: { settings: StoreSettings }) {
             <Globe className="size-3.5" aria-hidden />
             <span>Tienda en línea pausada</span>
           </p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-store-ink">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-store-text">
             {settings.storeName}
           </h1>
           {settings.storeTagline.trim() && (

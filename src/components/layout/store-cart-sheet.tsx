@@ -25,7 +25,7 @@ export function StoreCartSheet() {
       >
         <SheetHeader className="shrink-0 px-4 sm:px-5 py-2.5 border-b border-store-border flex flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-2">
-            <SheetTitle className="text-base font-bold tracking-[-0.02em] text-store-ink">
+            <SheetTitle className="text-base font-bold tracking-[-0.02em] text-store-text">
               Tu bolsa
             </SheetTitle>
             <span className="bg-store-surface px-2.5 py-0.5 rounded-full text-xs font-semibold text-store-muted tabular-nums">
@@ -36,7 +36,7 @@ export function StoreCartSheet() {
             type="button"
             onClick={() => setIsCartOpen(false)}
             aria-label="Cerrar carrito"
-            className="size-11 shrink-0 rounded-full text-store-muted hover:text-store-ink hover:bg-store-surface flex items-center justify-center transition-colors cursor-pointer"
+            className="size-11 shrink-0 rounded-full text-store-muted hover:text-store-text hover:bg-store-surface flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -82,7 +82,7 @@ export function CartContents({
         {cart.length === 0 ? (
           <div className="py-16 text-center text-store-muted space-y-2.5">
             <ShoppingBag className="h-10 w-10 mx-auto stroke-[1.25] opacity-40" />
-            <p className="text-base font-semibold text-store-ink">
+            <p className="text-base font-semibold text-store-text">
               Tu bolsa está vacía
             </p>
             <p className="text-sm max-w-[260px] mx-auto leading-relaxed">
@@ -118,14 +118,14 @@ export function CartContents({
 
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h5 className="min-w-0 [overflow-wrap:anywhere] font-semibold text-[15px] sm:text-base text-store-ink leading-snug">
+                    <h5 className="min-w-0 [overflow-wrap:anywhere] font-semibold text-[15px] sm:text-base text-store-text leading-snug">
                       {item.name}
                     </h5>
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.id)}
                       aria-label={`Eliminar ${item.name}`}
-                      className="grid size-11 -mt-2 -mr-2 shrink-0 place-items-center text-store-muted hover:text-store-ink hover:bg-store-surface rounded-full transition-colors cursor-pointer"
+                      className="grid size-11 -mt-2 -mr-2 shrink-0 place-items-center text-store-muted hover:text-store-text hover:bg-store-surface rounded-full transition-colors cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -145,11 +145,11 @@ export function CartContents({
                         type="button"
                         onClick={() => updateQuantity(item.id, -1)}
                         aria-label={`Disminuir cantidad de ${item.name}`}
-                        className="size-11 rounded-full flex items-center justify-center hover:bg-store-bg text-store-ink transition-colors cursor-pointer"
+                        className="size-11 rounded-full flex items-center justify-center hover:bg-store-bg text-store-text transition-colors cursor-pointer"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="text-sm font-semibold w-7 text-center tabular-nums text-store-ink">
+                      <span className="text-sm font-semibold w-7 text-center tabular-nums text-store-text">
                         {item.quantity}
                       </span>
                       <button
@@ -160,14 +160,14 @@ export function CartContents({
                         className={`size-11 rounded-full flex items-center justify-center transition-colors ${
                           atMaxStock
                             ? "text-store-muted/40 cursor-not-allowed"
-                            : "hover:bg-store-bg text-store-ink cursor-pointer"
+                            : "hover:bg-store-bg text-store-text cursor-pointer"
                         }`}
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
-                    <span className="ml-auto text-base font-bold text-store-ink tabular-nums">
+                    <span className="ml-auto text-base font-bold text-store-text tabular-nums">
                       {formatCurrency(item.price * item.quantity)}
                     </span>
                   </div>
@@ -186,11 +186,11 @@ export function CartContents({
                 Productos ({cartCount}{" "}
                 {cartCount === 1 ? "artículo" : "artículos"})
               </span>
-              <span className="font-semibold text-store-ink tabular-nums">
+              <span className="font-semibold text-store-text tabular-nums">
                 {formatCurrency(subtotal)}
               </span>
             </div>
-            <div className="flex flex-wrap justify-between gap-x-3 text-lg font-extrabold text-store-ink pt-2.5 border-t border-store-border">
+            <div className="flex flex-wrap justify-between gap-x-3 text-lg font-extrabold text-store-text pt-2.5 border-t border-store-border">
               <span>Total estimado</span>
               <span className="tabular-nums">{formatCurrency(subtotal)}</span>
             </div>
@@ -211,7 +211,7 @@ export function CartContents({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-12 px-4 py-2.5 rounded-xl bg-store-primary hover:bg-store-primary-hover text-store-on-primary text-center text-sm sm:text-base font-bold flex items-center justify-center transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]"
+              className="w-full min-h-12 px-4 py-2.5 rounded-xl bg-store-whatsapp hover:bg-store-whatsapp-hover text-white text-center text-sm sm:text-base font-bold flex items-center justify-center transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]"
             >
               Revisar pedido en WhatsApp
             </a>

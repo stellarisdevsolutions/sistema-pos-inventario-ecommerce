@@ -64,18 +64,18 @@ export function HomeClient({
       <div className="space-y-6 sm:space-y-8 md:space-y-10">
         {/* 1. Hero de 2 columnas: Categorías + Banner de Bienvenida */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
-          {/* Columna 1: Categorías (60% tarjeta blanca + 30% estructura petróleo) */}
-          <aside className="order-2 lg:order-1 lg:col-span-3 rounded-3xl bg-white border border-store-border/80 shadow-[0_4px_20px_rgba(12,70,81,0.06)] flex flex-col overflow-hidden">
+          {/* Columna 1: Categorías */}
+          <aside className="order-2 lg:order-1 lg:col-span-3 rounded-3xl bg-white border border-store-border/80 shadow-[0_4px_20px_rgba(15,23,42,0.05)] flex flex-col overflow-hidden">
             <div className="px-3.5 py-2.5 lg:px-4 lg:py-3.5 border-b border-store-border/70 flex items-center justify-between bg-store-surface/60">
               <div className="flex items-center gap-2">
                 <LayoutGrid className="h-4 w-4 text-store-ink" />
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-store-ink">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-store-text">
                   Categorías
                 </h2>
               </div>
               <Link
                 href="/catalogo"
-                className="text-xs font-bold text-store-ink-soft hover:underline"
+                className="text-xs font-bold text-store-ink hover:underline"
               >
                 Ver todas
               </Link>
@@ -100,7 +100,7 @@ export function HomeClient({
                           className="object-cover"
                         />
                       </div>
-                      <span className="w-full text-xs font-bold text-store-ink leading-tight line-clamp-2">
+                      <span className="w-full text-xs font-bold text-store-text leading-tight line-clamp-2">
                         {c.name}
                       </span>
                     </Link>
@@ -127,7 +127,7 @@ export function HomeClient({
                           className="object-cover"
                         />
                       </div>
-                      <span className="flex-1 min-w-0 text-xs font-semibold text-store-ink truncate group-hover:text-store-ink-soft transition-colors">
+                      <span className="flex-1 min-w-0 text-xs font-semibold text-store-text truncate group-hover:text-store-ink transition-colors">
                         {c.name}
                       </span>
                       <span className="text-[11px] font-semibold text-store-muted tabular-nums">
@@ -154,10 +154,10 @@ export function HomeClient({
 
           {/* Columna 2: Banner de Bienvenida con imagen siempre a la derecha */}
           <div className="order-1 lg:order-2 lg:col-span-9 flex">
-            <div className="w-full min-h-[184px] sm:min-h-0 rounded-3xl store-hero-banner text-white relative overflow-hidden shadow-[0_4px_14px_rgba(12,70,81,0.09)] flex items-center">
+            <div className="w-full min-h-[184px] sm:min-h-0 rounded-3xl store-hero-banner text-white relative overflow-hidden shadow-[0_4px_14px_rgba(15,23,42,0.12)] flex items-center">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 sm:h-96 sm:w-96 rounded-full bg-store-primary/15 blur-3xl"
+                className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 sm:h-96 sm:w-96 rounded-full bg-white/10 blur-3xl"
               />
 
               {/* Móvil: imagen continua a ancho completo (sin costura) encuadrada a la derecha */}
@@ -173,12 +173,12 @@ export function HomeClient({
                   priority
                   className="object-cover object-[90%_center]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#072e36]/85 via-[#072e36]/40 via-55% to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-store-ink-deep/85 via-store-ink-deep/40 via-55% to-transparent" />
               </div>
 
               <div className="relative z-10 w-full sm:grid sm:grid-cols-12 items-center">
                 <div className="max-w-[60%] sm:max-w-none sm:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-center gap-2.5 sm:gap-4 lg:gap-5">
-                  <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
+                  <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
                     Tienda oficial
                   </p>
 
@@ -194,7 +194,7 @@ export function HomeClient({
                   <div className="hidden sm:flex flex-wrap items-center gap-3 pt-1">
                     <Link
                       href="/catalogo"
-                      className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 py-2 text-sm font-extrabold shadow-md transition-transform active:scale-95"
+                      className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-6 py-2 text-sm font-extrabold shadow-md transition-transform active:scale-95"
                     >
                       <span>Explorar catálogo</span>
                       <ArrowRight className="size-4 shrink-0" />
@@ -210,7 +210,7 @@ export function HomeClient({
                 </div>
 
                 <div className="hidden sm:flex sm:col-span-5 relative items-center justify-center py-8 pr-8 pl-2">
-                  <div className="relative aspect-[4/3] md:aspect-auto w-full sm:h-60 lg:h-72 max-w-[340px] rounded-3xl overflow-hidden border border-white/15 shadow-md bg-[#072e36]">
+                  <div className="relative aspect-[4/3] md:aspect-auto w-full sm:h-60 lg:h-72 max-w-[340px] rounded-3xl overflow-hidden border border-white/15 shadow-md bg-store-ink-deep">
                     <Image
                       src="/store-hero-banner.png"
                       alt={settings.storeName}
@@ -257,13 +257,13 @@ export function HomeClient({
             return (
               <div
                 key={item.title}
-                className="shrink-0 w-56 sm:w-auto rounded-2xl bg-white border border-store-border/80 px-4 py-3 flex items-center gap-3 shadow-[0_2px_8px_rgba(12,70,81,0.04)]"
+                className="shrink-0 w-56 sm:w-auto rounded-2xl bg-white border border-store-border/80 px-4 py-3 flex items-center gap-3 shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
               >
                 <span className="size-10 rounded-xl bg-store-primary-tint text-store-ink flex items-center justify-center shrink-0">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-store-ink truncate">
+                  <p className="text-sm font-bold text-store-text truncate">
                     {item.title}
                   </p>
                   <p className="text-xs text-store-muted truncate">
@@ -279,8 +279,8 @@ export function HomeClient({
         <section className="space-y-4 sm:space-y-5">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-store-ink">
-                Productos <span className="text-store-ink-soft">en tienda</span>
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-store-text">
+                Productos <span className="text-store-ink">en tienda</span>
               </h2>
               <Link
                 className="xl:hidden store-text-action text-sm shrink-0"
@@ -297,7 +297,7 @@ export function HomeClient({
                 className={`min-h-9 pointer-coarse:min-h-11 rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   selectedTab === "todos"
                     ? "bg-store-ink text-white shadow-xs"
-                    : "bg-white border border-store-border text-store-ink hover:bg-store-surface"
+                    : "bg-white border border-store-border text-store-text hover:bg-store-surface"
                 }`}
               >
                 Todos
@@ -310,7 +310,7 @@ export function HomeClient({
                   className={`min-h-9 pointer-coarse:min-h-11 rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     selectedTab === cat.slug
                       ? "bg-store-ink text-white shadow-xs"
-                      : "bg-white border border-store-border text-store-ink hover:bg-store-surface"
+                      : "bg-white border border-store-border text-store-text hover:bg-store-surface"
                   }`}
                 >
                   {cat.name}
@@ -334,7 +334,7 @@ export function HomeClient({
                         ? "/catalogo"
                         : `/catalogo?cat=${encodeURIComponent(selectedTab)}`
                     }
-                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto rounded-full bg-white border border-store-border hover:border-store-ink/40 px-7 h-11 text-sm font-bold text-store-ink shadow-2xs transition-all"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto rounded-full bg-white border border-store-border hover:border-store-ink/40 hover:text-store-ink px-7 h-11 text-sm font-bold text-store-text shadow-2xs transition-all"
                   >
                     <span>Ver todo el catálogo ({products.length})</span>
                     <ArrowRight className="h-4 w-4" />
@@ -353,7 +353,7 @@ export function HomeClient({
         <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-7 rounded-3xl store-promo-banner text-white p-6 lg:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-5 shadow-md">
             <div className="space-y-2 max-w-md">
-              <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
+              <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
                 Catálogo completo
               </p>
               <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
@@ -390,7 +390,7 @@ export function HomeClient({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-whatsapp hover:bg-store-whatsapp-hover text-white px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Consultar por WhatsApp</span>
@@ -398,7 +398,7 @@ export function HomeClient({
             ) : (
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <span>Ir a contacto</span>
                 <ArrowRight className="h-4 w-4" />

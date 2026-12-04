@@ -1,52 +1,47 @@
 :root {
   /* ========================================================
-     🎨 VARIABLES MAESTRAS INDEPENDIENTES DE LA TIENDA (60 / 30 / 10)
-     Solo edita estas variables para cambiar toda la tienda pública
-     (sin afectar el panel admin, que usa src/app/admin-theme.css).
+     🎨 VARIABLES MAESTRAS INDEPENDIENTES DE LA TIENDA
+     Solo edita --store-ink-base para cambiar el color de marca
+     de toda la tienda. Los textos, bordes y fondos son neutros
+     para mantener legibilidad y estética con cualquier color.
      ======================================================== */
-  --store-base: #ffffff; /* 60% Dominante: tarjetas limpias */
-  --store-surface-base: #f2f5f6; /* 60% Dominante: fondo suave y cajas de foto */
-  --store-ink-base: #0c4651; /* 30% Verde Petróleo Oscuro: nav, títulos, bloques */
-  --store-ink-deep-base: #08343d; /* Variante petróleo más oscura: footer, tarjetas y bordes */
-  --store-ink-soft-base: #145c6a; /* Variante petróleo media: barra superior y degradados */
-  --store-accent: #a3d95b; /* 10% Pistacho suave: CTA, buscar, badges, logo */
-  --store-accent-hover: #8ec645; /* 10% Acento hover */
-  --store-on-accent: #08343d; /* Contraste oscuro sobre el color de acento */
+  --store-base: #ffffff; /* Tarjetas limpias */
+  --store-surface-base: #f4f5f7; /* Fondo neutro suave y cajas de foto */
+  --store-ink-base: #0c4651; /* Color de marca: header, banners, botones principales, footer */
+
+  /* Textos y bordes neutros (independientes del color de marca) */
+  --store-text-base: #111827; /* Negro grafito: títulos, nombres de productos, precios */
+  --store-muted-base: #525d6b; /* Gris neutro: descripciones, subtítulos, etiquetas */
+  --store-border-base: #e2e8f0; /* Borde neutro limpio */
+
+  /* Verde WhatsApp (solo para botones de WhatsApp) */
+  --store-whatsapp: #16a34a;
+  --store-whatsapp-hover: #15803d;
 
   /* 2. TOKENS DERIVADOS AUTOMÁTICOS DE LA TIENDA (no editar) */
   --store-bg: var(--store-base);
   --store-surface: var(--store-surface-base);
-  --store-surface-hover: color-mix(
-    in srgb,
-    var(--store-surface-base) 92%,
-    var(--store-ink-base)
-  );
-  --store-border: color-mix(
-    in srgb,
-    var(--store-ink-base) 12%,
-    var(--store-base)
-  );
-  --store-ink: var(--store-ink-base);
-  --store-ink-deep: var(--store-ink-deep-base);
-  --store-ink-soft: var(--store-ink-soft-base);
-  --store-on-ink: #ffffff;
-  --store-on-ink-muted: color-mix(in srgb, #ffffff 72%, var(--store-ink-base));
-  --store-muted: color-mix(
-    in srgb,
-    var(--store-ink-base) 76%,
-    var(--store-base)
-  );
+  --store-surface-hover: #eaedf1;
+  --store-border: var(--store-border-base);
+  --store-text: var(--store-text-base);
+  --store-muted: var(--store-muted-base);
 
-  --store-primary: var(--store-accent);
-  --store-primary-hover: var(--store-accent-hover);
-  --store-primary-deep: var(--store-ink-base);
+  --store-ink: var(--store-ink-base);
+  --store-ink-deep: color-mix(in srgb, var(--store-ink-base) 74%, #000000);
+  --store-ink-soft: color-mix(in srgb, var(--store-ink-base) 86%, #ffffff);
+  --store-on-ink: #ffffff;
+  --store-on-ink-muted: color-mix(in srgb, #ffffff 78%, var(--store-ink-base));
+
+  --store-primary: var(--store-ink-base);
+  --store-primary-hover: var(--store-ink-soft);
+  --store-primary-deep: var(--store-ink-deep);
   --store-primary-tint: color-mix(
     in srgb,
     var(--store-ink-base) 9%,
     var(--store-base)
   );
   --store-primary-light: var(--store-primary-tint);
-  --store-on-primary: var(--store-on-accent);
+  --store-on-primary: #ffffff;
 
   /* 3. TOKENS DE ESTADO FIJO */
   --store-success: #16a34a;

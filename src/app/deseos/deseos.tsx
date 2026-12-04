@@ -18,12 +18,12 @@ export function Deseos({ products }: { products: SavedOption[] }) {
 
   if (favorites.length === 0) {
     return (
-      <div className="rounded-3xl bg-white border border-store-border/80 p-8 sm:p-12 text-center shadow-[0_2px_12px_rgba(12,70,81,0.04)] max-w-xl mx-auto space-y-4">
+      <div className="rounded-3xl bg-white border border-store-border/80 p-8 sm:p-12 text-center shadow-[0_2px_12px_rgba(15,23,42,0.04)] max-w-xl mx-auto space-y-4">
         <span className="mx-auto size-14 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center">
           <Heart className="h-6 w-6" />
         </span>
         <div className="space-y-1.5">
-          <h2 className="text-xl font-extrabold text-store-ink">
+          <h2 className="text-xl font-extrabold text-store-text">
             Tu lista de deseos está vacía
           </h2>
           <p className="text-[15px] sm:text-base text-store-muted leading-relaxed">
@@ -43,7 +43,7 @@ export function Deseos({ products }: { products: SavedOption[] }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-medium text-store-muted tabular-nums">
-          <span className="font-bold text-store-ink">{favorites.length}</span>{" "}
+          <span className="font-bold text-store-text">{favorites.length}</span>{" "}
           {favorites.length === 1 ? "producto guardado" : "productos guardados"}
         </p>
         <Link href="/catalogo" className="store-text-action text-sm">
@@ -88,7 +88,7 @@ export function Deseos({ products }: { products: SavedOption[] }) {
                     aria-label={`Quitar ${p.name} de deseos`}
                     aria-pressed
                     onClick={() => toggleFavorite(p.id)}
-                    className="absolute right-2 top-2 grid size-11 sm:right-2.5 sm:top-2.5 sm:size-9 pointer-coarse:size-11 place-items-center rounded-full border shadow-xs transition-all hover:scale-105 active:scale-90 cursor-pointer bg-store-ink border-store-ink text-store-primary"
+                    className="absolute right-2 top-2 grid size-11 sm:right-2.5 sm:top-2.5 sm:size-9 pointer-coarse:size-11 place-items-center rounded-full border shadow-xs transition-all hover:scale-105 active:scale-90 cursor-pointer bg-store-ink border-store-ink text-white"
                   >
                     <Heart size={15} className="fill-current" />
                   </button>
@@ -98,7 +98,7 @@ export function Deseos({ products }: { products: SavedOption[] }) {
                   <div>
                     <Link
                       href={href}
-                      className="block wrap-anywhere text-sm sm:text-[15px] font-bold text-store-ink leading-snug line-clamp-2 group-hover:text-store-ink-soft transition-colors"
+                      className="wrap-anywhere text-sm sm:text-[15px] font-bold text-store-text leading-snug line-clamp-2 group-hover:text-store-ink transition-colors"
                     >
                       {p.name}
                     </Link>
@@ -110,7 +110,7 @@ export function Deseos({ products }: { products: SavedOption[] }) {
                   </div>
 
                   <div className="space-y-2.5 pt-1">
-                    <p className="text-base sm:text-lg font-extrabold text-store-ink tabular-nums leading-tight">
+                    <p className="text-base sm:text-lg font-extrabold text-store-text tabular-nums leading-tight">
                       {formatCurrency(p.price)}
                     </p>
 

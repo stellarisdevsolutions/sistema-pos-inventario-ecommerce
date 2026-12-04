@@ -50,7 +50,7 @@ export function StoreHeader(
           href="/"
           className="flex min-w-0 items-center gap-2 sm:gap-2.5 group"
         >
-          <span className="size-8 md:size-9 rounded-xl bg-store-primary text-store-on-primary flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105">
+          <span className="size-8 md:size-9 rounded-xl bg-white text-store-ink flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105">
             <Store size={17} />
           </span>
           <span className="store-wordmark truncate max-w-64 text-white">
@@ -58,23 +58,23 @@ export function StoreHeader(
           </span>
         </Link>
 
-        {/* Buscador píldora blanca en desktop (botón acento lima #E6FF2A + texto oscuro) */}
+        {/* Buscador píldora blanca en desktop */}
         <form
           action="/catalogo"
           role="search"
-          className="hidden md:flex min-w-0 flex-1 max-w-xl mx-2 lg:mx-8 h-11 rounded-full bg-white pl-4 pr-1.5 items-center shadow-xs focus-within:ring-2 focus-within:ring-store-primary/70"
+          className="hidden md:flex min-w-0 flex-1 max-w-xl mx-2 lg:mx-8 h-11 rounded-full bg-white pl-4 pr-1.5 items-center shadow-xs focus-within:ring-2 focus-within:ring-white/60"
         >
           <input
             name="q"
             type="search"
             aria-label="Buscar productos"
             placeholder="Buscar productos o marcas..."
-            className="min-w-0 flex-1 bg-transparent text-xs lg:text-sm text-store-ink placeholder:text-store-muted focus:outline-hidden pr-2"
+            className="min-w-0 flex-1 bg-transparent text-xs lg:text-sm text-store-text placeholder:text-store-muted focus:outline-hidden pr-2"
           />
           <button
             type="submit"
             aria-label="Buscar"
-            className="bg-store-primary hover:bg-store-primary-hover text-store-on-primary h-8 px-4 rounded-full inline-flex items-center gap-1.5 text-xs font-extrabold shrink-0 transition-colors cursor-pointer"
+            className="bg-store-ink hover:bg-store-ink-soft text-white h-8 px-4 rounded-full inline-flex items-center gap-1.5 text-xs font-extrabold shrink-0 transition-colors cursor-pointer"
           >
             <Search size={14} />
             <span className="hidden lg:inline">Buscar</span>
@@ -99,7 +99,7 @@ export function StoreHeader(
           >
             <Heart size={18} />
             {favorites.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-store-primary text-store-on-primary text-[10px] font-extrabold h-4 min-w-4 px-1 rounded-full flex items-center justify-center tabular-nums shadow-2xs">
+              <span className="absolute -top-0.5 -right-0.5 bg-white text-store-ink text-[10px] font-extrabold h-4 min-w-4 px-1 rounded-full flex items-center justify-center tabular-nums shadow-2xs">
                 {favorites.length}
               </span>
             )}
@@ -109,11 +109,11 @@ export function StoreHeader(
             type="button"
             onClick={() => setIsCartOpen(true)}
             aria-label={`Abrir carrito, ${cartCount} artículos`}
-            className="h-11 rounded-full bg-white hover:bg-white/95 text-store-ink px-3 md:px-4 inline-flex items-center gap-2 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="h-11 rounded-full bg-white hover:bg-white/95 text-store-text px-3 md:px-4 inline-flex items-center gap-2 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <ShoppingBag size={16} className="text-store-ink" />
             <span className="hidden lg:inline">Carrito</span>
-            <span className="inline-flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full bg-store-primary text-store-on-primary text-[11px] font-extrabold tabular-nums">
+            <span className="inline-flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full bg-store-ink text-white text-[11px] font-extrabold tabular-nums">
               {cartCount}
             </span>
           </button>
@@ -134,11 +134,11 @@ export function StoreHeader(
               autoFocus
               aria-label="Buscar productos"
               placeholder="Buscar productos o marcas..."
-              className="min-w-0 flex-1 bg-transparent text-[16px] text-store-ink placeholder:text-store-muted focus:outline-hidden"
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-store-text placeholder:text-store-muted focus:outline-hidden"
             />
             <button
               type="submit"
-              className="rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-3.5 h-11 text-xs font-extrabold shrink-0 cursor-pointer"
+              className="rounded-full bg-store-ink hover:bg-store-ink-soft text-white px-3.5 h-11 text-xs font-extrabold shrink-0 cursor-pointer"
             >
               Buscar
             </button>
@@ -146,7 +146,7 @@ export function StoreHeader(
         </div>
       )}
 
-      {/* Segunda barra: petróleo exacto #0C4651 centrado con solo enlaces principales */}
+      {/* Segunda barra con enlaces principales */}
       <div className="hidden md:block bg-store-ink border-t border-white/15">
         <div className="store-width h-11 flex items-center justify-center">
           <nav
@@ -168,7 +168,7 @@ export function StoreHeader(
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-store-primary" />
+                    <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-white" />
                   )}
                 </Link>
               );

@@ -61,13 +61,13 @@ export function ContactoClient() {
     <StorePage>
       <div className="space-y-6 sm:space-y-8">
         {/* Banner superior de contacto */}
-        <section className="rounded-3xl store-hero-banner text-white p-6 sm:p-9 lg:p-10 relative overflow-hidden shadow-[0_14px_38px_rgba(12,70,81,0.2)]">
+        <section className="rounded-3xl store-hero-banner text-white p-6 sm:p-9 lg:p-10 relative overflow-hidden shadow-[0_14px_38px_rgba(15,23,42,0.16)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-store-primary/15 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10 blur-3xl"
           />
           <div className="relative z-10 max-w-2xl space-y-3">
-            <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
+            <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
               Atención al cliente
             </p>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
@@ -92,7 +92,7 @@ export function ContactoClient() {
             {phone && (
               <a
                 href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                className="group rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-center gap-4 shadow-[0_2px_10px_rgba(12,70,81,0.04)] hover:border-store-ink/30 transition-all"
+                className="group rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-center gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-store-ink/30 transition-all"
               >
                 <span className="size-11 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center shrink-0">
                   <Phone className="h-5 w-5" />
@@ -101,7 +101,7 @@ export function ContactoClient() {
                   <p className="text-xs sm:text-sm font-medium text-store-muted">
                     Teléfono
                   </p>
-                  <p className="text-[15px] sm:text-base font-extrabold text-store-ink wrap-anywhere group-hover:text-store-ink-soft">
+                  <p className="text-[15px] sm:text-base font-extrabold text-store-text wrap-anywhere group-hover:text-store-ink">
                     {phone}
                   </p>
                 </div>
@@ -112,7 +112,7 @@ export function ContactoClient() {
             {email && (
               <a
                 href={`mailto:${email}`}
-                className="group rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-center gap-4 shadow-[0_2px_10px_rgba(12,70,81,0.04)] hover:border-store-ink/30 transition-all"
+                className="group rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-center gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-store-ink/30 transition-all"
               >
                 <span className="size-11 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center shrink-0">
                   <Mail className="h-5 w-5" />
@@ -121,7 +121,7 @@ export function ContactoClient() {
                   <p className="text-xs sm:text-sm font-medium text-store-muted">
                     Correo electrónico
                   </p>
-                  <p className="text-[15px] sm:text-base font-extrabold text-store-ink wrap-anywhere group-hover:text-store-ink-soft">
+                  <p className="text-[15px] sm:text-base font-extrabold text-store-text wrap-anywhere group-hover:text-store-ink">
                     {email}
                   </p>
                 </div>
@@ -130,7 +130,7 @@ export function ContactoClient() {
             )}
 
             {hours && (
-              <div className="rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-start gap-4 shadow-[0_2px_10px_rgba(12,70,81,0.04)]">
+              <div className="rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-start gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                 <span className="size-11 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center shrink-0">
                   <Clock className="h-5 w-5" />
                 </span>
@@ -138,7 +138,7 @@ export function ContactoClient() {
                   <p className="text-xs sm:text-sm font-medium text-store-muted">
                     Horario de atención
                   </p>
-                  <p className="text-[15px] sm:text-base font-bold text-store-ink mt-0.5 leading-snug">
+                  <p className="text-[15px] sm:text-base font-bold text-store-text mt-0.5 leading-snug">
                     {hours}
                   </p>
                 </div>
@@ -146,7 +146,7 @@ export function ContactoClient() {
             )}
 
             {(address || mapsHref) && (
-              <div className="rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-start gap-4 shadow-[0_2px_10px_rgba(12,70,81,0.04)]">
+              <div className="rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-start gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                 <span className="size-11 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center shrink-0">
                   <MapPin className="h-5 w-5" />
                 </span>
@@ -156,11 +156,11 @@ export function ContactoClient() {
                       Dirección de tienda
                     </p>
                     {address ? (
-                      <address className="not-italic text-[15px] sm:text-base font-bold text-store-ink mt-0.5 leading-snug wrap-anywhere">
+                      <address className="not-italic text-[15px] sm:text-base font-bold text-store-text mt-0.5 leading-snug wrap-anywhere">
                         {address}
                       </address>
                     ) : (
-                      <p className="text-[15px] sm:text-base font-bold text-store-ink mt-0.5">
+                      <p className="text-[15px] sm:text-base font-bold text-store-text mt-0.5">
                         Ubicación en mapa
                       </p>
                     )}
@@ -181,7 +181,7 @@ export function ContactoClient() {
             )}
 
             {socials.length > 0 && (
-              <div className="rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-start gap-4 shadow-[0_2px_10px_rgba(12,70,81,0.04)]">
+              <div className="rounded-3xl bg-white border border-store-border/80 p-4 sm:p-5 flex items-start gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                 <span className="size-11 rounded-2xl bg-store-primary-tint text-store-ink flex items-center justify-center shrink-0">
                   <Share2 className="h-5 w-5" />
                 </span>
@@ -196,7 +196,7 @@ export function ContactoClient() {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-xl bg-store-surface hover:bg-store-ink hover:text-white px-3 py-1.5 text-sm font-bold text-store-ink transition-colors"
+                        className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-xl bg-store-surface hover:bg-store-ink hover:text-white px-3 py-1.5 text-sm font-bold text-store-text transition-colors"
                       >
                         <span>
                           {s.platform}: {s.handle}
@@ -225,13 +225,13 @@ export function ContactoClient() {
           {/* Tarjeta de consulta rápida por WhatsApp */}
           <div className={whatsappOnly ? "min-w-0" : "min-w-0 lg:col-span-7"}>
             {whatsapp ? (
-              <section className="rounded-3xl bg-white border border-store-border/80 p-5 sm:p-7 space-y-5 shadow-[0_4px_20px_rgba(12,70,81,0.05)]">
+              <section className="rounded-3xl bg-white border border-store-border/80 p-5 sm:p-7 space-y-5 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
                 <div className="flex items-start gap-3">
-                  <span className="size-11 rounded-2xl bg-store-primary text-store-on-primary flex items-center justify-center shrink-0">
+                  <span className="size-11 rounded-2xl bg-store-whatsapp text-white flex items-center justify-center shrink-0">
                     <MessageCircle className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 className="text-lg sm:text-xl font-extrabold text-store-ink">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-store-text">
                       Consultar por WhatsApp
                     </h2>
                     <p className="text-sm text-store-muted mt-0.5 leading-snug">
@@ -249,7 +249,7 @@ export function ContactoClient() {
                       className={`min-h-9 pointer-coarse:min-h-11 rounded-full px-3.5 py-1.5 text-sm font-semibold border transition-colors cursor-pointer ${
                         message === topic
                           ? "bg-store-ink border-store-ink text-white"
-                          : "bg-store-surface/80 border-store-border/80 text-store-ink hover:bg-store-surface"
+                          : "bg-store-surface/80 border-store-border/80 text-store-text hover:bg-store-surface"
                       }`}
                     >
                       {topic}
@@ -260,7 +260,7 @@ export function ContactoClient() {
                 <div className="space-y-2">
                   <label
                     htmlFor="consulta"
-                    className="block text-sm font-bold text-store-ink"
+                    className="block text-sm font-bold text-store-text"
                   >
                     Tu mensaje
                   </label>
@@ -271,7 +271,7 @@ export function ContactoClient() {
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={`Hola ${settings.storeName}, me gustaría consultar sobre...`}
                     rows={4}
-                    className="w-full rounded-2xl border border-store-border bg-store-surface/60 focus:bg-white focus:border-store-ink focus:outline-hidden p-3.5 text-base sm:text-sm pointer-coarse:text-base text-store-ink placeholder:text-store-muted transition-colors"
+                    className="w-full rounded-2xl border border-store-border bg-store-surface/60 focus:bg-white focus:border-store-ink focus:outline-hidden p-3.5 text-base sm:text-sm pointer-coarse:text-base text-store-text placeholder:text-store-muted transition-colors"
                   />
                 </div>
 
@@ -280,7 +280,7 @@ export function ContactoClient() {
                     Podrás revisar y enviar el mensaje al abrir WhatsApp.
                   </p>
                   <a
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 h-12 text-sm font-extrabold shadow-xs transition-transform active:scale-95 shrink-0"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-store-whatsapp hover:bg-store-whatsapp-hover text-white px-6 h-12 text-sm font-extrabold shadow-xs transition-transform active:scale-95 shrink-0"
                     target="_blank"
                     rel="noopener noreferrer"
                     href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
@@ -294,8 +294,8 @@ export function ContactoClient() {
                 </div>
               </section>
             ) : (
-              <section className="rounded-3xl bg-white border border-store-border/80 p-6 sm:p-8 space-y-4 shadow-[0_4px_20px_rgba(12,70,81,0.05)]">
-                <h2 className="text-xl font-extrabold text-store-ink">
+              <section className="rounded-3xl bg-white border border-store-border/80 p-6 sm:p-8 space-y-4 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
+                <h2 className="text-xl font-extrabold text-store-text">
                   Explora nuestro catálogo
                 </h2>
                 <p className="text-[15px] sm:text-base text-store-muted leading-relaxed">

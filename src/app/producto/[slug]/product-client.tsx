@@ -304,7 +304,7 @@ export function ProductDetailClient({
   );
 
   return (
-    <div className="min-h-screen bg-store-surface/65 md:bg-store-bg text-store-ink font-store flex flex-col pb-28 md:pb-0 selection:bg-store-primary selection:text-store-on-primary">
+    <div className="min-h-screen bg-store-surface/65 md:bg-store-bg text-store-text font-store flex flex-col pb-28 md:pb-0 selection:bg-store-ink selection:text-white">
       <StoreHeader
         categories={categories}
         activeCategory={product.category?.slug}
@@ -316,13 +316,13 @@ export function ProductDetailClient({
         className="hidden md:block border-b border-store-border bg-white py-3 px-4 sm:px-6 lg:px-8"
       >
         <div className="max-w-[1380px] mx-auto flex items-center gap-2 text-xs text-store-muted overflow-x-auto whitespace-nowrap no-scrollbar">
-          <Link href="/" className="hover:text-store-ink transition-colors">
+          <Link href="/" className="hover:text-store-text transition-colors">
             Inicio
           </Link>
           <ChevronRight className="h-3 w-3 shrink-0" />
           <Link
             href="/catalogo"
-            className="hover:text-store-ink transition-colors"
+            className="hover:text-store-text transition-colors"
           >
             Catálogo
           </Link>
@@ -331,7 +331,7 @@ export function ProductDetailClient({
               <ChevronRight className="h-3 w-3 shrink-0" />
               <Link
                 href={`/catalogo?cat=${product.category.slug}`}
-                className="hover:text-store-ink transition-colors"
+                className="hover:text-store-text transition-colors"
               >
                 {product.category.name}
               </Link>
@@ -339,7 +339,7 @@ export function ProductDetailClient({
           )}
           <ChevronRight className="h-3 w-3 shrink-0" />
           <span
-            className="text-store-ink font-semibold truncate max-w-sm"
+            className="text-store-text font-semibold truncate max-w-sm"
             aria-current="page"
           >
             {product.name}
@@ -358,7 +358,7 @@ export function ProductDetailClient({
                 <Link
                   href="/catalogo"
                   aria-label="Volver al catálogo"
-                  className="pointer-events-auto md:hidden size-11 rounded-2xl bg-white/95 border border-store-border/75 text-store-ink flex items-center justify-center shadow-xs"
+                  className="pointer-events-auto md:hidden size-11 rounded-2xl bg-white/95 border border-store-border/75 text-store-text flex items-center justify-center shadow-xs"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Link>
@@ -367,7 +367,7 @@ export function ProductDetailClient({
                   <button
                     type="button"
                     onClick={handleShare}
-                    className="size-11 rounded-2xl bg-white/95 border border-store-border/75 hover:bg-white text-store-ink flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                    className="size-11 rounded-2xl bg-white/95 border border-store-border/75 hover:bg-white text-store-text flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                     title="Compartir producto"
                     aria-label="Compartir enlace"
                   >
@@ -378,8 +378,8 @@ export function ProductDetailClient({
                     onClick={() => toggleFavorite(product.id)}
                     className={`hidden md:flex size-11 rounded-2xl border items-center justify-center shadow-xs transition-colors cursor-pointer ${
                       isFav
-                        ? "bg-store-ink border-store-ink text-store-primary"
-                        : "bg-white/95 border-store-border/75 hover:bg-white text-store-ink"
+                        ? "bg-store-ink border-store-ink text-white"
+                        : "bg-white/95 border-store-border/75 hover:bg-white text-store-text"
                     }`}
                     title={
                       isFav ? "Quitar de favoritos" : "Guardar en favoritos"
@@ -426,7 +426,7 @@ export function ProductDetailClient({
                     disabled={activeImageIndex <= 0}
                     onClick={() => selectSlide(activeImageIndex - 1)}
                     aria-label="Imagen anterior"
-                    className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 border border-store-border text-store-ink shadow-xs items-center justify-center hover:bg-white transition-colors disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                    className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 border border-store-border text-store-text shadow-xs items-center justify-center hover:bg-white transition-colors disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -435,7 +435,7 @@ export function ProductDetailClient({
                     disabled={activeImageIndex >= images.length - 1}
                     onClick={() => selectSlide(activeImageIndex + 1)}
                     aria-label="Siguiente imagen"
-                    className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 border border-store-border text-store-ink shadow-xs items-center justify-center hover:bg-white transition-colors disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                    className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 border border-store-border text-store-text shadow-xs items-center justify-center hover:bg-white transition-colors disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -530,7 +530,7 @@ export function ProductDetailClient({
                     </Link>
                   </div>
 
-                  <h1 className="wrap-anywhere text-2xl sm:text-3xl lg:text-4xl font-extrabold text-store-ink tracking-[-0.03em] leading-[1.1]">
+                  <h1 className="wrap-anywhere text-2xl sm:text-3xl lg:text-4xl font-extrabold text-store-text tracking-[-0.03em] leading-[1.1]">
                     {product.name}
                   </h1>
                 </div>
@@ -540,8 +540,8 @@ export function ProductDetailClient({
                   onClick={() => toggleFavorite(product.id)}
                   className={`md:hidden size-11 rounded-full border flex items-center justify-center shadow-2xs shrink-0 cursor-pointer ${
                     isFav
-                      ? "bg-store-ink border-store-ink text-store-primary"
-                      : "bg-white border-store-border text-store-ink"
+                      ? "bg-store-ink border-store-ink text-white"
+                      : "bg-white border-store-border text-store-text"
                   }`}
                   aria-pressed={isFav}
                   aria-label={
@@ -563,7 +563,7 @@ export function ProductDetailClient({
               {/* Precio debajo de la descripción + estado sin contador */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div>
-                  <span className="text-3xl font-extrabold text-store-ink tabular-nums block leading-none">
+                  <span className="text-3xl font-extrabold text-store-text tabular-nums block leading-none">
                     {formatCurrency(product.price)}
                   </span>
                   <p className="text-xs text-store-muted mt-1.5">
@@ -581,7 +581,7 @@ export function ProductDetailClient({
                   <span
                     className={
                       inStock
-                        ? "text-store-ink font-semibold"
+                        ? "text-store-text font-semibold"
                         : "text-store-muted font-medium"
                     }
                   >
@@ -607,7 +607,7 @@ export function ProductDetailClient({
                     <fieldset key={dim.name} className="min-w-0 space-y-2.5">
                       <legend className="text-sm font-medium text-store-muted">
                         {dim.name}:{" "}
-                        <span className="text-store-ink font-semibold">
+                        <span className="text-store-text font-semibold">
                           {currentVal}
                         </span>
                       </legend>
@@ -650,7 +650,7 @@ export function ProductDetailClient({
                               className={`max-w-full flex-wrap wrap-anywhere rounded-xl min-h-11 min-w-12 px-3.5 border text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                                 selected
                                   ? "bg-store-ink border-store-ink text-white font-bold shadow-2xs"
-                                  : "bg-white border-store-border text-store-ink hover:border-store-ink"
+                                  : "bg-white border-store-border text-store-text hover:border-store-ink"
                               } ${!opt.available ? "opacity-50" : ""}`}
                             >
                               <span>{opt.value}</span>
@@ -671,7 +671,7 @@ export function ProductDetailClient({
               <fieldset className="min-w-0 space-y-2.5 pt-4 border-t border-store-border">
                 <legend className="text-sm font-medium text-store-muted">
                   {product.variantSelector || "Opción"}:{" "}
-                  <span className="text-store-ink font-semibold">
+                  <span className="text-store-text font-semibold">
                     {product.variant}
                   </span>
                 </legend>
@@ -710,7 +710,7 @@ export function ProductDetailClient({
                         className={`max-w-full flex-wrap wrap-anywhere rounded-xl min-h-11 px-3.5 border text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
                           selected
                             ? "bg-store-ink border-store-ink text-white font-bold shadow-2xs"
-                            : "bg-white border-store-border text-store-ink hover:border-store-ink"
+                            : "bg-white border-store-border text-store-text hover:border-store-ink"
                         } ${option.stock === 0 ? "opacity-50" : ""}`}
                         onClick={() => switchToVariant(option)}
                       >
@@ -738,13 +738,13 @@ export function ProductDetailClient({
                     type="button"
                     disabled={quantity <= 1 || !inStock}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="size-11 rounded-full flex items-center justify-center text-store-ink hover:bg-store-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="size-11 rounded-full flex items-center justify-center text-store-text hover:bg-store-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     title="Disminuir cantidad"
                     aria-label="Disminuir cantidad"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="px-2 font-semibold text-base text-store-ink tabular-nums select-none">
+                  <span className="px-2 font-semibold text-base text-store-text tabular-nums select-none">
                     {quantity}
                   </span>
                   <button
@@ -753,7 +753,7 @@ export function ProductDetailClient({
                     onClick={() =>
                       setQuantity((q) => Math.min(product.stock, q + 1))
                     }
-                    className="size-11 rounded-full flex items-center justify-center text-store-ink hover:bg-store-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="size-11 rounded-full flex items-center justify-center text-store-text hover:bg-store-bg disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     title="Aumentar cantidad"
                     aria-label="Aumentar cantidad"
                   >
@@ -766,7 +766,7 @@ export function ProductDetailClient({
                 <span className="text-xs text-store-muted block">
                   Subtotal
                 </span>
-                <span className="text-lg font-bold text-store-ink tabular-nums">
+                <span className="text-lg font-bold text-store-text tabular-nums">
                   {totalBs}
                 </span>
               </div>
@@ -793,7 +793,7 @@ export function ProductDetailClient({
                   href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-12 rounded-2xl bg-store-primary hover:bg-store-primary-hover text-store-on-primary text-sm font-extrabold flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] shadow-xs"
+                  className="h-12 rounded-2xl bg-store-whatsapp hover:bg-store-whatsapp-hover text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] shadow-xs"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Pedir por WhatsApp</span>
@@ -808,7 +808,7 @@ export function ProductDetailClient({
           <section className="space-y-5 pt-8 md:pt-10 border-t border-store-border">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-store-ink">
+                <h2 className="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-store-text">
                   También te puede interesar
                 </h2>
                 <p className="text-sm text-store-muted mt-1">
@@ -824,7 +824,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => scrollRelated(-1)}
                     aria-label="Deslizar productos relacionados a la izquierda"
-                    className="h-9 w-9 rounded-full bg-white border border-store-border hover:bg-store-surface text-store-ink flex items-center justify-center transition-colors cursor-pointer"
+                    className="h-9 w-9 rounded-full bg-white border border-store-border hover:bg-store-surface text-store-text flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -832,7 +832,7 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => scrollRelated(1)}
                     aria-label="Deslizar productos relacionados a la derecha"
-                    className="h-9 w-9 rounded-full bg-white border border-store-border hover:bg-store-surface text-store-ink flex items-center justify-center transition-colors cursor-pointer"
+                    className="h-9 w-9 rounded-full bg-white border border-store-border hover:bg-store-surface text-store-text flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -853,7 +853,7 @@ export function ProductDetailClient({
 
             <div
               ref={relatedSliderRef}
-              className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-stretch gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 scroll-smooth"
+              className="-mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 flex items-stretch gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 scroll-smooth"
             >
               {relatedProducts.map((p) => (
                 <div
@@ -869,15 +869,15 @@ export function ProductDetailClient({
       </main>
 
       {/* Barra fija inferior de compra en móvil */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-store-border shadow-[0_-8px_24px_rgba(12,70,81,0.08)] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-2">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-store-border shadow-[0_-8px_24px_rgba(15,23,42,0.08)] px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-2">
         <button
           type="button"
           onClick={() => toggleFavorite(product.id)}
           aria-label={isFav ? "Quitar de favoritos" : "Guardar en favoritos"}
           className={`h-11 w-11 rounded-2xl border flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-transform ${
             isFav
-              ? "bg-store-ink border-store-ink text-store-primary"
-              : "bg-white border-store-border text-store-ink"
+              ? "bg-store-ink border-store-ink text-white"
+              : "bg-white border-store-border text-store-text"
           }`}
         >
           <Heart className={`h-5 w-5 ${isFav ? "fill-current" : ""}`} />
@@ -900,7 +900,7 @@ export function ProductDetailClient({
             href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-11 rounded-2xl bg-store-primary hover:bg-store-primary-hover text-store-on-primary font-extrabold text-sm px-3 sm:px-3.5 flex items-center justify-center gap-1.5 shadow-sm shrink-0 transition-colors active:scale-[0.99]"
+            className="h-11 rounded-2xl bg-store-whatsapp hover:bg-store-whatsapp-hover text-white font-extrabold text-sm px-3 sm:px-3.5 flex items-center justify-center gap-1.5 shadow-sm shrink-0 transition-colors active:scale-[0.99]"
           >
             <MessageCircle className="h-4 w-4 shrink-0" />
             <span>WhatsApp</span>
