@@ -288,7 +288,7 @@ export default function AdminDashboardPage() {
           <Link href="/portal/ventas" className="col-span-2">
             <Button
               size="sm"
-              className="h-10 px-5 rounded-xl bg-admin-brand hover:bg-admin-brand-hover text-admin-on-solid text-xs font-semibold gap-2 transition-all active:scale-95 cursor-pointer"
+              className="h-10 px-5 rounded-xl admin-cta-highlight text-xs font-bold gap-2 transition-all active:scale-95 cursor-pointer"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
               <span>Cobrar en POS</span>
