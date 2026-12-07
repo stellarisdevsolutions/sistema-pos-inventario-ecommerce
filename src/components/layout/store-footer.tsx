@@ -31,7 +31,7 @@ export function StoreFooter() {
       <div className="store-width grid grid-cols-2 lg:grid-cols-12 gap-x-4 gap-y-7 sm:gap-8 py-9 sm:py-12">
         <div className="col-span-2 lg:col-span-5 min-w-0 space-y-3 [overflow-wrap:anywhere]">
           <Link href="/" className="inline-flex items-center gap-2.5 group">
-            <span className="size-8 rounded-xl bg-white text-store-ink flex items-center justify-center shrink-0">
+            <span className="size-8 rounded-xl bg-store-primary text-store-on-primary flex items-center justify-center shrink-0">
               <Store size={16} />
             </span>
             <span className="store-wordmark text-white">
@@ -56,7 +56,7 @@ export function StoreFooter() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-semibold text-white/80 hover:text-white transition-colors"
+                  className="text-sm font-semibold text-white/80 hover:text-store-primary transition-colors"
                 >
                   {s.label}
                 </a>
@@ -121,7 +121,7 @@ export function StoreFooter() {
           >
             <Link
               href="/portal"
-              className="text-white hover:underline font-semibold transition-colors"
+              className="text-store-primary hover:underline font-semibold transition-colors"
             >
               Acceso al panel →
             </Link>

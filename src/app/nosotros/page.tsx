@@ -67,10 +67,10 @@ async function NosotrosContent() {
         <section className="rounded-3xl store-hero-banner text-white p-6 sm:p-10 lg:p-12 relative overflow-hidden shadow-[0_14px_38px_rgba(15,23,42,0.16)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-white/10 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-store-primary/15 blur-3xl"
           />
           <div className="relative z-10 max-w-2xl space-y-4">
-            <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
+            <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
               Sobre nosotros
             </p>
 
@@ -87,7 +87,7 @@ async function NosotrosContent() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/catalogo"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-6 min-h-11 text-sm font-extrabold shadow-md transition-transform active:scale-95"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 min-h-11 text-sm font-extrabold shadow-md transition-transform active:scale-95"
               >
                 <span>Explorar catálogo</span>
                 <ArrowRight className="h-4 w-4" />
@@ -183,7 +183,7 @@ async function NosotrosContent() {
               <div className="space-y-3 text-sm sm:text-[15px]">
                 {(address || mapsHref) && (
                   <div className="flex items-start gap-3 text-white/85">
-                    <MapPin className="h-4 w-4 text-white/90 shrink-0 mt-1" />
+                    <MapPin className="h-4 w-4 text-store-primary shrink-0 mt-1" />
                     <div className="min-w-0 space-y-1 wrap-anywhere">
                       {address && <span className="block">{address}</span>}
                       {mapsHref && (
@@ -191,7 +191,7 @@ async function NosotrosContent() {
                           href={mapsHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 text-sm font-bold text-white hover:underline"
+                          className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 text-sm font-bold text-store-primary hover:underline"
                         >
                           <span>Ver en Google Maps</span>
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -202,13 +202,13 @@ async function NosotrosContent() {
                 )}
                 {hours && (
                   <div className="flex items-start gap-3 text-white/85">
-                    <Clock className="h-4 w-4 text-white/90 shrink-0 mt-1" />
+                    <Clock className="h-4 w-4 text-store-primary shrink-0 mt-1" />
                     <span>{hours}</span>
                   </div>
                 )}
                 {phone && (
                   <div className="flex items-center gap-3 text-white/85">
-                    <Phone className="h-4 w-4 text-white/90 shrink-0" />
+                    <Phone className="h-4 w-4 text-store-primary shrink-0" />
                     <a
                       href={`tel:${phone.replace(/[^+\d]/g, "")}`}
                       className="hover:text-white transition-colors"
@@ -219,7 +219,7 @@ async function NosotrosContent() {
                 )}
                 {email && (
                   <div className="flex items-center gap-3 text-white/85">
-                    <Mail className="h-4 w-4 text-white/90 shrink-0" />
+                    <Mail className="h-4 w-4 text-store-primary shrink-0" />
                     <a
                       href={`mailto:${email}`}
                       className="hover:text-white transition-colors wrap-anywhere"
@@ -275,7 +275,7 @@ async function NosotrosContent() {
             ) : (
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <span>Ver contacto</span>
                 <ArrowRight className="h-4 w-4" />

@@ -64,10 +64,10 @@ export function ContactoClient() {
         <section className="rounded-3xl store-hero-banner text-white p-6 sm:p-9 lg:p-10 relative overflow-hidden shadow-[0_14px_38px_rgba(15,23,42,0.16)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-store-primary/15 blur-3xl"
           />
           <div className="relative z-10 max-w-2xl space-y-3">
-            <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
+            <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
               Atención al cliente
             </p>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">

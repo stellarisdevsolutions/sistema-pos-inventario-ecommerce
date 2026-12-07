@@ -157,7 +157,7 @@ export function HomeClient({
             <div className="w-full min-h-[184px] sm:min-h-0 rounded-3xl store-hero-banner text-white relative overflow-hidden shadow-[0_4px_14px_rgba(15,23,42,0.12)] flex items-center">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 sm:h-96 sm:w-96 rounded-full bg-white/10 blur-3xl"
+                className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 sm:h-96 sm:w-96 rounded-full bg-store-primary/15 blur-3xl"
               />
 
               {/* Móvil: imagen continua a ancho completo (sin costura) encuadrada a la derecha */}
@@ -178,7 +178,7 @@ export function HomeClient({
 
               <div className="relative z-10 w-full sm:grid sm:grid-cols-12 items-center">
                 <div className="max-w-[60%] sm:max-w-none sm:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-center gap-2.5 sm:gap-4 lg:gap-5">
-                  <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
+                  <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
                     Tienda oficial
                   </p>
 
@@ -194,7 +194,7 @@ export function HomeClient({
                   <div className="hidden sm:flex flex-wrap items-center gap-3 pt-1">
                     <Link
                       href="/catalogo"
-                      className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-6 py-2 text-sm font-extrabold shadow-md transition-transform active:scale-95"
+                      className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-6 py-2 text-sm font-extrabold shadow-md transition-transform active:scale-95"
                     >
                       <span>Explorar catálogo</span>
                       <ArrowRight className="size-4 shrink-0" />
@@ -353,7 +353,7 @@ export function HomeClient({
         <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-7 rounded-3xl store-promo-banner text-white p-6 lg:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-5 shadow-md">
             <div className="space-y-2 max-w-md">
-              <p className="inline-flex items-center border-l-[3px] border-white/70 pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-white/90 w-fit leading-tight">
+              <p className="inline-flex items-center border-l-[3px] border-store-primary pl-2.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-store-primary w-fit leading-tight">
                 Catálogo completo
               </p>
               <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
@@ -398,7 +398,7 @@ export function HomeClient({
             ) : (
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 text-store-ink px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-store-primary hover:bg-store-primary-hover text-store-on-primary px-5 h-11 text-sm font-extrabold transition-colors w-full sm:w-fit"
               >
                 <span>Ir a contacto</span>
                 <ArrowRight className="h-4 w-4" />

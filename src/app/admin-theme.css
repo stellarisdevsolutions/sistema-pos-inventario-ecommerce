@@ -4,19 +4,21 @@
    automáticamente desde aquí mediante color-mix().
    ========================================================================= */
 :root {
-  --admin-pigment: #0f7682;      /* Teal petróleo principal (botones, tabs activos, detalle) */
-  --admin-ink: #0c4651;          /* Petróleo profundo de marca (sidebar y base oscura) */
-  --admin-highlight: #e6ff2a;    /* Guiño lima de marca (logo del panel y filete activo) */
+  --admin-pigment: #145c6a;      /* Borde / Hover y botones interactivos de marca */
+  --admin-ink: #0c4651;          /* Primario Kano Dev: sidebar, bloques oscuros y hover */
+  --admin-ink-deep: #08343d;     /* Tarjeta oscura: .ticket-detail, contraste profundo */
+  --admin-highlight: #e6ff2a;    /* Acento Lima Eléctrico: logo, filete activo, CTA oscuro */
+  --admin-on-highlight: #08343d; /* Texto oscuro de máximo contraste sobre #E6FF2A */
   --admin-surface-base: #f4f7f8; /* Fondo neutro frío del área de trabajo */
-  --admin-on-solid: #ffffff;     /* Texto sobre acento y superficies oscuras */
+  --admin-on-solid: #ffffff;     /* Secundario blanco: tarjetas y texto sobre bloques oscuros */
 
   /* Tokens derivados automáticos — modo claro (no editar) */
-  --admin-brand: color-mix(in srgb, var(--admin-pigment) 92%, var(--admin-ink));
-  --admin-brand-hover: color-mix(in srgb, var(--admin-pigment) 72%, var(--admin-ink));
-  --admin-brand-soft: color-mix(in srgb, var(--admin-pigment) 80%, var(--admin-on-solid));
-  --admin-brand-light: color-mix(in srgb, var(--admin-pigment) 12%, var(--admin-card-bg));
+  --admin-brand: var(--admin-pigment);
+  --admin-brand-hover: var(--admin-ink);
+  --admin-brand-soft: color-mix(in srgb, var(--admin-pigment) 84%, var(--admin-on-solid));
+  --admin-brand-light: color-mix(in srgb, var(--admin-pigment) 11%, var(--admin-card-bg));
   --admin-brand-subtle: color-mix(in srgb, var(--admin-pigment) 5%, var(--admin-card-bg));
-  --admin-brand-text: color-mix(in srgb, var(--admin-pigment) 84%, var(--admin-ink));
+  --admin-brand-text: var(--admin-ink);
   --admin-accent: var(--admin-brand);
   --admin-accent-hover: var(--admin-brand-hover);
 
@@ -24,20 +26,20 @@
   --admin-card-bg: var(--admin-on-solid);
   --admin-raised: color-mix(in srgb, var(--admin-ink) 4%, var(--admin-surface-base));
   --admin-card-border: color-mix(in srgb, var(--admin-ink) 13%, var(--admin-on-solid));
-  --admin-text: color-mix(in srgb, var(--admin-ink) 62%, #000000);
-  --admin-secondary: color-mix(in srgb, var(--admin-ink) 74%, var(--admin-surface-base));
-  --admin-muted: color-mix(in srgb, var(--admin-ink) 56%, var(--admin-surface-base));
+  --admin-text: #0f172a;
+  --admin-secondary: #334e54;
+  --admin-muted: #5b7278;
 
   --admin-sidebar-bg: var(--admin-ink);
-  --admin-surface-dark: color-mix(in srgb, var(--admin-ink) 76%, #000000);
-  --admin-sidebar-border: color-mix(in srgb, var(--admin-on-solid) 13%, transparent);
-  --admin-sidebar-text: color-mix(in srgb, var(--admin-on-solid) 88%, var(--admin-ink));
-  --admin-sidebar-muted: color-mix(in srgb, var(--admin-on-solid) 62%, var(--admin-ink));
-  --admin-sidebar-hover: color-mix(in srgb, var(--admin-on-solid) 10%, var(--admin-ink));
+  --admin-surface-dark: var(--admin-ink);
+  --admin-sidebar-border: color-mix(in srgb, var(--admin-pigment) 65%, transparent);
+  --admin-sidebar-text: color-mix(in srgb, var(--admin-on-solid) 90%, var(--admin-ink));
+  --admin-sidebar-muted: color-mix(in srgb, var(--admin-on-solid) 64%, var(--admin-ink));
+  --admin-sidebar-hover: var(--admin-pigment);
 
-  --admin-inverse: color-mix(in srgb, var(--admin-ink) 86%, var(--admin-pigment));
-  --admin-inverse-border: color-mix(in srgb, var(--admin-on-solid) 16%, var(--admin-inverse));
-  --admin-inverse-muted: color-mix(in srgb, var(--admin-on-solid) 74%, var(--admin-inverse));
+  --admin-inverse: var(--admin-ink-deep);
+  --admin-inverse-border: color-mix(in srgb, var(--admin-pigment) 70%, transparent);
+  --admin-inverse-muted: color-mix(in srgb, var(--admin-on-solid) 76%, var(--admin-inverse));
 
   --admin-success: #0d7a5f;
   --admin-warning: #a85c08;
@@ -45,29 +47,29 @@
 }
 
 .dark {
-  --admin-workspace-bg: color-mix(in srgb, var(--admin-ink) 28%, #060b0d);
-  --admin-card-bg: color-mix(in srgb, var(--admin-ink) 40%, #091216);
-  --admin-raised: color-mix(in srgb, var(--admin-ink) 50%, #0d1a1f);
-  --admin-card-border: color-mix(in srgb, var(--admin-on-solid) 13%, var(--admin-card-bg));
-  --admin-text: color-mix(in srgb, var(--admin-on-solid) 95%, var(--admin-pigment));
-  --admin-secondary: color-mix(in srgb, var(--admin-on-solid) 78%, var(--admin-ink));
-  --admin-muted: color-mix(in srgb, var(--admin-on-solid) 58%, var(--admin-ink));
+  --admin-workspace-bg: #06242b;
+  --admin-card-bg: var(--admin-ink-deep);
+  --admin-raised: var(--admin-ink);
+  --admin-card-border: color-mix(in srgb, var(--admin-pigment) 55%, var(--admin-ink-deep));
+  --admin-text: #f3f8f9;
+  --admin-secondary: #c5d9dd;
+  --admin-muted: #8eaab0;
 
-  --admin-sidebar-bg: color-mix(in srgb, var(--admin-ink) 46%, #04090b);
-  --admin-surface-dark: color-mix(in srgb, var(--admin-ink) 42%, #050b0e);
-  --admin-sidebar-border: color-mix(in srgb, var(--admin-on-solid) 9%, transparent);
-  --admin-sidebar-hover: color-mix(in srgb, var(--admin-on-solid) 8%, var(--admin-sidebar-bg));
+  --admin-sidebar-bg: var(--admin-ink-deep);
+  --admin-surface-dark: var(--admin-ink-deep);
+  --admin-sidebar-border: color-mix(in srgb, var(--admin-pigment) 48%, transparent);
+  --admin-sidebar-hover: var(--admin-ink);
 
-  --admin-brand: color-mix(in srgb, var(--admin-pigment) 88%, var(--admin-on-solid));
-  --admin-brand-hover: color-mix(in srgb, var(--admin-pigment) 78%, var(--admin-on-solid));
-  --admin-brand-soft: color-mix(in srgb, var(--admin-pigment) 68%, var(--admin-on-solid));
-  --admin-brand-text: color-mix(in srgb, var(--admin-pigment) 58%, var(--admin-on-solid));
-  --admin-brand-light: color-mix(in srgb, var(--admin-pigment) 20%, var(--admin-card-bg));
-  --admin-brand-subtle: color-mix(in srgb, var(--admin-pigment) 10%, var(--admin-card-bg));
+  --admin-brand: var(--admin-pigment);
+  --admin-brand-hover: color-mix(in srgb, var(--admin-pigment) 84%, var(--admin-on-solid));
+  --admin-brand-soft: color-mix(in srgb, var(--admin-pigment) 74%, var(--admin-on-solid));
+  --admin-brand-text: var(--admin-highlight);
+  --admin-brand-light: color-mix(in srgb, var(--admin-pigment) 34%, var(--admin-card-bg));
+  --admin-brand-subtle: color-mix(in srgb, var(--admin-pigment) 20%, var(--admin-card-bg));
 
-  --admin-inverse: color-mix(in srgb, var(--admin-ink) 80%, var(--admin-pigment));
-  --admin-inverse-border: color-mix(in srgb, var(--admin-on-solid) 14%, var(--admin-inverse));
-  --admin-inverse-muted: color-mix(in srgb, var(--admin-on-solid) 70%, var(--admin-inverse));
+  --admin-inverse: var(--admin-ink-deep);
+  --admin-inverse-border: color-mix(in srgb, var(--admin-pigment) 65%, transparent);
+  --admin-inverse-muted: color-mix(in srgb, var(--admin-on-solid) 74%, var(--admin-inverse));
 
   --admin-success: #5ce1b0;
   --admin-warning: #ffbe6b;
@@ -126,7 +128,7 @@ body:has(.admin-frame), body:has(.admin-login) {
   }
   .admin-rail-mark {
     display: grid; place-items: center; width: 36px; height: 36px; flex: none;
-    border-radius: 10px; background: var(--admin-highlight); color: var(--admin-ink);
+    border-radius: 10px; background: var(--admin-highlight); color: var(--admin-on-highlight);
     transition: transform 160ms var(--admin-ease-out);
   }
   .admin-rail-brand:hover .admin-rail-mark { transform: scale(1.04); }
@@ -152,7 +154,7 @@ body:has(.admin-frame), body:has(.admin-login) {
   }
   .admin-rail-link:hover { background: var(--admin-sidebar-hover); color: var(--admin-on-solid); }
   .admin-rail-link:active { transform: scale(0.98); }
-  .admin-rail-link[aria-current="page"] { background: linear-gradient(115deg, var(--admin-brand) 0%, var(--admin-brand-hover) 100%); color: var(--admin-on-solid); font-weight: 600; box-shadow: inset 3px 0 0 var(--admin-highlight); }
+  .admin-rail-link[aria-current="page"] { background: linear-gradient(115deg, var(--admin-pigment) 0%, color-mix(in srgb, var(--admin-pigment) 65%, var(--admin-ink)) 100%); color: var(--admin-on-solid); font-weight: 600; box-shadow: inset 3px 0 0 var(--admin-highlight); }
   .admin-rail-store { padding-top: 9px; margin-top: auto; border-top: 1px solid var(--admin-sidebar-border); }
   .admin-header {
     position: sticky;
@@ -273,7 +275,7 @@ body:has(.admin-frame), body:has(.admin-login) {
 .admin-rail-label { letter-spacing: .085em; text-transform: uppercase; font-size: .66rem; }
 .admin-rail-link { min-height: 42px; border-radius: 12px; }
 .admin-rail-link[aria-current="page"] {
-  background: linear-gradient(115deg, var(--admin-brand) 0%, var(--admin-brand-hover) 100%);
+  background: linear-gradient(115deg, var(--admin-pigment) 0%, color-mix(in srgb, var(--admin-pigment) 65%, var(--admin-ink)) 100%);
   color: var(--admin-on-solid);
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--admin-highlight);
@@ -422,8 +424,8 @@ body:has(.admin-frame), body:has(.admin-login) {
 }
 .ticket-detail {
   display: grid; gap: 18px; padding: clamp(16px,1.6vw,26px); border-radius: 21px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--admin-pigment) 72%, var(--admin-ink)) 0%, color-mix(in srgb, var(--admin-pigment) 88%, var(--admin-on-solid)) 100%);
-  border: 1px solid color-mix(in srgb, var(--admin-on-solid) 16%, transparent);
+  background: var(--admin-ink-deep);
+  border: 1px solid var(--admin-pigment);
 }
 .ticket-detail small,.ticket-totals dt,.ticket-actions { font-size: .75rem; }
 .ticket-parties { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 15px; align-items: start; overflow-wrap: anywhere; }
@@ -451,8 +453,8 @@ body:has(.admin-frame), body:has(.admin-login) {
 .ticket-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .ticket-actions span { margin-right: auto; }
 .ticket-actions button {
-  background: var(--admin-on-solid); color: var(--admin-ink); font-weight: 700;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--admin-ink) 18%, transparent);
+  background: var(--admin-highlight); color: var(--admin-on-highlight); font-weight: 700;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--admin-ink-deep) 24%, transparent);
 }
 .ticket-actions a,.ticket-empty :is(button,a) { text-decoration: underline; }
 .ticket-empty { padding: 32px 0; text-align: center; }

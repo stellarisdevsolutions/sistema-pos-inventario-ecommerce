@@ -1,16 +1,22 @@
 :root {
   /* ========================================================
-     🎨 VARIABLES MAESTRAS INDEPENDIENTES DE LA TIENDA
-     Solo edita --store-ink-base para cambiar el color de marca
-     de toda la tienda. Los textos, bordes y fondos son neutros
-     para mantener legibilidad y estética con cualquier color.
+     🎨 VARIABLES MAESTRAS INDEPENDIENTES DE LA TIENDA (Kano Dev)
+     Blanco (#FFFFFF) + Verde Petróleo (#0C4651 / #08343D / #145C6A)
+     + Lima Eléctrico (#E6FF2A), con textos de producto neutros.
      ======================================================== */
-  --store-base: #ffffff; /* Tarjetas limpias */
-  --store-surface-base: #f4f5f7; /* Fondo neutro suave y cajas de foto */
-  --store-ink-base: #0c4651; /* Color de marca: header, banners, botones principales, footer */
+  --store-base: #ffffff; /* Secundario: fondo y tarjetas limpias */
+  --store-surface-base: #f4f6f6; /* Fondo neutro suave y cajas de foto */
+  --store-ink-base: #0c4651; /* Primario: barra nav, botones de producto, bloques */
+  --store-ink-deep-base: #08343d; /* Tarjeta oscura: footer y fondo oscuro profundo */
+  --store-ink-soft-base: #145c6a; /* Borde / Hover: barra superior, degradados y hover */
+
+  /* Acento Kano Dev (logo, CTAs en bloques oscuros, destacados) */
+  --store-accent: #e6ff2a; /* Lima Eléctrico */
+  --store-accent-hover: #d8f219; /* Lima hover */
+  --store-on-accent: #08343d; /* Contraste oscuro sobre #E6FF2A */
 
   /* Textos y bordes neutros (independientes del color de marca) */
-  --store-text-base: #111827; /* Negro grafito: títulos, nombres de productos, precios */
+  --store-text-base: #111827; /* Negro grafito: nombres de productos, precios, inputs */
   --store-muted-base: #525d6b; /* Gris neutro: descripciones, subtítulos, etiquetas */
   --store-border-base: #e2e8f0; /* Borde neutro limpio */
 
@@ -21,27 +27,27 @@
   /* 2. TOKENS DERIVADOS AUTOMÁTICOS DE LA TIENDA (no editar) */
   --store-bg: var(--store-base);
   --store-surface: var(--store-surface-base);
-  --store-surface-hover: #eaedf1;
+  --store-surface-hover: #eaeeef;
   --store-border: var(--store-border-base);
   --store-text: var(--store-text-base);
   --store-muted: var(--store-muted-base);
 
   --store-ink: var(--store-ink-base);
-  --store-ink-deep: color-mix(in srgb, var(--store-ink-base) 74%, #000000);
-  --store-ink-soft: color-mix(in srgb, var(--store-ink-base) 86%, #ffffff);
+  --store-ink-deep: var(--store-ink-deep-base);
+  --store-ink-soft: var(--store-ink-soft-base);
   --store-on-ink: #ffffff;
   --store-on-ink-muted: color-mix(in srgb, #ffffff 78%, var(--store-ink-base));
 
-  --store-primary: var(--store-ink-base);
-  --store-primary-hover: var(--store-ink-soft);
-  --store-primary-deep: var(--store-ink-deep);
+  --store-primary: var(--store-accent);
+  --store-primary-hover: var(--store-accent-hover);
+  --store-primary-deep: var(--store-ink-deep-base);
   --store-primary-tint: color-mix(
     in srgb,
     var(--store-ink-base) 9%,
     var(--store-base)
   );
   --store-primary-light: var(--store-primary-tint);
-  --store-on-primary: #ffffff;
+  --store-on-primary: var(--store-on-accent);
 
   /* 3. TOKENS DE ESTADO FIJO */
   --store-success: #16a34a;

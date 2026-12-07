@@ -17,7 +17,7 @@ export function StorefrontGate({ children }: { children: ReactNode }) {
     <Suspense
       fallback={
         <div className="min-h-screen bg-store-bg flex items-center justify-center p-8 font-store">
-          <div className="h-8 w-8 border-2 border-store-border border-t-store-primary rounded-full animate-spin" />
+          <div className="h-8 w-8 border-2 border-store-border border-t-store-ink rounded-full animate-spin" />
         </div>
       }
     >

@@ -378,7 +378,7 @@ export function ProductDetailClient({
                     onClick={() => toggleFavorite(product.id)}
                     className={`hidden md:flex size-11 rounded-2xl border items-center justify-center shadow-xs transition-colors cursor-pointer ${
                       isFav
-                        ? "bg-store-ink border-store-ink text-white"
+                        ? "bg-store-ink border-store-ink text-store-primary"
                         : "bg-white/95 border-store-border/75 hover:bg-white text-store-text"
                     }`}
                     title={
@@ -540,7 +540,7 @@ export function ProductDetailClient({
                   onClick={() => toggleFavorite(product.id)}
                   className={`md:hidden size-11 rounded-full border flex items-center justify-center shadow-2xs shrink-0 cursor-pointer ${
                     isFav
-                      ? "bg-store-ink border-store-ink text-white"
+                      ? "bg-store-ink border-store-ink text-store-primary"
                       : "bg-white border-store-border text-store-text"
                   }`}
                   aria-pressed={isFav}
@@ -876,7 +876,7 @@ export function ProductDetailClient({
           aria-label={isFav ? "Quitar de favoritos" : "Guardar en favoritos"}
           className={`h-11 w-11 rounded-2xl border flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-transform ${
             isFav
-              ? "bg-store-ink border-store-ink text-white"
+              ? "bg-store-ink border-store-ink text-store-primary"
               : "bg-white border-store-border text-store-text"
           }`}
         >

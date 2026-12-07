@@ -88,7 +88,7 @@ export function Deseos({ products }: { products: SavedOption[] }) {
                     aria-label={`Quitar ${p.name} de deseos`}
                     aria-pressed
                     onClick={() => toggleFavorite(p.id)}
-                    className="absolute right-2 top-2 grid size-11 sm:right-2.5 sm:top-2.5 sm:size-9 pointer-coarse:size-11 place-items-center rounded-full border shadow-xs transition-all hover:scale-105 active:scale-90 cursor-pointer bg-store-ink border-store-ink text-white"
+                    className="absolute right-2 top-2 grid size-11 sm:right-2.5 sm:top-2.5 sm:size-9 pointer-coarse:size-11 place-items-center rounded-full border shadow-xs transition-all hover:scale-105 active:scale-90 cursor-pointer bg-store-ink border-store-ink text-store-primary"
                   >
                     <Heart size={15} className="fill-current" />
                   </button>

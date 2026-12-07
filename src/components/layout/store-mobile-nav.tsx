@@ -72,9 +72,9 @@ function StoreMobileNavContent() {
                 className="bg-store-ink text-white rounded-full px-2.5 min-[360px]:px-3.5 h-11 inline-flex items-center gap-1.5 text-xs font-bold shadow-xs transition-all shrink-0"
               >
                 <span className="relative inline-flex items-center justify-center">
-                  <Icon className="h-4 w-4 stroke-[2.2] text-white" />
+                  <Icon className="h-4 w-4 stroke-[2.2] text-store-primary" />
                   {item.badge > 0 && (
-                    <span className="absolute -left-1 -top-2.5 min-[360px]:static min-[360px]:ml-1 inline-flex items-center justify-center bg-white text-store-ink text-[9px] font-extrabold h-4 min-w-4 px-1 rounded-full tabular-nums">
+                    <span className="absolute -left-1 -top-2.5 min-[360px]:static min-[360px]:ml-1 inline-flex items-center justify-center bg-store-primary text-store-on-primary text-[9px] font-extrabold h-4 min-w-4 px-1 rounded-full tabular-nums">
                       {item.badge}
                     </span>
                   )}
@@ -93,7 +93,7 @@ function StoreMobileNavContent() {
             >
               <Icon className="h-5 w-5 stroke-[1.85]" />
               {item.badge > 0 && (
-                <span className="absolute top-1.5 right-1 bg-store-ink text-white text-[9px] font-extrabold h-4 min-w-4 px-1 rounded-full flex items-center justify-center tabular-nums ring-2 ring-white">
+                <span className="absolute top-1.5 right-1 bg-store-primary text-store-on-primary text-[9px] font-extrabold h-4 min-w-4 px-1 rounded-full flex items-center justify-center tabular-nums ring-2 ring-white">
                   {item.badge}
                 </span>
               )}
