@@ -73,6 +73,7 @@ export default function PurchaseReportPage() {
   const [purchasesMethodFilter, setPurchasesMethodFilter] = useState("all");
 
   const PAGE_SIZE = 15;
+  const [suppliersPage, setSuppliersPage] = useState(1);
   const [returnsPage, setReturnsPage] = useState(1);
   const [productsPage, setProductsPage] = useState(1);
   const [purchasesPage, setPurchasesPage] = useState(1);
@@ -134,6 +135,7 @@ export default function PurchaseReportPage() {
   }, [startDate, endDate]);
 
   const applyDateRange = (s: string, e: string) => {
+    setSuppliersPage(1);
     setReturnsPage(1);
     setProductsPage(1);
     setPurchasesPage(1);
@@ -208,6 +210,20 @@ export default function PurchaseReportPage() {
       return matchQ && matchMethod;
     });
   }, [reportData, purchasesSearch, purchasesMethodFilter]);
+
+  const totalSuppliersPages = Math.max(
+    1,
+    Math.ceil((reportData?.suppliers.length || 0) / PAGE_SIZE)
+  );
+  const safeSuppliersPage = Math.min(suppliersPage, totalSuppliersPages);
+  const paginatedSuppliers = useMemo(
+    () =>
+      (reportData?.suppliers ?? []).slice(
+        (safeSuppliersPage - 1) * PAGE_SIZE,
+        safeSuppliersPage * PAGE_SIZE
+      ),
+    [reportData, safeSuppliersPage]
+  );
 
   const totalReturnsPages = Math.ceil(filteredReturns.length / PAGE_SIZE) || 1;
   const paginatedReturns = useMemo(
@@ -874,14 +890,14 @@ export default function PurchaseReportPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {reportData.suppliers.length === 0 ? (
+                      {paginatedSuppliers.length === 0 ? (
                         <tr>
                           <td colSpan={8} className="text-center py-8 text-admin-muted">
                             Sin compras ni devoluciones registradas en este período.
                           </td>
                         </tr>
                       ) : (
-                        reportData.suppliers.map((s) => (
+                        paginatedSuppliers.map((s) => (
                           <tr
                             key={s.supplierId}
                             className="hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors"
@@ -942,6 +958,15 @@ export default function PurchaseReportPage() {
                     </tbody>
                   </table>
                 </div>
+
+                <PaginationBar
+                  currentPage={safeSuppliersPage}
+                  totalPages={totalSuppliersPages}
+                  totalItems={reportData.suppliers.length}
+                  pageSize={PAGE_SIZE}
+                  itemName="proveedores"
+                  onPageChange={setSuppliersPage}
+                />
               </div>
             )}
 

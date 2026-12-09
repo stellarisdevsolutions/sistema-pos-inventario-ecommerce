@@ -5,6 +5,7 @@ import { MetricCard } from "@/components/admin/metric-card";
 import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
   Dialog,
   DialogContent,
@@ -53,8 +54,10 @@ export default function UsuariosPage() {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const USERS_PAGE_SIZE = 15;
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [usersPage, setUsersPage] = useState(1);
 
   // Modal Crear Usuario
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -148,6 +151,20 @@ export default function UsuariosPage() {
       return matchesSearch && matchesRole;
     });
   }, [users, searchTerm, roleFilter]);
+
+  const totalUsersPages = Math.max(
+    1,
+    Math.ceil(filteredUsers.length / USERS_PAGE_SIZE)
+  );
+  const safeUsersPage = Math.min(usersPage, totalUsersPages);
+  const paginatedUsers = useMemo(
+    () =>
+      filteredUsers.slice(
+        (safeUsersPage - 1) * USERS_PAGE_SIZE,
+        safeUsersPage * USERS_PAGE_SIZE
+      ),
+    [filteredUsers, safeUsersPage]
+  );
 
   // Manejador Crear Usuario
   const handleCreateUser = async (e: React.FormEvent) => {
@@ -314,7 +331,10 @@ export default function UsuariosPage() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setUsersPage(1);
+            }}
             placeholder="Buscar por nombre, correo o teléfono..."
             className="pl-9 h-10 text-xs rounded-xl bg-admin-raised border-admin-card-border"
           />
@@ -323,7 +343,10 @@ export default function UsuariosPage() {
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <select
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
+            onChange={(e) => {
+              setRoleFilter(e.target.value);
+              setUsersPage(1);
+            }}
             className="h-10 min-w-0 flex-1 sm:flex-none px-3 text-xs rounded-xl bg-admin-raised border border-admin-card-border text-admin-secondary font-medium cursor-pointer"
           >
             <option value="all">Todos los Roles</option>
@@ -367,14 +390,14 @@ export default function UsuariosPage() {
                     Cargando usuarios...
                   </td>
                 </tr>
-              ) : filteredUsers.length === 0 ? (
+              ) : paginatedUsers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-10 text-slate-400">
                     No se encontraron usuarios coincidentes.
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((user) => (
+                paginatedUsers.map((user) => (
                   <tr key={user.id} className="hover:bg-admin-raised transition-colors">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
@@ -509,6 +532,15 @@ export default function UsuariosPage() {
             </tbody>
           </table>
         </div>
+
+        <PaginationBar
+          currentPage={safeUsersPage}
+          totalPages={totalUsersPages}
+          totalItems={filteredUsers.length}
+          pageSize={USERS_PAGE_SIZE}
+          itemName="usuarios"
+          onPageChange={setUsersPage}
+        />
       </div>
 
       {/* 5. Modal Crear Nuevo Usuario */}

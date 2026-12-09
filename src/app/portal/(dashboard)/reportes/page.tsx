@@ -118,10 +118,12 @@ export default function ReportesPage() {
   const PAGE_SIZE = 15;
   const [productsPage, setProductsPage] = useState(1);
   const [salesPage, setSalesPage] = useState(1);
+  const [returnsPage, setReturnsPage] = useState(1);
 
   const selectReportDate = (nextDate: string) => {
     setProductsPage(1);
     setSalesPage(1);
+    setReturnsPage(1);
     if (nextDate !== selectedDate) {
       setIsLoading(true);
       setLoadError(null);
@@ -170,6 +172,20 @@ export default function ReportesPage() {
       salesPage * PAGE_SIZE
     );
   }, [filteredSales, salesPage]);
+
+  const totalReturnsPages = Math.max(
+    1,
+    Math.ceil((reportData?.returns.length || 0) / PAGE_SIZE)
+  );
+  const safeReturnsPage = Math.min(returnsPage, totalReturnsPages);
+  const paginatedReturns = useMemo(
+    () =>
+      (reportData?.returns ?? []).slice(
+        (safeReturnsPage - 1) * PAGE_SIZE,
+        safeReturnsPage * PAGE_SIZE
+      ),
+    [reportData, safeReturnsPage]
+  );
 
   // Exportar a CSV (Excel compatible con BOM UTF-8)
   const handleExportCsv = () => {
@@ -789,6 +805,15 @@ export default function ReportesPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={safeReturnsPage}
+              totalPages={totalReturnsPages}
+              totalItems={reportData?.returns.length || 0}
+              pageSize={PAGE_SIZE}
+              itemName="devoluciones"
+              onPageChange={setReturnsPage}
+            />
           </div>
         )}
 
@@ -906,14 +931,14 @@ export default function ReportesPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {reportData?.returns.length === 0 ? (
+                  {paginatedReturns.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="text-center py-8 text-admin-muted">
                         No se registraron devoluciones en esta fecha.
                       </td>
                     </tr>
                   ) : (
-                    reportData?.returns.map((r, idx) => (
+                    paginatedReturns.map((r, idx) => (
                       <tr key={r.id ?? `${r.saleId}-${r.time}-${idx}`} className="hover:bg-slate-50/80 transition-colors">
                         <td className="py-3 px-4 font-mono font-bold text-admin-text">
                           #{r.saleNumber}
@@ -939,6 +964,15 @@ export default function ReportesPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={safeReturnsPage}
+              totalPages={totalReturnsPages}
+              totalItems={reportData?.returns.length || 0}
+              pageSize={PAGE_SIZE}
+              itemName="devoluciones"
+              onPageChange={setReturnsPage}
+            />
           </div>
         )}
 

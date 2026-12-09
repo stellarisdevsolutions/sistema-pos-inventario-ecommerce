@@ -67,6 +67,7 @@ export default function AnaliticaPage() {
 
   // Paginación (15 filas por página)
   const PAGE_SIZE = 15;
+  const [dailyPage, setDailyPage] = useState(1);
   const [productsPage, setProductsPage] = useState(1);
   const [salesPage, setSalesPage] = useState(1);
 
@@ -127,6 +128,7 @@ export default function AnaliticaPage() {
   }, [startDate, endDate]);
 
   const applyDateRange = (s: string, e: string) => {
+    setDailyPage(1);
     setProductsPage(1);
     setSalesPage(1);
     if (s !== startDate || e !== endDate) {
@@ -177,6 +179,24 @@ export default function AnaliticaPage() {
       return matchQ && matchMethod;
     });
   }, [data, salesSearch, salesFilterMethod]);
+
+  const activeDailyTrend = useMemo(
+    () => (data?.dailyTrend ?? []).filter((d) => d.salesCount > 0),
+    [data]
+  );
+  const totalDailyPages = Math.max(
+    1,
+    Math.ceil(activeDailyTrend.length / PAGE_SIZE)
+  );
+  const safeDailyPage = Math.min(dailyPage, totalDailyPages);
+  const paginatedDailyTrend = useMemo(
+    () =>
+      activeDailyTrend.slice(
+        (safeDailyPage - 1) * PAGE_SIZE,
+        safeDailyPage * PAGE_SIZE
+      ),
+    [activeDailyTrend, safeDailyPage]
+  );
 
   const totalProductsPages = Math.ceil((data?.topProducts.length || 0) / PAGE_SIZE) || 1;
   const paginatedProducts = useMemo(() => {
@@ -774,16 +794,14 @@ export default function AnaliticaPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {data?.dailyTrend.filter((d) => d.salesCount > 0).length === 0 ? (
+                  {paginatedDailyTrend.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="text-center py-8 text-admin-muted">
                         No hay ventas registradas en el rango de fechas seleccionado.
                       </td>
                     </tr>
                   ) : (
-                    data?.dailyTrend
-                      .filter((d) => d.salesCount > 0)
-                      .map((d) => (
+                    paginatedDailyTrend.map((d) => (
                         <tr key={d.date} className="hover:bg-slate-50/80 transition-colors">
                           <td className="py-3 px-4 font-mono font-bold text-admin-text">
                             {d.date}
@@ -815,6 +833,15 @@ export default function AnaliticaPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={safeDailyPage}
+              totalPages={totalDailyPages}
+              totalItems={activeDailyTrend.length}
+              pageSize={PAGE_SIZE}
+              itemName="días"
+              onPageChange={setDailyPage}
+            />
           </div>
         )}
 
@@ -952,6 +979,15 @@ export default function AnaliticaPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={safeDailyPage}
+              totalPages={totalDailyPages}
+              totalItems={activeDailyTrend.length}
+              pageSize={PAGE_SIZE}
+              itemName="días"
+              onPageChange={setDailyPage}
+            />
           </div>
         )}
 

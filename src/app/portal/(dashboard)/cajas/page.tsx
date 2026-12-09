@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
   Dialog,
   DialogContent,
@@ -177,10 +178,12 @@ export default function CajasPage() {
   const [hasLoadedRegisters, setHasLoadedRegisters] = useState(false);
 
   // Estado de historial de arqueos cerrados
+  const HISTORY_PAGE_SIZE = 15;
   const [closedShifts, setClosedShifts] = useState<ClosedShiftItem[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [historySearch, setHistorySearch] = useState("");
   const [historyStatusFilter, setHistoryStatusFilter] = useState("all");
+  const [historyPage, setHistoryPage] = useState(1);
 
   // Modal: revisión de arqueo, cierre directo, reconteo o conteo ciego
   const [closeShiftModalOpen, setCloseShiftModalOpen] = useState(false);
@@ -607,6 +610,20 @@ export default function CajasPage() {
     });
   }, [closedShifts, historySearch, historyStatusFilter]);
 
+  const totalHistoryPages = Math.max(
+    1,
+    Math.ceil(filteredClosedShifts.length / HISTORY_PAGE_SIZE)
+  );
+  const safeHistoryPage = Math.min(historyPage, totalHistoryPages);
+  const paginatedClosedShifts = useMemo(
+    () =>
+      filteredClosedShifts.slice(
+        (safeHistoryPage - 1) * HISTORY_PAGE_SIZE,
+        safeHistoryPage * HISTORY_PAGE_SIZE
+      ),
+    [filteredClosedShifts, safeHistoryPage]
+  );
+
   const busyUserIds = useMemo(
     () => new Set(registers.filter((r) => r.activeShift).map((r) => r.activeShift!.userId)),
     [registers]
@@ -950,7 +967,10 @@ export default function CajasPage() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
                 value={historySearch}
-                onChange={(e) => setHistorySearch(e.target.value)}
+                onChange={(e) => {
+                  setHistorySearch(e.target.value);
+                  setHistoryPage(1);
+                }}
                 placeholder="Buscar por turno, caja, cajero o supervisor..."
                 className="pl-9 h-10 text-xs rounded-xl bg-admin-raised border-admin-card-border"
               />
@@ -959,7 +979,10 @@ export default function CajasPage() {
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <select
                 value={historyStatusFilter}
-                onChange={(e) => setHistoryStatusFilter(e.target.value)}
+                onChange={(e) => {
+                  setHistoryStatusFilter(e.target.value);
+                  setHistoryPage(1);
+                }}
                 className="h-10 px-3 text-xs rounded-xl bg-admin-raised border border-admin-card-border text-admin-secondary font-medium"
               >
                 <option value="all">Todos los Resultados</option>
@@ -1037,14 +1060,14 @@ export default function CajasPage() {
                         </td>
                       </tr>
                     ))
-                  ) : filteredClosedShifts.length === 0 ? (
+                  ) : paginatedClosedShifts.length === 0 ? (
                     <tr>
                       <td colSpan={9} className="text-center py-12 text-slate-400">
                         No se encontraron arqueos cerrados coincidentes.
                       </td>
                     </tr>
                   ) : (
-                    filteredClosedShifts.map((shift) => (
+                    paginatedClosedShifts.map((shift) => (
                       <tr
                         key={shift.id}
                         className="hover:bg-admin-raised transition-colors"
@@ -1152,6 +1175,15 @@ export default function CajasPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={safeHistoryPage}
+              totalPages={totalHistoryPages}
+              totalItems={filteredClosedShifts.length}
+              pageSize={HISTORY_PAGE_SIZE}
+              itemName="arqueos"
+              onPageChange={setHistoryPage}
+            />
           </div>
         </div>
       )}
