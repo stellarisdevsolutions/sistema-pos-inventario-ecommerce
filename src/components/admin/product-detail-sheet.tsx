@@ -38,7 +38,7 @@ export interface InventoryProductDetail {
   stock: number;
   minStock: number;
   status: "in_stock" | "low_stock" | "out_of_stock";
-  image: string;
+  image: string | null;
   images?: string[];
   canHardDelete?: boolean;
   isActive?: boolean;
@@ -82,8 +82,8 @@ function ProductDetailSheetBody({
     return product.image ? [product.image] : [];
   }, [product.images, product.image]);
 
-  const [selectedImage, setSelectedImage] = useState<string>(
-    galleryImages[0] ?? product.image
+  const [selectedImage, setSelectedImage] = useState<string | null>(
+    galleryImages[0] ?? product.image ?? null
   );
   const [expandedImage, setExpandedImage] = useState(false);
   const [copiedField, setCopiedField] = useState<"sku" | "barcode" | null>(null);
@@ -231,23 +231,44 @@ function ProductDetailSheetBody({
           <div className="flex items-start gap-3.5">
             <button
               type="button"
-              onClick={() => setExpandedImage((v) => !v)}
-              title={expandedImage ? "Contraer vista previa" : "Ampliar fotografía"}
-              aria-label={expandedImage ? "Contraer fotografía" : "Ampliar fotografía"}
-              className="h-20 w-20 shrink-0 rounded-xl overflow-hidden bg-admin-raised ring-1 ring-inset ring-black/10 dark:ring-white/10 group relative cursor-pointer"
+              disabled={!activeImage}
+              onClick={() => activeImage && setExpandedImage((v) => !v)}
+              title={
+                !activeImage
+                  ? "Sin imagen disponible"
+                  : expandedImage
+                  ? "Contraer vista previa"
+                  : "Ampliar fotografía"
+              }
+              aria-label={
+                !activeImage
+                  ? "Sin fotografía"
+                  : expandedImage
+                  ? "Contraer fotografía"
+                  : "Ampliar fotografía"
+              }
+              className={cn(
+                "h-20 w-20 shrink-0 rounded-xl overflow-hidden bg-admin-raised ring-1 ring-inset ring-black/10 dark:ring-white/10 group relative",
+                activeImage ? "cursor-pointer" : "cursor-default"
+              )}
             >
               <ProductThumbnail
                 src={activeImage}
                 alt={product.name}
-                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-              />
-              <span className="absolute right-1.5 bottom-1.5 h-5 w-5 rounded-md bg-black/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                {expandedImage ? (
-                  <Minimize2 className="h-3 w-3" />
-                ) : (
-                  <Maximize2 className="h-3 w-3" />
+                className={cn(
+                  "h-full w-full object-cover transition-transform duration-200",
+                  activeImage && "group-hover:scale-105"
                 )}
-              </span>
+              />
+              {activeImage && (
+                <span className="absolute right-1.5 bottom-1.5 h-5 w-5 rounded-md bg-black/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  {expandedImage ? (
+                    <Minimize2 className="h-3 w-3" />
+                  ) : (
+                    <Maximize2 className="h-3 w-3" />
+                  )}
+                </span>
+              )}
             </button>
 
             <div className="min-w-0 flex-1">
@@ -276,7 +297,7 @@ function ProductDetailSheetBody({
           </div>
 
           {/* Vista ampliada bajo demanda */}
-          {expandedImage && (
+          {expandedImage && activeImage && (
             <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-admin-raised ring-1 ring-inset ring-black/10 dark:ring-white/10">
               <ProductThumbnail
                 src={activeImage}

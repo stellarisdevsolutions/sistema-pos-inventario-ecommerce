@@ -66,7 +66,7 @@ export type PosProductItem = {
   costPrice: number;
   stock: number;
   minStock: number;
-  image: string;
+  image: string | null;
   modelImage: string | null;
   status: "in_stock" | "low_stock" | "out_of_stock";
 };
@@ -170,7 +170,7 @@ export async function getPosCatalogAction(): Promise<{
         modelImage ||
         modelGallery[0] ||
         p.images?.[0] ||
-        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150&auto=format&fit=crop&q=80";
+        null;
 
       return {
         id: p.id,

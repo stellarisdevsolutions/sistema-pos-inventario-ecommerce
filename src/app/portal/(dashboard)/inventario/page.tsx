@@ -1661,7 +1661,11 @@ export default function InventarioPage() {
                           <ProductThumbnail
                             src={p.image}
                             alt={p.name}
-                            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            showEmptyLabel
+                            className={cn(
+                              "h-full w-full object-cover transition-transform duration-300",
+                              p.image && "group-hover:scale-105"
+                            )}
                           />
 
                           {/* Badge Disponibilidad flotante en esquina superior izquierda */}

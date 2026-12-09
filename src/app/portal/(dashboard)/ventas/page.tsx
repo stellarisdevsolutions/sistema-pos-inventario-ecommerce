@@ -82,7 +82,7 @@ interface CartItem {
   price: number;
   quantity: number;
   maxStock: number;
-  image: string;
+  image: string | null;
 }
 
 type PendingCheckout = { payload: SaleFormInput; cart: CartItem[]; registerName?: string; shiftNumber?: string };
@@ -1362,9 +1362,10 @@ export default function VentasPage() {
                         <ProductThumbnail
                           src={grouped ? (first.modelImage || first.image) : first.image}
                           alt={name}
+                          showEmptyLabel
                           className={cn(
                             "w-full h-full object-cover transition-transform",
-                            !isOutOfStock && "group-hover:scale-105"
+                            !isOutOfStock && (grouped ? Boolean(first.modelImage || first.image) : Boolean(first.image)) && "group-hover:scale-105"
                           )}
                         />
 

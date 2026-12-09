@@ -121,10 +121,7 @@ export async function getInventoryProducts() {
         isVisibleWeb: p.isVisibleWeb ?? true,
         isFeatured: p.isFeatured ?? false,
         description: p.description || null,
-        image:
-          effectiveMainImage ||
-          images[0] ||
-          "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150&auto=format&fit=crop&q=80",
+        image: effectiveMainImage || images[0] || null,
         images,
         modelCode: p.modelCode || null,
         variant: p.variant || null,
