@@ -6,6 +6,12 @@ import {
   normalizeWhatsappNumber,
 } from "@/lib/phone";
 import {
+  DEFAULT_THEME_PALETTE,
+  THEME_PALETTE_IDS,
+  normalizeThemePalette,
+  type ThemePaletteId,
+} from "@/lib/theme-palettes";
+import {
   STORE_ADDRESS,
   STORE_EMAIL,
   STORE_NAME,
@@ -32,6 +38,9 @@ export interface StoreSettings {
   enableCardPayment: boolean;
   enableOtherPayment: boolean;
   enableStorefront: boolean;
+  themePalette: ThemePaletteId;
+  storeLogoUrl: string;
+  adminLogoUrl: string;
 }
 
 export const DEFAULT_TICKET_FOOTER =
@@ -55,6 +64,9 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   enableCardPayment: SHOW_CARD_PAYMENT,
   enableOtherPayment: false,
   enableStorefront: true,
+  themePalette: DEFAULT_THEME_PALETTE,
+  storeLogoUrl: "",
+  adminLogoUrl: "",
 };
 
 export function normalizeHttpUrl(raw: string): string | null {
@@ -63,6 +75,28 @@ export function normalizeHttpUrl(raw: string): string | null {
   try {
     const url = new URL(trimmed);
     if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+const LOCAL_BRAND_LOGO_PATH_RE = /^\/uploads\/branding\/[A-Za-z0-9._-]+\.webp$/;
+
+export function normalizeBrandLogoUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/")) {
+    if (trimmed.includes("..") || !LOCAL_BRAND_LOGO_PATH_RE.test(trimmed)) {
+      return null;
+    }
+    return trimmed;
+  }
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "https:") {
       return url.toString();
     }
     return null;
@@ -214,10 +248,35 @@ export const storeSettingsSchema = z.object({
   enableCardPayment: z.boolean(),
   enableOtherPayment: z.boolean(),
   enableStorefront: z.boolean(),
+  themePalette: z.enum(THEME_PALETTE_IDS).default(DEFAULT_THEME_PALETTE),
+  storeLogoUrl: z
+    .string()
+    .trim()
+    .max(500, "La URL del logo de la tienda no puede superar los 500 caracteres.")
+    .refine(
+      (value) => normalizeBrandLogoUrl(value) !== null,
+      "El logo de la tienda debe ser una ruta de branding válida o comenzar con https://."
+    )
+    .transform((value) => normalizeBrandLogoUrl(value) ?? "")
+    .default(""),
+  adminLogoUrl: z
+    .string()
+    .trim()
+    .max(500, "La URL del logo del panel no puede superar los 500 caracteres.")
+    .refine(
+      (value) => normalizeBrandLogoUrl(value) !== null,
+      "El logo del panel debe ser una ruta de branding válida o comenzar con https://."
+    )
+    .transform((value) => normalizeBrandLogoUrl(value) ?? "")
+    .default(""),
 });
 
+export type StoreSettingsRow = Partial<Omit<StoreSettings, "themePalette">> & {
+  themePalette?: string | null;
+};
+
 export function normalizeStoreSettings(
-  row?: Partial<StoreSettings> | null
+  row?: StoreSettingsRow | null
 ): StoreSettings {
   if (!row) return { ...DEFAULT_STORE_SETTINGS };
   return {
@@ -240,5 +299,8 @@ export function normalizeStoreSettings(
     enableCardPayment: row.enableCardPayment ?? DEFAULT_STORE_SETTINGS.enableCardPayment,
     enableOtherPayment: row.enableOtherPayment ?? DEFAULT_STORE_SETTINGS.enableOtherPayment,
     enableStorefront: row.enableStorefront ?? DEFAULT_STORE_SETTINGS.enableStorefront,
+    themePalette: normalizeThemePalette(row.themePalette),
+    storeLogoUrl: normalizeBrandLogoUrl(row.storeLogoUrl ?? "") ?? "",
+    adminLogoUrl: normalizeBrandLogoUrl(row.adminLogoUrl ?? "") ?? "",
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   createContext,
   useCallback,
   useContext,
@@ -8,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import { getPublicStoreSettingsAction } from "@/app/admin/actions/store-settings";
 import {
   DEFAULT_STORE_SETTINGS,
@@ -75,13 +77,58 @@ export function StoreSettingsProvider({
     };
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.palette = settings.themePalette;
+  }, [settings.themePalette]);
+
   return (
     <StoreSettingsContext.Provider
       value={{ settings, isLoaded, setSettings, refreshSettings }}
     >
+      <Suspense fallback={null}>
+        <DynamicFaviconSync
+          storeLogoUrl={settings.storeLogoUrl}
+          adminLogoUrl={settings.adminLogoUrl}
+        />
+      </Suspense>
       {children}
     </StoreSettingsContext.Provider>
   );
+}
+
+function DynamicFaviconSync({
+  storeLogoUrl,
+  adminLogoUrl,
+}: {
+  storeLogoUrl: string;
+  adminLogoUrl: string;
+}) {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const isPortal = pathname === "/portal" || pathname.startsWith("/portal/");
+    const href = isPortal
+      ? adminLogoUrl || "/brand-admin-logo.svg"
+      : storeLogoUrl || "/icon.svg";
+
+    const links = document.querySelectorAll<HTMLLinkElement>(
+      'link[rel="icon"], link[rel="shortcut icon"]'
+    );
+    if (links.length === 0) {
+      const link = document.createElement("link");
+      link.rel = "icon";
+      link.href = href;
+      document.head.appendChild(link);
+      return;
+    }
+    links.forEach((link) => {
+      if (link.getAttribute("href") !== href) {
+        link.href = href;
+      }
+    });
+  }, [pathname, storeLogoUrl, adminLogoUrl]);
+
+  return null;
 }
 
 export function useStoreSettings() {

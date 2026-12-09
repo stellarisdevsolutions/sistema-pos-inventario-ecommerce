@@ -456,6 +456,9 @@ export const storeSettings = pgTable("store_settings", {
   enableCardPayment: boolean("enable_card_payment").notNull().default(false),
   enableOtherPayment: boolean("enable_other_payment").notNull().default(false),
   enableStorefront: boolean("enable_storefront").notNull().default(true),
+  themePalette: text("theme_palette").notNull().default("kano"),
+  storeLogoUrl: text("store_logo_url").notNull().default(""),
+  adminLogoUrl: text("admin_logo_url").notNull().default(""),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (t) => [
   check("store_settings_singleton_id", sql`${t.id} = 1`),

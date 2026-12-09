@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Search, ShoppingBag, Store, X } from "lucide-react";
+import { Heart, Search, ShoppingBag, X } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { useCart } from "@/context/cart-context";
 import { useStoreSettings } from "@/context/store-settings-context";
 import type { StoreCategory } from "@/app/actions/store";
@@ -50,8 +51,18 @@ export function StoreHeader(
           href="/"
           className="flex min-w-0 items-center gap-2 sm:gap-2.5 group"
         >
-          <span className="size-8 md:size-9 rounded-xl bg-store-primary text-store-on-primary flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105">
-            <Store size={17} />
+          <span
+            className={`size-8 md:size-9 rounded-xl flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105 overflow-hidden ${
+              settings.storeLogoUrl
+                ? "bg-white p-0.5"
+                : "bg-store-primary text-store-on-primary"
+            }`}
+          >
+            <BrandLogo
+              variant="store"
+              logoUrl={settings.storeLogoUrl}
+              alt={settings.storeName}
+            />
           </span>
           <span className="store-wordmark truncate max-w-64 text-white">
             {settings.storeName}

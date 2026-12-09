@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kanoStoreBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#145C6A" />
+      <stop offset="100%" stop-color="#08343D" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kanoStoreBg)" stroke="#1D798A" stroke-width="1.5" />
+  <path
+    d="M14 25 L18 15.5 C18.3 14.6 19.1 14 20.1 14 H43.9 C44.9 14 45.7 14.6 46 15.5 L50 25 V27.2 C50 30.2 47.4 32.5 44.3 32.5 C42 32.5 40 31.1 39.1 29.2 C38.1 31.1 35.9 32.5 33.4 32.5 H30.6 C28.1 32.5 25.9 31.1 24.9 29.2 C24 31.1 22 32.5 19.7 32.5 C16.6 32.5 14 30.2 14 27.2 Z"
+    fill="#E6FF2A"
+  />
+  <path
+    d="M18.5 35.5 H45.5 V47.5 C45.5 48.9 44.4 50 43 50 H36.5 V41.2 C36.5 38.7 34.5 36.7 32 36.7 C29.5 36.7 27.5 38.7 27.5 41.2 V50 H21 C19.6 50 18.5 48.9 18.5 47.5 Z"
+    fill="#E6FF2A"
+  />
+</svg>

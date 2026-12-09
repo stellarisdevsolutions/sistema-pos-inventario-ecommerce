@@ -137,21 +137,25 @@ export function ProductDetailClient({
     for (const v of variants) {
       if (!v.attributes) continue;
       for (const [k, rawVal] of Object.entries(v.attributes)) {
-        const cleanVal = rawVal.includes("|") ? rawVal.split("|")[0] : rawVal;
-        const hexFromVal = rawVal.includes("|")
-          ? rawVal.split("|")[1]
-          : v.variantColor || undefined;
+        const hasPipeHex = rawVal.includes("|");
+        const cleanVal = hasPipeHex ? rawVal.split("|")[0] : rawVal;
         let dim = dimMap.get(k);
         if (!dim) {
           dim = {
             type:
-              k.toLowerCase().includes("color") || Boolean(v.variantColor)
+              hasPipeHex || k.toLowerCase().includes("color")
                 ? "color"
                 : "text",
             values: new Map(),
           };
           dimMap.set(k, dim);
         }
+        const hexFromVal =
+          dim.type === "color"
+            ? hasPipeHex
+              ? rawVal.split("|")[1]
+              : v.variantColor || undefined
+            : undefined;
         if (!dim.values.has(cleanVal)) {
           dim.values.set(cleanVal, hexFromVal);
         } else if (!dim.values.get(cleanVal) && hexFromVal) {
@@ -599,9 +603,7 @@ export function ProductDetailClient({
                   const currentVal = currentRaw?.includes("|")
                     ? currentRaw.split("|")[0]
                     : currentRaw;
-                  const isColorDim =
-                    dim.type === "color" ||
-                    dim.options.every((o) => Boolean(o.hex));
+                  const isColorDim = dim.type === "color";
 
                   return (
                     <fieldset key={dim.name} className="min-w-0 space-y-2.5">

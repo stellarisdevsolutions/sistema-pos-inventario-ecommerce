@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Store } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { useAuth } from "@/context/auth-context";
 import { useStoreSettings } from "@/context/store-settings-context";
 import { isModuleActive, navigationItems } from "./nav-items";
@@ -26,7 +27,12 @@ export function Sidebar({ collapsed = false, onNavigate }: { collapsed?: boolean
   return (
     <aside className={collapsed ? "admin-rail no-scrollbar" : "admin-rail"} data-collapsed={collapsed}>
       <Link className="admin-rail-brand" href={home} onClick={onNavigate} aria-label={`Inicio de ${storeName}`}>
-        <span className="admin-rail-mark"><Store size={19} aria-hidden /></span>
+        <span
+          className={`admin-rail-mark overflow-hidden ${settings.adminLogoUrl ? "bg-white p-0.5" : ""}`}
+          style={settings.adminLogoUrl ? { background: "#ffffff" } : undefined}
+        >
+          <BrandLogo variant="admin" logoUrl={settings.adminLogoUrl} alt={storeName} />
+        </span>
         <span className="admin-rail-text truncate text-[15px] font-semibold tracking-tight" aria-hidden={collapsed || undefined}>
           {storeName}
         </span>

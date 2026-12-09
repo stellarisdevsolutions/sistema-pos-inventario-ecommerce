@@ -10,6 +10,11 @@ import {
 
 export const STORE_SETTINGS_CACHE_TAG = "store-settings";
 
+export function isThemeSettingsLocked(): boolean {
+  const raw = process.env.LOCK_THEME_SETTINGS?.trim().toLowerCase();
+  return raw === "true" || raw === "1" || raw === "yes";
+}
+
 /**
  * Lee la configuración global persistida en PostgreSQL (`id = 1`).
  * Si aún no existe fila (o durante bootstrap), devuelve `DEFAULT_STORE_SETTINGS`.

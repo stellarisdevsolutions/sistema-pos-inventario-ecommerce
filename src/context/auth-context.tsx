@@ -31,6 +31,9 @@ export function AuthProvider({
         setUser(res.user);
       } else {
         setUser(null);
+        if (res.success && !res.user) {
+          window.location.replace("/portal/login");
+        }
       }
     } catch {
       setUser(null);
@@ -50,6 +53,9 @@ export function AuthProvider({
           setUser(res.user);
         } else {
           setUser(null);
+          if (res.success && !res.user) {
+            window.location.replace("/portal/login");
+          }
         }
       } catch {
         if (!cancelled) {

@@ -12,6 +12,7 @@ import {
 } from "@/lib/store-settings";
 import {
   getStoreSettings,
+  isThemeSettingsLocked,
   STORE_SETTINGS_CACHE_TAG,
 } from "@/lib/store-settings-server";
 
@@ -23,6 +24,7 @@ export async function getAdminStoreSettingsAction(): Promise<{
   success: boolean;
   settings?: StoreSettings;
   activeVariantProductsCount?: number;
+  isThemeLocked?: boolean;
   error?: string;
 }> {
   try {
@@ -45,6 +47,7 @@ export async function getAdminStoreSettingsAction(): Promise<{
       success: true,
       settings,
       activeVariantProductsCount: Number(variantCountRows[0]?.total ?? 0),
+      isThemeLocked: isThemeSettingsLocked(),
     };
   } catch (error) {
     return {
@@ -70,7 +73,20 @@ export async function updateStoreSettingsAction(input: StoreSettings): Promise<{
       };
     }
 
-    const next = parsed.data;
+    let next = parsed.data;
+    const themeLocked = isThemeSettingsLocked();
+    if (themeLocked) {
+      const current = await getStoreSettings();
+      if (next.themePalette !== current.themePalette) {
+        return {
+          success: false,
+          error:
+            "La paleta de colores está bloqueada por configuración del servidor (LOCK_THEME_SETTINGS).",
+        };
+      }
+      next = { ...next, themePalette: current.themePalette };
+    }
+
     const now = new Date();
 
     await db

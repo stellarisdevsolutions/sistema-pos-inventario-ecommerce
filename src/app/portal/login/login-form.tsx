@@ -2,17 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { toast } from "sonner";
 import { loginAction } from "@/app/admin/actions/auth";
 import type { getDemoLoginOptions } from "@/lib/auth/demo-login";
 import { useStoreSettings } from "@/context/store-settings-context";
 
 export function PortalLoginForm({ demo }: { demo: ReturnType<typeof getDemoLoginOptions> }) {
-  const router = useRouter();
   const { settings } = useStoreSettings();
 
   const [email, setEmail] = useState("");
@@ -57,8 +56,7 @@ export function PortalLoginForm({ demo }: { demo: ReturnType<typeof getDemoLogin
           /^\/portal(?:\/[a-zA-Z0-9_-]+)*$/.test(returnTo)
             ? returnTo
             : res.redirectTo || "/portal";
-        router.push(targetUrl);
-        router.refresh();
+        window.location.replace(targetUrl);
       } else {
         const err = res.error || "Credenciales inválidas.";
         setErrorMessage(err);
@@ -77,7 +75,12 @@ export function PortalLoginForm({ demo }: { demo: ReturnType<typeof getDemoLogin
     <main className="admin-login">
       <div className="admin-login-brand">
         <Link href="/" className="flex w-fit items-center gap-3 text-sm font-semibold">
-          <span className="admin-rail-mark"><Store size={19} aria-hidden /></span>
+          <span
+            className={`admin-rail-mark overflow-hidden ${settings.adminLogoUrl ? "bg-white p-0.5" : ""}`}
+            style={settings.adminLogoUrl ? { background: "#ffffff" } : undefined}
+          >
+            <BrandLogo variant="admin" logoUrl={settings.adminLogoUrl} alt={settings.storeName} />
+          </span>
           {settings.storeName}
         </Link>
         <div className="hidden lg:block">

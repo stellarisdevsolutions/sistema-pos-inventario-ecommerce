@@ -28,6 +28,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${settings.storeName} | ${settings.storeTagline}`,
     description: "Consulta los productos, precios y variantes publicados en nuestra tienda.",
+    ...(settings.storeLogoUrl
+      ? {
+          icons: {
+            icon: settings.storeLogoUrl,
+            apple: settings.storeLogoUrl,
+          },
+        }
+      : {}),
   };
 }
 
@@ -41,6 +49,7 @@ export default async function RootLayout({
   return (
     <html
       lang="es"
+      data-palette={initialSettings.themePalette}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${plusJakartaSans.variable} h-full antialiased font-sans`}
     >

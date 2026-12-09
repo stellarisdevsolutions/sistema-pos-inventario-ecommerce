@@ -185,3 +185,107 @@
     gap: 1.5rem;
   }
 }
+
+/* ========================================================
+   PALETAS MULTI-TIENDA PARA LA TIENDA PÚBLICA
+   Kano Dev ("kano") usa los valores base definidos en :root.
+   ======================================================== */
+
+[data-palette="indigo"] {
+  --store-ink-base: #3730a3;
+  --store-ink-deep-base: #1e1b4b;
+  --store-ink-soft-base: #4f46e5;
+  --store-accent: #818cf8;
+  --store-accent-hover: #6366f1;
+  --store-on-accent: #ffffff;
+}
+
+[data-palette="blue"] {
+  --store-ink-base: #1d4ed8;
+  --store-ink-deep-base: #172554;
+  --store-ink-soft-base: #2563eb;
+  --store-accent: #3b82f6;
+  --store-accent-hover: #2563eb;
+  --store-on-accent: #ffffff;
+}
+
+[data-palette="green"] {
+  --store-ink-base: #047857;
+  --store-ink-deep-base: #064e3b;
+  --store-ink-soft-base: #059669;
+  --store-accent: #10b981;
+  --store-accent-hover: #059669;
+  --store-on-accent: #042417;
+}
+
+[data-palette="orange"] {
+  --store-ink-base: #141518;
+  --store-ink-deep-base: #0d0e11;
+  --store-ink-soft-base: #1f2024;
+  --store-accent: #ff6900;
+  --store-accent-hover: #e05a00;
+  --store-on-accent: #ffffff;
+}
+
+[data-palette="red"] {
+  --store-ink-base: #141519;
+  --store-ink-deep-base: #0d0e11;
+  --store-ink-soft-base: #1e1f24;
+  --store-accent: #f2263e;
+  --store-accent-hover: #d41930;
+  --store-on-accent: #ffffff;
+}
+
+[data-palette="fuchsia"] {
+  --store-ink-base: #141219;
+  --store-ink-deep-base: #0d0c11;
+  --store-ink-soft-base: #1e1c24;
+  --store-accent: #f0267d;
+  --store-accent-hover: #d4196a;
+  --store-on-accent: #ffffff;
+}
+
+[data-palette="burgundy"] {
+  --store-ink-base: #580e23;
+  --store-ink-deep-base: #161215;
+  --store-ink-soft-base: #6b122b;
+  --store-accent: #e11d48;
+  --store-accent-hover: #be123c;
+  --store-on-accent: #ffffff;
+}
+
+[data-palette="purple"] {
+  --store-ink-base: #6d28d9;
+  --store-ink-deep-base: #3b0764;
+  --store-ink-soft-base: #7c3aed;
+  --store-accent: #a855f7;
+  --store-accent-hover: #9333ea;
+  --store-on-accent: #ffffff;
+}
+
+[data-palette="cyan"] {
+  --store-ink-base: #0e7490;
+  --store-ink-deep-base: #164e63;
+  --store-ink-soft-base: #0891b2;
+  --store-accent: #22d3ee;
+  --store-accent-hover: #06b6d4;
+  --store-on-accent: #083344;
+}
+
+[data-palette="yellow"] {
+  --store-ink-base: #141518;
+  --store-ink-deep-base: #0d0e11;
+  --store-ink-soft-base: #1e1f24;
+  --store-accent: #facc15;
+  --store-accent-hover: #eab308;
+  --store-on-accent: #111827;
+}
+
+[data-palette="noir"] {
+  --store-ink-base: #18181b;
+  --store-ink-deep-base: #09090b;
+  --store-ink-soft-base: #27272a;
+  --store-accent: #e4e4e7;
+  --store-accent-hover: #d4d4d8;
+  --store-on-accent: #09090b;
+}

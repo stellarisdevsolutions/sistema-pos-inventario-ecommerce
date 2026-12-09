@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 
-const ITEMS_PER_PAGE = 18;
+const ITEMS_PER_PAGE = 24;
 
 function getPageNumbers(
   current: number,

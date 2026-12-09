@@ -1,10 +1,23 @@
 # Personalización de colores e identidad visual
 
-Guía paso a paso para adaptar el sistema (tienda ecommerce pública y panel administrativo `/portal`) a la paleta de marca de cualquier cliente, ya sea editando el CSS manualmente o desde un chat nuevo.
+Guía paso a paso para adaptar el sistema (tienda ecommerce pública y panel administrativo `/portal`) a la paleta de marca de cualquier cliente, ya sea desde el selector integrado en `/portal/ajustes` o editando el CSS manualmente.
 
 ---
 
-## Arquitectura de temas
+## Selector integrado en `/portal/ajustes` (Multi-tienda, recomendado)
+
+Sin tocar código ni mantener ramas separadas por cliente, el sistema incluye un selector visual con **12 paletas curadas** en **Ajustes → Apariencia** (`/portal/ajustes`):
+
+- **Acceso restringido:** la pestaña **Apariencia** solo es visible y editable para usuarios con rol **`admin`**.
+- **12 paletas disponibles:**
+  - *Principales:* `Petróleo Lima` (`kano`, por defecto), `Índigo`, `Azul`, `Verde`, `Naranja`, `Rojo`, `Fucsia`, `Guindo` y `Morado`.
+  - *Tendencia:* `Amarillo Solar`, `Turquesa` y `Grafito Noir`.
+- **Previsualización en vivo y persistencia SSR:** al elegir una paleta se previsualiza al instante; al guardar en `store_settings.theme_palette`, `src/app/layout.tsx` la inyecta en servidor (`<html data-palette="...">`) para toda la tienda web y el panel (modo claro y oscuro) sin parpadeo visual.
+- **Bloqueo definitivo (`LOCK_THEME_SETTINGS`):** una vez que dejas elegida la paleta del negocio en `/portal/ajustes`, agrega `LOCK_THEME_SETTINGS="true"` en el `.env` (o variables de entorno de Vercel/VPS) del cliente. Con eso la pestaña **Apariencia** se oculta y la API rechaza cualquier cambio de paleta desde el panel, manteniendo un solo código base (`main`) para todos tus clientes.
+
+---
+
+## Arquitectura de temas (personalización avanzada por CSS)
 
 Toda la apariencia del sistema se controla desde **dos archivos de tema independientes** y un mapeo compartido en Tailwind:
 

@@ -20,6 +20,7 @@ import {
   MapPin,
   MessageCircle,
   MoreHorizontal,
+  Palette,
   Phone,
   Plus,
   Receipt,
@@ -29,7 +30,9 @@ import {
   SlidersHorizontal,
   Store,
   Trash2,
+  Upload,
 } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -64,10 +67,13 @@ import {
   normalizeSocialUrl,
   type StoreSettings,
 } from "@/lib/store-settings";
+import { THEME_PALETTES } from "@/lib/theme-palettes";
 import {
   getAdminStoreSettingsAction,
   updateStoreSettingsAction,
 } from "@/app/admin/actions/store-settings";
+import { uploadBrandLogoAction } from "@/app/admin/actions/upload";
+import { optimizeLogoToWebP } from "@/lib/image-optimizer";
 import {
   getCashRegistersManagementAction,
   createCashRegisterAction,
@@ -79,7 +85,7 @@ import {
 import AjustesLoading from "./loading";
 
 type RegisterFilter = "active" | "archived" | "all";
-type SettingsTab = "modules" | "storefront" | "business" | "registers";
+type SettingsTab = "modules" | "storefront" | "business" | "appearance" | "registers";
 
 export default function AjustesPage() {
   const { user } = useAuth();
@@ -91,7 +97,12 @@ export default function AjustesPage() {
   const [draftSettings, setDraftSettings] = useState<StoreSettings>(liveSettings);
   const [savedSnapshot, setSavedSnapshot] = useState<StoreSettings>(liveSettings);
   const [activeVariantProductsCount, setActiveVariantProductsCount] = useState(0);
+  const [isThemeLocked, setIsThemeLocked] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const [uploadingLogoTarget, setUploadingLogoTarget] = useState<
+    "storeLogoUrl" | "adminLogoUrl" | null
+  >(null);
+  const canEditAppearance = isAdmin && !isThemeLocked;
 
   const [registers, setRegisters] = useState<CashRegisterManagementItem[]>([]);
   const [summary, setSummary] = useState({
@@ -140,6 +151,7 @@ export default function AjustesPage() {
         setSavedSnapshot(settingsRes.settings);
         setContextSettings(settingsRes.settings);
         setActiveVariantProductsCount(settingsRes.activeVariantProductsCount ?? 0);
+        setIsThemeLocked(Boolean(settingsRes.isThemeLocked));
       } else if (!settingsRes.success) {
         toast.error(settingsRes.error || "No se pudo cargar la configuración del negocio.");
       }
@@ -173,6 +185,7 @@ export default function AjustesPage() {
           setSavedSnapshot(settingsRes.settings);
           setContextSettings(settingsRes.settings);
           setActiveVariantProductsCount(settingsRes.activeVariantProductsCount ?? 0);
+          setIsThemeLocked(Boolean(settingsRes.isThemeLocked));
         } else if (!settingsRes.success) {
           toast.error(settingsRes.error || "No se pudo cargar la configuración del negocio.");
         }
@@ -191,6 +204,22 @@ export default function AjustesPage() {
       cancelled = true;
     };
   }, [setContextSettings]);
+
+  useEffect(() => {
+    const previewPalette =
+      canEditAppearance && activeTab === "appearance"
+        ? draftSettings.themePalette
+        : savedSnapshot.themePalette;
+    document.documentElement.dataset.palette = previewPalette;
+    return () => {
+      document.documentElement.dataset.palette = savedSnapshot.themePalette;
+    };
+  }, [
+    activeTab,
+    canEditAppearance,
+    draftSettings.themePalette,
+    savedSnapshot.themePalette,
+  ]);
 
   const hasDirtySettings = useMemo(
     () => JSON.stringify(draftSettings) !== JSON.stringify(savedSnapshot),
@@ -237,6 +266,40 @@ export default function AjustesPage() {
       toast.error("Error de conexión al guardar la configuración.");
     } finally {
       setIsSavingSettings(false);
+    }
+  };
+
+  const handleLogoUpload = async (
+    target: "storeLogoUrl" | "adminLogoUrl",
+    file: File | undefined
+  ) => {
+    if (!file || !isAdmin || isSavingSettings || uploadingLogoTarget) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("El archivo del logo no debe superar los 5 MB.");
+      return;
+    }
+
+    setUploadingLogoTarget(target);
+    try {
+      const { file: optimizedFile } = await optimizeLogoToWebP(file);
+      const formData = new FormData();
+      formData.append("file", optimizedFile);
+
+      const res = await uploadBrandLogoAction(formData);
+      if (res.success && res.url) {
+        setDraftSettings((prev) => ({ ...prev, [target]: res.url }));
+        toast.success("Logo subido", {
+          description: 'Pulsa "Guardar cambios" para aplicarlo en todo el sistema.',
+        });
+      } else {
+        toast.error(res.error || "No se pudo subir el logo.");
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "No se pudo procesar la imagen del logo."
+      );
+    } finally {
+      setUploadingLogoTarget(null);
     }
   };
 
@@ -437,6 +500,17 @@ export default function AjustesPage() {
           <Building2 className="h-3.5 w-3.5" />
           <span>Negocio y Tickets</span>
         </button>
+        {canEditAppearance && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("appearance")}
+            aria-pressed={activeTab === "appearance"}
+            className="admin-segment"
+          >
+            <Palette className="h-3.5 w-3.5" />
+            <span>Apariencia</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setActiveTab("registers")}
@@ -993,85 +1067,262 @@ export default function AjustesPage() {
       {/* TAB 3: DATOS DEL NEGOCIO Y TICKETS */}
       {activeTab === "business" && (
         <form onSubmit={handleSaveSettings} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <section className="admin-panel p-5 sm:p-6 space-y-4 lg:col-span-2">
-            <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
-              <Building2 className="h-4 w-4 text-admin-brand-text" />
-              <h2 className="text-base font-semibold text-admin-text">
-                Identidad del Negocio y Tickets
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1.5">
-                <label htmlFor="store-name" className="font-bold text-admin-secondary">
-                  Nombre comercial *
-                </label>
-                <Input
-                  id="store-name"
-                  value={draftSettings.storeName}
-                  disabled={!isAdmin || isSavingSettings}
-                  onChange={(e) =>
-                    setDraftSettings((prev) => ({ ...prev, storeName: e.target.value }))
-                  }
-                  placeholder={DEFAULT_STORE_SETTINGS.storeName}
-                  maxLength={80}
-                  className="h-10 text-xs rounded-xl border-admin-card-border"
-                />
+          <div className="lg:col-span-2 space-y-4">
+            <section className="admin-panel p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-admin-card-border pb-3">
+                <Building2 className="h-4 w-4 text-admin-brand-text" />
+                <h2 className="text-base font-semibold text-admin-text">
+                  Identidad del Negocio y Tickets
+                </h2>
               </div>
 
-              <div className="space-y-1.5">
-                <label htmlFor="store-tagline" className="font-bold text-admin-secondary">
-                  Eslogan o subtítulo
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="space-y-1.5">
+                  <label htmlFor="store-name" className="font-bold text-admin-secondary">
+                    Nombre comercial *
+                  </label>
+                  <Input
+                    id="store-name"
+                    value={draftSettings.storeName}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeName: e.target.value }))
+                    }
+                    placeholder={DEFAULT_STORE_SETTINGS.storeName}
+                    maxLength={80}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="store-tagline" className="font-bold text-admin-secondary">
+                    Eslogan o subtítulo
+                  </label>
+                  <Input
+                    id="store-tagline"
+                    value={draftSettings.storeTagline}
+                    disabled={!isAdmin || isSavingSettings}
+                    onChange={(e) =>
+                      setDraftSettings((prev) => ({ ...prev, storeTagline: e.target.value }))
+                    }
+                    placeholder="Catálogo en línea"
+                    maxLength={120}
+                    className="h-10 text-xs rounded-xl border-admin-card-border"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-admin-card-border bg-admin-raised/60 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-admin-muted">
+                  El teléfono, WhatsApp, correo, dirección, horarios y redes sociales ahora se editan
+                  en <strong>Tienda Web</strong>.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("storefront")}
+                  className="font-bold text-admin-brand-text hover:underline cursor-pointer"
+                >
+                  Ir a Tienda Web →
+                </button>
+              </div>
+
+              <div className="space-y-1.5 pt-2 border-t border-admin-card-border text-xs">
+                <label htmlFor="store-ticket-footer" className="font-bold text-admin-secondary">
+                  Mensaje de pie en tickets térmicos (80 mm)
                 </label>
-                <Input
-                  id="store-tagline"
-                  value={draftSettings.storeTagline}
+                <textarea
+                  id="store-ticket-footer"
+                  rows={3}
+                  value={draftSettings.ticketFooter}
                   disabled={!isAdmin || isSavingSettings}
                   onChange={(e) =>
-                    setDraftSettings((prev) => ({ ...prev, storeTagline: e.target.value }))
+                    setDraftSettings((prev) => ({ ...prev, ticketFooter: e.target.value }))
                   }
-                  placeholder="Catálogo en línea"
-                  maxLength={120}
-                  className="h-10 text-xs rounded-xl border-admin-card-border"
+                  maxLength={240}
+                  placeholder="¡GRACIAS POR SU COMPRA!&#10;Conserve este ticket para cualquier reclamo o garantía."
+                  className="w-full rounded-xl border border-admin-card-border bg-admin-card-bg p-3 text-xs text-admin-text focus:outline-none focus:ring-2 focus:ring-admin-brand/25 disabled:opacity-60"
                 />
+                <p className="text-[11px] text-admin-muted">
+                  Cada salto de línea se imprime en una línea centrada al final del ticket de venta.
+                </p>
               </div>
-            </div>
+            </section>
 
-            <div className="rounded-xl border border-admin-card-border bg-admin-raised/60 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-admin-muted">
-                El teléfono, WhatsApp, correo, dirección, horarios y redes sociales ahora se editan
-                en <strong>Tienda Web</strong>.
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveTab("storefront")}
-                className="font-bold text-admin-brand-text hover:underline cursor-pointer"
-              >
-                Ir a Tienda Web →
-              </button>
-            </div>
+            {/* Logos de la marca */}
+            <section className="admin-panel p-5 sm:p-6 space-y-4">
+              <div className="border-b border-admin-card-border pb-3">
+                <h2 className="text-base font-semibold text-admin-text">Logos de la marca</h2>
+                <p className="text-xs text-admin-muted mt-0.5">
+                  Personaliza el logotipo de la tienda pública (y su favicon) y el ícono del panel
+                  administrativo. Acepta SVG, PNG, JPG o WebP (se optimizan automáticamente).
+                </p>
+              </div>
 
-            <div className="space-y-1.5 pt-2 border-t border-admin-card-border text-xs">
-              <label htmlFor="store-ticket-footer" className="font-bold text-admin-secondary">
-                Mensaje de pie en tickets térmicos (80 mm)
-              </label>
-              <textarea
-                id="store-ticket-footer"
-                rows={3}
-                value={draftSettings.ticketFooter}
-                disabled={!isAdmin || isSavingSettings}
-                onChange={(e) =>
-                  setDraftSettings((prev) => ({ ...prev, ticketFooter: e.target.value }))
-                }
-                maxLength={240}
-                placeholder="¡GRACIAS POR SU COMPRA!&#10;Conserve este ticket para cualquier reclamo o garantía."
-                className="w-full rounded-xl border border-admin-card-border bg-admin-card-bg p-3 text-xs text-admin-text focus:outline-none focus:ring-2 focus:ring-admin-brand/25 disabled:opacity-60"
-              />
-              <p className="text-[11px] text-admin-muted">
-                Cada salto de línea se imprime en una línea centrada al final del ticket de venta.
-              </p>
-            </div>
-          </section>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Logo Tienda + Favicon */}
+                <div className="rounded-2xl border border-admin-card-border bg-admin-raised/40 p-4 space-y-3">
+                  <div>
+                    <p className="text-xs font-bold text-admin-text">Logo y Favicon de la Tienda</p>
+                    <p className="text-[11px] text-admin-muted">
+                      Header, footer y pestaña del navegador en la tienda web.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 rounded-xl bg-store-ink-soft px-3.5 py-2.5 text-white">
+                    <span
+                      className={cn(
+                        "size-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden shadow-xs",
+                        draftSettings.storeLogoUrl
+                          ? "bg-white p-0.5"
+                          : "bg-store-primary text-store-on-primary"
+                      )}
+                    >
+                      <BrandLogo
+                        variant="store"
+                        logoUrl={draftSettings.storeLogoUrl}
+                        alt={draftSettings.storeName}
+                      />
+                    </span>
+                    <span className="text-sm font-extrabold tracking-tight truncate">
+                      {draftSettings.storeName.trim() || DEFAULT_STORE_SETTINGS.storeName}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      id="upload-store-logo"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      disabled={!isAdmin || isSavingSettings || uploadingLogoTarget !== null}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        void handleLogoUpload("storeLogoUrl", file);
+                      }}
+                      className="sr-only"
+                    />
+                    <label
+                      htmlFor="upload-store-logo"
+                      className={cn(
+                        "inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-admin-card-border bg-admin-card-bg text-xs font-semibold text-admin-text hover:bg-admin-raised transition-colors cursor-pointer",
+                        (!isAdmin || isSavingSettings || uploadingLogoTarget !== null) &&
+                          "opacity-50 pointer-events-none"
+                      )}
+                    >
+                      {uploadingLogoTarget === "storeLogoUrl" ? (
+                        <>
+                          <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                          <span>Subiendo...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Subir logo</span>
+                        </>
+                      )}
+                    </label>
+
+                    {draftSettings.storeLogoUrl && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={!isAdmin || isSavingSettings || uploadingLogoTarget !== null}
+                        onClick={() =>
+                          setDraftSettings((prev) => ({ ...prev, storeLogoUrl: "" }))
+                        }
+                        className="h-9 px-2.5 text-xs text-admin-muted hover:text-admin-text cursor-pointer"
+                      >
+                        Usar predeterminado
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Logo Panel Admin */}
+                <div className="rounded-2xl border border-admin-card-border bg-admin-raised/40 p-4 space-y-3">
+                  <div>
+                    <p className="text-xs font-bold text-admin-text">Logo y Favicon del Panel Admin</p>
+                    <p className="text-[11px] text-admin-muted">
+                      Sidebar, inicio de sesión y pestaña del navegador en el panel.
+                    </p>
+                  </div>
+
+                  <div
+                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-white"
+                    style={{ background: "var(--admin-sidebar-bg)" }}
+                  >
+                    <span
+                      className={cn(
+                        "admin-rail-mark overflow-hidden shrink-0",
+                        draftSettings.adminLogoUrl && "bg-white p-0.5"
+                      )}
+                      style={draftSettings.adminLogoUrl ? { background: "#ffffff" } : undefined}
+                    >
+                      <BrandLogo
+                        variant="admin"
+                        logoUrl={draftSettings.adminLogoUrl}
+                        alt={draftSettings.storeName}
+                      />
+                    </span>
+                    <span className="text-sm font-semibold tracking-tight truncate">
+                      {draftSettings.storeName.trim() || DEFAULT_STORE_SETTINGS.storeName}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      id="upload-admin-logo"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      disabled={!isAdmin || isSavingSettings || uploadingLogoTarget !== null}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        void handleLogoUpload("adminLogoUrl", file);
+                      }}
+                      className="sr-only"
+                    />
+                    <label
+                      htmlFor="upload-admin-logo"
+                      className={cn(
+                        "inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-admin-card-border bg-admin-card-bg text-xs font-semibold text-admin-text hover:bg-admin-raised transition-colors cursor-pointer",
+                        (!isAdmin || isSavingSettings || uploadingLogoTarget !== null) &&
+                          "opacity-50 pointer-events-none"
+                      )}
+                    >
+                      {uploadingLogoTarget === "adminLogoUrl" ? (
+                        <>
+                          <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                          <span>Subiendo...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Subir logo</span>
+                        </>
+                      )}
+                    </label>
+
+                    {draftSettings.adminLogoUrl && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={!isAdmin || isSavingSettings || uploadingLogoTarget !== null}
+                        onClick={() =>
+                          setDraftSettings((prev) => ({ ...prev, adminLogoUrl: "" }))
+                        }
+                        className="h-9 px-2.5 text-xs text-admin-muted hover:text-admin-text cursor-pointer"
+                      >
+                        Usar predeterminado
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
 
           {/* Vista previa rápida del ticket 80mm */}
           <section className="admin-panel p-5 space-y-3 h-fit">
@@ -1112,6 +1363,135 @@ export default function AjustesPage() {
             </div>
           </section>
         </form>
+      )}
+
+      {/* TAB 4: APARIENCIA Y PALETA DE COLORES (SOLO ADMIN Y DESBLOQUEADO) */}
+      {activeTab === "appearance" && canEditAppearance && (
+        <div className="space-y-4">
+          <section className="admin-panel p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-admin-card-border pb-3">
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-admin-text flex items-center gap-2">
+                  <Palette className="h-4 w-4 text-admin-brand-text" />
+                  <span>Paleta de colores del sistema</span>
+                </h2>
+                <p className="text-xs text-admin-muted">
+                  Selecciona una paleta y previsualiza los cambios en vivo antes de guardar. Al
+                  guardar, se aplicará tanto en el panel administrativo como en la tienda web.
+                </p>
+              </div>
+
+              {draftSettings.themePalette !== savedSnapshot.themePalette && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSavingSettings}
+                  onClick={() =>
+                    setDraftSettings((prev) => ({
+                      ...prev,
+                      themePalette: savedSnapshot.themePalette,
+                    }))
+                  }
+                  className="h-9 rounded-xl border-admin-card-border text-xs font-semibold gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Restablecer sin guardar</span>
+                </Button>
+              )}
+            </div>
+
+            {(
+              [
+                { group: "principales", title: "Paletas principales" },
+                { group: "tendencia", title: "Tendencia y destacadas" },
+              ] as const
+            ).map(({ group, title }) => (
+              <div key={group} className="space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-admin-muted">
+                  {title}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {THEME_PALETTES.filter((p) => p.group === group).map((palette) => {
+                    const isSelected = draftSettings.themePalette === palette.id;
+                    return (
+                      <button
+                        key={palette.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        disabled={isSavingSettings}
+                        onClick={() =>
+                          setDraftSettings((prev) => ({
+                            ...prev,
+                            themePalette: palette.id,
+                          }))
+                        }
+                        className={cn(
+                          "group text-left rounded-2xl border p-3.5 transition-all cursor-pointer disabled:opacity-60",
+                          isSelected
+                            ? "border-admin-brand bg-admin-brand-subtle ring-2 ring-admin-brand/25"
+                            : "border-admin-card-border bg-admin-card-bg hover:bg-admin-raised/70"
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              aria-hidden
+                              className="h-5 w-5 rounded-full border border-black/10 dark:border-white/15 shadow-2xs"
+                              style={{ backgroundColor: palette.sidebar }}
+                              title="Barra lateral y bloques oscuros"
+                            />
+                            <span
+                              aria-hidden
+                              className="h-5 w-5 rounded-full border border-black/10 dark:border-white/15 shadow-2xs"
+                              style={{ backgroundColor: palette.swatch }}
+                              title="Color principal"
+                            />
+                            <span
+                              aria-hidden
+                              className="h-5 w-5 rounded-full border border-black/10 dark:border-white/15 shadow-2xs"
+                              style={{ backgroundColor: palette.accent }}
+                              title="Acento / CTA"
+                            />
+                          </div>
+
+                          {isSelected ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-admin-brand px-2 py-0.5 text-[10px] font-bold text-admin-on-solid">
+                              <Check className="h-3 w-3" />
+                              <span>Activa</span>
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-medium text-admin-muted opacity-0 group-hover:opacity-100 transition-opacity">
+                              Previsualizar
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-sm font-semibold text-admin-text">{palette.name}</p>
+                        <p className="text-[11px] text-admin-muted mt-0.5 leading-snug">
+                          {palette.description}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            <div className="rounded-xl border border-admin-card-border bg-admin-raised/60 p-3.5 flex items-start gap-2.5 text-xs text-admin-muted leading-relaxed">
+              <Info className="h-4 w-4 text-admin-brand-text shrink-0 mt-0.5" />
+              <span>
+                Al guardar, la paleta elegida se aplicará automáticamente en toda la tienda pública
+                y el panel administrativo (modo claro y oscuro). Si deseas fijar esta paleta de
+                forma permanente para el cliente, configura{" "}
+                <code className="font-mono font-semibold text-admin-text">
+                  LOCK_THEME_SETTINGS=true
+                </code>{" "}
+                en las variables de entorno del servidor.
+              </span>
+            </div>
+          </section>
+        </div>
       )}
 
       {/* TAB 3: CAJAS FÍSICAS */}

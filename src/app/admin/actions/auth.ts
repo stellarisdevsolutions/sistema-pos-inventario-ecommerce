@@ -3,7 +3,14 @@
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { DrizzleQueryError, eq } from "drizzle-orm";
-import { createSession, destroySession, getCurrentUser, type SessionUser } from "@/lib/auth/session";
+import { cookies } from "next/headers";
+import {
+  createSession,
+  destroySession,
+  getCurrentUser,
+  SESSION_COOKIE_NAME,
+  type SessionUser,
+} from "@/lib/auth/session";
 import { SessionConfigurationError } from "@/lib/auth/session-edge";
 import { verifyDemoLogin } from "@/lib/auth/demo-login";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
@@ -143,6 +150,16 @@ export async function logoutAction(): Promise<{ success: boolean }> {
 export async function getCurrentUserAction(): Promise<{ success: boolean; user: SessionUser | null }> {
   try {
     const user = await getCurrentUser();
+    if (!user) {
+      try {
+        const cookieStore = await cookies();
+        if (cookieStore.get(SESSION_COOKIE_NAME)) {
+          cookieStore.delete(SESSION_COOKIE_NAME);
+        }
+      } catch {
+        // Ignorar fuera de contexto de request con cookies mutables
+      }
+    }
     return { success: true, user };
   } catch {
     return { success: false, user: null };

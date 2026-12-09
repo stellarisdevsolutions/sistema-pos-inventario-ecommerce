@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Store } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { useStoreSettings } from "@/context/store-settings-context";
 import { normalizeSocialUrl, type SocialPlatform } from "@/lib/store-settings";
 
@@ -31,8 +31,18 @@ export function StoreFooter() {
       <div className="store-width grid grid-cols-2 lg:grid-cols-12 gap-x-4 gap-y-7 sm:gap-8 py-9 sm:py-12">
         <div className="col-span-2 lg:col-span-5 min-w-0 space-y-3 [overflow-wrap:anywhere]">
           <Link href="/" className="inline-flex items-center gap-2.5 group">
-            <span className="size-8 rounded-xl bg-store-primary text-store-on-primary flex items-center justify-center shrink-0">
-              <Store size={16} />
+            <span
+              className={`size-8 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${
+                settings.storeLogoUrl
+                  ? "bg-white p-0.5"
+                  : "bg-store-primary text-store-on-primary"
+              }`}
+            >
+              <BrandLogo
+                variant="store"
+                logoUrl={settings.storeLogoUrl}
+                alt={settings.storeName}
+              />
             </span>
             <span className="store-wordmark text-white">
               {settings.storeName}

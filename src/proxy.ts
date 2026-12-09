@@ -28,9 +28,6 @@ export async function proxy(request: NextRequest) {
   const user = sessionCookie ? await decodeSessionToken(sessionCookie) : null;
 
   if (pathname === "/portal/login" || pathname.startsWith("/portal/login/")) {
-    if (user) {
-      return NextResponse.redirect(new URL(getHomeForRole(user.role), request.url));
-    }
     return NextResponse.next();
   }
 
